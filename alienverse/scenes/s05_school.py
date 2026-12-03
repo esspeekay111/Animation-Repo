@@ -31,7 +31,7 @@ def build(preview=False):
     P.scatter_flowers("Flowers", (22, 12), (0, 0.0, 0), 700, coll=env, exclude=excl, seed=2)
     root, sk = CH.build_character("peace_stand", location=(0.6, -0.3, 0), rot_z=math.radians(-10))
     AC.backpack(root, sk)
-    cam = C.camera(scene, (1.6, -3.1, 1.05), (-0.2, 1.5, 1.45), lens=30, dof_target=(0.6, -0.35, 1.1), fstop=2.8)
+    cam = C.camera(scene, (1.8, -4.6, 1.15), (-0.5, 3.0, 3.1), lens=26, dof_target=(0.6, -0.35, 1.1), fstop=2.8)
     warm_fill(cam.location, (0, 4, 2))
     return scene
 
