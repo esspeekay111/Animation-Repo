@@ -15,7 +15,7 @@ SHOT_FRAMES = 24
 
 
 # ---------------------------------------------------------------- helpers
-def vertical(scene, preview=False, samples=40):
+def vertical(scene, preview=False, samples=28):
     scene.render.resolution_x, scene.render.resolution_y = 720, 1280
     scene.render.resolution_percentage = 50 if preview else 100
     scene.cycles.samples = 12 if preview else samples
@@ -269,6 +269,8 @@ if __name__ == "__main__":
         scene.frame_end = int(a[a.index("--end") + 1])
     os.makedirs(out, exist_ok=True)
     scene.render.filepath = os.path.join(os.path.abspath(out), f"shot{shot:02d}_")
+    scene.render.use_overwrite = False      # resume: skip frames already rendered
+    scene.render.use_placeholder = True
     if "--still" in a:   # quick check of one frame
         f = int(a[a.index("--still") + 1])
         scene.frame_set(f)
