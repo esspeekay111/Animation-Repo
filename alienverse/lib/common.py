@@ -133,8 +133,25 @@ def apply_modifiers(obj):
 
 
 def apply_transform(obj, loc=False, rot=True, scale=True):
-    set_active(obj)
-    bpy.ops.object.transform_apply(location=loc, rotation=rot, scale=scale)
+    """Bake the object's transform into its own mesh (no operator/selection)."""
+    if obj.type != 'MESH':
+        set_active(obj)
+        bpy.ops.object.transform_apply(location=loc, rotation=rot, scale=scale)
+        return
+    l, r, s = obj.matrix_basis.decompose()
+    M = Matrix.Identity(4)
+    if loc:
+        M = M @ Matrix.Translation(l)
+    if rot:
+        M = M @ r.to_matrix().to_4x4()
+    if scale:
+        M = M @ Matrix.Diagonal((*s, 1.0))
+    if obj.data.users > 1:
+        obj.data = obj.data.copy()
+    obj.data.transform(M)
+    obj.data.update()
+    basis = obj.matrix_basis.copy()
+    obj.matrix_basis = basis @ M.inverted()
 
 
 def uv_sphere(name, radius=1.0, loc=(0, 0, 0), seg=48, rings=24, scale=(1, 1, 1), coll=None):
