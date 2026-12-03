@@ -37,7 +37,7 @@ def build(preview=False):
     C.point_light("RingLight", (2.6, 2.8, 1.7), energy=120, color=(0.3, 0.85, 1.0), radius=0.5)
     C.area_light("Key", (-2.2, -2.5, 2.4), (0, 1, 1.0), energy=260, size=2.0, color=(1.0, 0.85, 0.7))
     C.area_light("Rim", (2.5, 2.0, 2.2), (0.3, 0.6, 1.2), energy=150, size=1.0, color=(0.4, 0.85, 1.0))
-    root, sk = CH.build_character("hold_wrench", location=(0.3, 0.6, 0), rot_z=math.radians(-8), wink=True)
+    root, sk = CH.build_character("hold_wrench", location=(0.3, 0.6, 0), rot_z=math.radians(-8), wink="R")
     AC.tool_belt(root, sk)
     import bpy
     bpy.context.view_layer.update()

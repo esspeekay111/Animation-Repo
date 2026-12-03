@@ -15,7 +15,7 @@ def build(preview=False):
     env = C.collection("Set")
     sand = C.cylinder("SandPit", 4.8, 0.06, loc=(1.0, 4.2, 0.0), seg=64, coll=env)
     sand.scale = (1.35, 1, 1)
-    C.assign(sand, P.mat("PlaySand", (0.58, 0.40, 0.22), (0.72, 0.54, 0.33), rough=0.95, scale=30, bump=0.4))
+    C.assign(sand, P.mat("PlaySand", (0.55, 0.32, 0.13), (0.70, 0.46, 0.22), rough=0.95, scale=30, bump=0.4))
     ST.swing_set("Swings", (-2.6, 4.2, 0), rot_z=math.radians(12), coll=env, seats=2)
     ST.slide_tower("Slide", (3.2, 4.8, 0), rot_z=math.radians(-35), coll=env)
     ST.bench("Bench", (-5.2, 1.5, 0), rot_z=math.radians(30), coll=env)

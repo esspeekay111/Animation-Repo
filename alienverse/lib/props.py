@@ -209,10 +209,10 @@ def wood_mat(name, base=(0.32, 0.15, 0.06), dark=(0.16, 0.07, 0.025), scale=(1, 
     wv = nt.new("ShaderNodeTexWave")
     wv.wave_type = 'BANDS'
     wv.bands_direction = 'X'
-    wv.inputs["Scale"].default_value = 2.5
-    wv.inputs["Distortion"].default_value = 3.5
-    wv.inputs["Detail"].default_value = 4
-    wv.inputs["Detail Scale"].default_value = 1.5
+    wv.inputs["Scale"].default_value = 1.2
+    wv.inputs["Distortion"].default_value = 2.0
+    wv.inputs["Detail"].default_value = 2
+    wv.inputs["Detail Scale"].default_value = 1.0
     L.new(mp.outputs[0], wv.inputs["Vector"])
     nz = nt.new("ShaderNodeTexNoise")
     nz.inputs["Scale"].default_value = 8
@@ -227,8 +227,8 @@ def wood_mat(name, base=(0.32, 0.15, 0.06), dark=(0.16, 0.07, 0.025), scale=(1, 
     L.new(mr.outputs[0], ramp.inputs["Fac"])
     L.new(ramp.outputs["Color"], b.inputs["Base Color"])
     bn = nt.new("ShaderNodeBump")
-    bn.inputs["Strength"].default_value = 0.12
-    bn.inputs["Distance"].default_value = 0.003
+    bn.inputs["Strength"].default_value = 0.05
+    bn.inputs["Distance"].default_value = 0.002
     L.new(wv.outputs["Fac"], bn.inputs["Height"])
     L.new(bn.outputs["Normal"], b.inputs["Normal"])
     return m

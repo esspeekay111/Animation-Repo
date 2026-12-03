@@ -19,11 +19,12 @@ def build(preview=False):
     rnd = np.random.default_rng(8)
     # observation deck
     deck = C.cube("Deck", (12, 6, 0.3), loc=(0, 0.5, -0.15), coll=env)
-    C.assign(deck, P.mat("DeckTile", (0.75, 0.75, 0.82), (0.85, 0.85, 0.92), rough=0.3, scale=2, coat=0.4))
+    C.assign(deck, P.mat("DeckTile", (0.75, 0.75, 0.82), (0.85, 0.85, 0.92), rough=0.55, scale=2, coat=0.1))
     rail = C.cube("Rail", (12, 0.06, 0.06), loc=(0, 3.4, 1.0), coll=env)
-    glass = C.cube("RailGlass", (12, 0.02, 0.9), loc=(0, 3.4, 0.5), coll=env)
     C.assign(rail, C.principled("CityTrim", (0.92, 0.93, 0.98), rough=0.25, metal=0.6, coat=0.5))
-    C.assign(glass, C.principled("RailGlassMat", (0.7, 0.9, 1.0), rough=0.02, transmission=1.0))
+    for i in range(13):
+        post = C.cube(f"RailPost{i}", (0.05, 0.05, 1.0), loc=(-6 + i, 3.4, 0.5), coll=env)
+        C.assign(post, C.principled("CityTrim", (0.92, 0.93, 0.98), rough=0.25, metal=0.6))
     glow = C.cube("DeckGlow", (12, 0.05, 0.03), loc=(0, 3.38, 0.03), coll=env)
     C.assign(glow, C.principled("CityGlow0", (0.4, 0.8, 1.0), emission=(0.4, 0.8, 1.0), emit_strength=6))
     # city below/behind

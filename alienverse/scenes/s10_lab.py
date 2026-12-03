@@ -32,7 +32,7 @@ def build(preview=False):
                      shape='RECTANGLE')
     C.area_light("Key", (-2.0, -2.4, 2.3), (0, 1, 1.0), energy=170, size=2.0, color=(1.0, 0.9, 0.8))
     C.point_light("PurpleGlow", (1.8, 2.4, 1.2), energy=60, color=(0.6, 0.3, 1.0), radius=0.4)
-    root, sk = CH.build_character("hold_flask", location=(0.2, 0.5, 0), rot_z=math.radians(-6), wink=True)
+    root, sk = CH.build_character("hold_flask", location=(0.2, 0.5, 0), rot_z=math.radians(-6), wink="R")
     AC.goggles(root)
     import bpy
     bpy.context.view_layer.update()

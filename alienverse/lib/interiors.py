@@ -197,22 +197,23 @@ def holo_screen(name, loc, rot_z=0.0, w=1.0, h=0.65, color=(0.2, 0.75, 1.0), col
         L.new(tc.outputs["Object"], mp.inputs["Vector"])
         br = nt.new("ShaderNodeTexBrick")
         br.inputs["Mortar Size"].default_value = 0.03
-        br.inputs["Color1"].default_value = (*[c * 0.25 for c in color], 1)
-        br.inputs["Color2"].default_value = (*[c * 0.35 for c in color], 1)
-        br.inputs["Mortar"].default_value = (*color, 1)
+        br.inputs["Color1"].default_value = (*[c * 0.06 for c in color], 1)
+        br.inputs["Color2"].default_value = (*[c * 0.10 for c in color], 1)
+        br.inputs["Mortar"].default_value = (*[c * 0.5 for c in color], 1)
         L.new(mp.outputs[0], br.inputs["Vector"])
         wv = nt.new("ShaderNodeTexWave"); wv.bands_direction = 'Z'
-        wv.inputs["Scale"].default_value = 3 + seed; wv.inputs["Distortion"].default_value = 10
+        wv.wave_profile = 'SIN'
+        wv.inputs["Scale"].default_value = 2 + seed; wv.inputs["Distortion"].default_value = 1.5
         L.new(tc.outputs["Object"], wv.inputs["Vector"])
         mr = nt.new("ShaderNodeMapRange")
-        mr.inputs["From Min"].default_value = 0.85; mr.inputs["From Max"].default_value = 1.0
+        mr.inputs["From Min"].default_value = 0.96; mr.inputs["From Max"].default_value = 1.0
         L.new(wv.outputs["Fac"], mr.inputs["Value"])
         mix = nt.new("ShaderNodeMix"); mix.data_type = 'RGBA'; mix.blend_type = 'ADD'
         L.new(mr.outputs[0], mix.inputs["Factor"])
         L.new(br.outputs["Color"], mix.inputs["A"])
-        mix.inputs["B"].default_value = (1, 1, 1, 1)
+        mix.inputs["B"].default_value = (*color, 1)
         L.new(mix.outputs["Result"], em.inputs["Color"])
-        em.inputs["Strength"].default_value = 2.5
+        em.inputs["Strength"].default_value = 4.0
     C.assign(scr, m)
     scr.parent = root
     return root

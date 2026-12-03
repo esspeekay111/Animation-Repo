@@ -594,7 +594,7 @@ def ocean(name, size=600, coll=None, loc=(0, 0, 0)):
     o = C.cube(name, (size, size, 0.02), loc=loc, coll=coll)
     m = bpy.data.materials.get("Ocean")
     if not m:
-        m = C.principled("Ocean", (0.02, 0.35, 0.45), rough=0.12, transmission=0.0, coat=0.0, spec=0.25)
+        m = C.principled("Ocean", (0.0, 0.40, 0.50), rough=0.22, transmission=0.0, coat=0.0, spec=0.08)
         nt, L = m.node_tree.nodes, m.node_tree.links
         b = C.bsdf(m)
         tc = nt.new("ShaderNodeTexCoord")
@@ -622,8 +622,8 @@ def ocean(name, size=600, coll=None, loc=(0, 0, 0)):
         mr.inputs["From Max"].default_value = -330
         L.new(sep.outputs["Y"], mr.inputs["Value"])
         ramp = nt.new("ShaderNodeValToRGB")
-        ramp.color_ramp.elements[0].color = (0.0, 0.62, 0.62, 1)
-        ramp.color_ramp.elements[1].color = (0.0, 0.18, 0.55, 1)
+        ramp.color_ramp.elements[0].color = (0.0, 0.70, 0.62, 1)
+        ramp.color_ramp.elements[1].color = (0.0, 0.12, 0.50, 1)
         L.new(mr.outputs[0], ramp.inputs["Fac"])
         L.new(ramp.outputs["Color"], b.inputs["Base Color"])
     C.assign(o, m)
@@ -633,7 +633,7 @@ def ocean(name, size=600, coll=None, loc=(0, 0, 0)):
 # =====================================================================
 # Futuristic city
 # =====================================================================
-def window_grid_mat(name, base, glow, density=(14, 40), strength=2.5, metal=0.4):
+def window_grid_mat(name, base, glow, density=(0.3, 0.45), strength=2.5, metal=0.4):
     m = bpy.data.materials.get(name)
     if m:
         return m
@@ -642,24 +642,24 @@ def window_grid_mat(name, base, glow, density=(14, 40), strength=2.5, metal=0.4)
     b = C.bsdf(m)
     tc = nt.new("ShaderNodeTexCoord")
     mp = nt.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (density[0], density[0], density[1])
+    mp.inputs["Scale"].default_value = (density[0], density[0], density[1])  # windows per metre
     L.new(tc.outputs["Object"], mp.inputs["Vector"])
     br = nt.new("ShaderNodeTexBrick")
     br.inputs["Scale"].default_value = 1.0
-    br.inputs["Mortar Size"].default_value = 0.12
+    br.inputs["Mortar Size"].default_value = 0.035
     br.offset = 0.0
     br.inputs["Color1"].default_value = (*glow, 1)
     br.inputs["Color2"].default_value = (*[c * 0.3 for c in glow], 1)
     br.inputs["Mortar"].default_value = (*base, 1)
     L.new(mp.outputs[0], br.inputs["Vector"])
     nz = nt.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 30
+    nz.inputs["Scale"].default_value = 2.5
     L.new(mp.outputs[0], nz.inputs["Vector"])
     mul = nt.new("ShaderNodeMix"); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
     mul.inputs["Factor"].default_value = 1.0
     L.new(br.outputs["Color"], mul.inputs["A"])
     L.new(nz.outputs["Color"], mul.inputs["B"])
-    L.new(mul.outputs["Result"], b.inputs["Emission Color"])
+    L.new(br.outputs["Color"], b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = strength
     inv = nt.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
     L.new(br.outputs["Fac"], inv.inputs[1])

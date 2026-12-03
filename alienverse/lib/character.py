@@ -1011,7 +1011,7 @@ def build_character(pose="stand", name="Zuri", location=(0, 0, 0), rot_z=0.0,
     head_root.parent = root
     head_root.matrix_parent_inverse = Matrix.Identity(4)
     if wink:
-        apply_wink(head_root, coll)
+        apply_wink(head_root, coll, side=wink if isinstance(wink, str) else "L")
 
     # shoes
     for side, sgn in SIDES:
@@ -1055,19 +1055,14 @@ def instance_tree(src_root, coll, name):
     return root
 
 
-def apply_wink(head_root, coll):
-    """Replace her left eye with a closed happy-arc (wink)."""
+def apply_wink(head_root, coll, side="L"):
+    """Close one eye (her 'L' or 'R'): squash it into a thin curved lid line."""
+    sgn = 1 if side == "L" else -1
     for ch in list(head_root.children):
-        if ch.name.startswith("Eye_L"):
-            loc = ch.matrix_local.translation.copy()
-            ch.hide_render = True
-            pts = []
-            for t in np.linspace(-1, 1, 9):
-                pts.append((loc.x + t * 0.026, loc.y - 0.012 + 0.004 * t * t, loc.z - 0.004 + 0.012 * (1 - t * t)))
-            arc = C.curve_tube("Wink", pts, bevel=0.0032, coll=coll)
-            C.assign(arc, C.principled("WinkLine", PAL["eye"], rough=0.3))
-            arc.parent = head_root
-        if ch.name.startswith("EyeHL") and ch.matrix_local.translation.x > 0:
+        if ch.name.startswith(f"Eye_{side}"):
+            ch.scale = (ch.scale[0] * 0.95, ch.scale[1] * 1.15, ch.scale[2] * 0.16)
+            ch.location = ch.location + Vector((0, -0.002, -0.010))
+        if ch.name.startswith("EyeHL") and ch.matrix_local.translation.x * sgn > 0:
             ch.hide_render = True
 
 
