@@ -671,9 +671,9 @@ def window_grid_mat(name, base, glow, density=(14, 40), strength=2.5, metal=0.4)
     return m
 
 
-CITY_PALETTE = [((0.55, 0.60, 0.85), (0.4, 0.8, 1.0)), ((0.70, 0.55, 0.85), (0.9, 0.5, 1.0)),
-                ((0.85, 0.85, 0.92), (0.5, 0.9, 1.0)), ((0.45, 0.50, 0.75), (0.3, 1.0, 0.9)),
-                ((0.80, 0.65, 0.90), (1.0, 0.6, 0.9))]
+CITY_PALETTE = [((0.25, 0.35, 0.85), (0.4, 0.8, 1.0)), ((0.55, 0.25, 0.80), (0.9, 0.5, 1.0)),
+                ((0.85, 0.85, 0.95), (0.5, 0.9, 1.0)), ((0.15, 0.45, 0.70), (0.3, 1.0, 0.9)),
+                ((0.80, 0.40, 0.75), (1.0, 0.6, 0.9))]
 
 
 def city_tower(name, loc, h, r, seed=0, coll=None, style=None):
@@ -681,7 +681,7 @@ def city_tower(name, loc, h, r, seed=0, coll=None, style=None):
     coll = coll or C.collection("City")
     root = P.empty(name, loc, rnd.uniform(0, 6.28), coll)
     base, glow = CITY_PALETTE[seed % len(CITY_PALETTE)]
-    m = window_grid_mat(f"Tower{seed % len(CITY_PALETTE)}", base, glow, strength=1.2)
+    m = window_grid_mat(f"Tower{seed % len(CITY_PALETTE)}", base, glow, strength=3.0)
     trim = C.principled("CityTrim", (0.92, 0.93, 0.98), rough=0.25, metal=0.6, coat=0.5)
     accent = C.principled(f"CityGlow{seed % 3}", glow, emission=glow, emit_strength=6.0)
     style = style or ["spire", "dome", "tiered", "needle"][seed % 4]
