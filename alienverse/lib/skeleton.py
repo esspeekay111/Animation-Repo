@@ -309,8 +309,8 @@ POSES = {
     },
     # Lab: holding a flask up in her left hand.
     "hold_flask": {
-        "head": (2, 6, 8),
-        "ik_L": dict(target=("chest", (0.17, -0.22, 0.08)), pole=(0.6, 0.2, -1.0),
+        "head": (2, 4, -8),
+        "ik_L": dict(target=("chest", (0.21, -0.30, 0.0)), pole=(0.6, 0.2, -1.0),
                      hand_dir=(0.2, -0.6, 0.6), palm=(-0.8, 0.0, 0.3)),
         "hand_L": "hold",
         "shoulder_R": (0, 72, -8), "elbow_R": (0, 0, -15), "hand_R": "relaxed",

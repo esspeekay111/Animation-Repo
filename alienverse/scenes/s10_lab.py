@@ -15,7 +15,7 @@ def build(preview=False):
     C.setup_render(scene, res=(1920, 1080), samples=200, preview=preview)
     C.gradient_world(scene, top=(0.02, 0.03, 0.06), horizon=(0.03, 0.05, 0.08), strength=1.0)
     env = C.collection("Room")
-    IN.room("Lab", w=9, d=7, h=3.6, wall=(0.18, 0.24, 0.38), floor=(0.55, 0.60, 0.68), coll=env, tiles=True)
+    IN.room("Lab", w=9, d=7, h=3.6, wall=(0.06, 0.09, 0.18), floor=(0.55, 0.60, 0.68), coll=env, tiles=True)
     IN.lab_bench("BenchBack", (-1.3, 2.9, 0), coll=env, seed=1)
     IN.lab_bench("BenchSide", (-3.9, 1.0, 0), rot_z=math.radians(90), w=2.2, coll=env, seed=2)
     for i, (x, z, rz) in enumerate(((-2.4, 1.9, 0), (-1.1, 2.1, 0), (0.2, 1.9, 0), (2.4, 1.8, 0))):
@@ -28,9 +28,9 @@ def build(preview=False):
     for x in (-2.5, 0.5, 3.0):
         lt = C.cube(f"CeilLight{x}", (1.6, 0.4, 0.04), loc=(x, 1.0, 3.53), coll=env)
         C.assign(lt, C.emission_mat("CeilGlow", (0.85, 0.92, 1.0), 5))
-        C.area_light(f"Ceil{x}", (x, 1.0, 3.45), (x, 1.0, 0), energy=280, size=1.6, color=(0.9, 0.95, 1.0),
+        C.area_light(f"Ceil{x}", (x, 1.0, 3.45), (x, 1.0, 0), energy=110, size=1.6, color=(0.9, 0.95, 1.0),
                      shape='RECTANGLE')
-    C.area_light("Key", (-2.0, -2.4, 2.3), (0, 1, 1.0), energy=240, size=2.0, color=(1.0, 0.9, 0.8))
+    C.area_light("Key", (-2.0, -2.4, 2.3), (0, 1, 1.0), energy=170, size=2.0, color=(1.0, 0.9, 0.8))
     C.point_light("PurpleGlow", (1.8, 2.4, 1.2), energy=60, color=(0.6, 0.3, 1.0), radius=0.4)
     root, sk = CH.build_character("hold_flask", location=(0.2, 0.5, 0), rot_z=math.radians(-6), wink=True)
     AC.goggles(root)
