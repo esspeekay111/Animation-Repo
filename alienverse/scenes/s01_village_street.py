@@ -22,7 +22,7 @@ def build(preview=False):
 
     # stone ledge she sits on + the sign
     P.stone_wall("Ledge", (-1.35, 0.05, 0), (1.3, 0.05, 0), height=0.35, depth=0.6, coll=env, seed=3)
-    P.wooden_sign("Sign", "Alien\nVillage", (-1.75, 0.75, 0), rot_z=math.radians(26), coll=env,
+    P.wooden_sign("Sign", "Alien\nVillage", (-1.25, 0.95, 0), rot_z=math.radians(22), coll=env,
                   width=1.25, height=0.82, post_h=1.35)
 
     houses = [("H1", (-3.4, 5.6, 0), 0.45, 1.15, "purple", "red", 0),
