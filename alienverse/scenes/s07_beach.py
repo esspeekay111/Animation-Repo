@@ -55,7 +55,7 @@ def build(preview=False):
     C.assign(chair, P.stripes_mat("LoungerStripes", (0.95, 0.4, 0.1), (1, 1, 1), freq=5, axis='Y'))
     root, sk = CH.build_character("sit_hug", location=(0.0, 0.3, 0.02), rot_z=math.radians(-8))
     AC.goggles(root, tint=(0.05, 0.05, 0.08), sunglasses=True)
-    cam = C.camera(scene, (0.6, -2.7, 0.9), (0.1, 2.0, 1.3), lens=30, dof_target=(0, 0.2, 0.6), fstop=2.6)
+    cam = C.camera(scene, (0.7, -3.0, 1.35), (0.1, 2.0, 0.8), lens=28, dof_target=(0, 0.2, 0.6), fstop=2.6)
     warm_fill(cam.location, (0, 2, 1.0), energy=1800)
     return scene
 
