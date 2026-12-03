@@ -55,3 +55,14 @@ def hill_z(x, y, hills, flat_radius, seed):
          math.sin(x * 0.13 + ph[2]) * math.sin(y * 0.11 + ph[3]) * 0.3 +
          math.sin(x * 0.27 + y * 0.21 + ph[4]) * 0.1)
     return h * hills * w + hills * 0.6 * w
+
+
+def run(build, fname):
+    """Standard CLI: python3 sNN_x.py [--preview] [--out DIR]"""
+    import sys, os, time
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "renders"
+    t = time.time()
+    scene = build(preview="--preview" in sys.argv)
+    print("built in", round(time.time() - t, 1))
+    C.render_to(scene, os.path.join(out, fname))
+    print("total", round(time.time() - t, 1))
