@@ -41,7 +41,7 @@ def build(preview=False):
     fl.location = c + n * 0.035 - f * 0.01
     fl.location.z -= 0.06
     C.point_light("FlaskGlow", tuple(c + n * 0.08), energy=6, color=(0.6, 0.3, 1.0), radius=0.05)
-    cam = C.camera(scene, (0.85, -1.95, 1.2), (-0.1, 1.5, 1.22), lens=30, dof_target=(0.2, 0.45, 1.15), fstop=2.4)
+    cam = C.camera(scene, (0.75, -1.5, 1.2), (-0.05, 1.5, 1.2), lens=30, dof_target=(0.2, 0.45, 1.15), fstop=2.4)
     return scene
 
 
