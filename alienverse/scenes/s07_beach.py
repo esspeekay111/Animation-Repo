@@ -17,7 +17,7 @@ def build(preview=False):
     C.sun_dir(230, 40, energy=4.4)
     env = C.collection("Set")
     sand = P.ground(240, 160, hills=0.0, coll=env, name="Sand")
-    C.assign(sand, P.mat("BeachSand", (0.80, 0.62, 0.40), (0.92, 0.78, 0.55), rough=0.95, scale=12, bump=0.5,
+    C.assign(sand, P.mat("BeachSand", (0.66, 0.47, 0.27), (0.78, 0.60, 0.38), rough=0.95, scale=12, bump=0.5,
                          bump_dist=0.01, detail=8))
     for v in sand.data.vertices:
         # slope down into the sea beyond y = 6
@@ -55,7 +55,7 @@ def build(preview=False):
     C.assign(chair, P.stripes_mat("LoungerStripes", (0.95, 0.4, 0.1), (1, 1, 1), freq=5, axis='Y'))
     root, sk = CH.build_character("sit_hug", location=(0.0, 0.3, 0.02), rot_z=math.radians(-8))
     AC.goggles(root, tint=(0.05, 0.05, 0.08), sunglasses=True)
-    cam = C.camera(scene, (0.7, -3.4, 0.95), (0.0, 2.0, 1.5), lens=27, dof_target=(0, 0.2, 0.6), fstop=2.6)
+    cam = C.camera(scene, (0.6, -2.7, 0.9), (0.1, 2.0, 1.3), lens=30, dof_target=(0, 0.2, 0.6), fstop=2.6)
     warm_fill(cam.location, (0, 2, 1.0), energy=1800)
     return scene
 

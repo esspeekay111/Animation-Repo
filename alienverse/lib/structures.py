@@ -594,7 +594,7 @@ def ocean(name, size=600, coll=None, loc=(0, 0, 0)):
     o = C.cube(name, (size, size, 0.02), loc=loc, coll=coll)
     m = bpy.data.materials.get("Ocean")
     if not m:
-        m = C.principled("Ocean", (0.02, 0.35, 0.45), rough=0.04, transmission=0.0, coat=0.3, spec=0.7)
+        m = C.principled("Ocean", (0.02, 0.35, 0.45), rough=0.12, transmission=0.0, coat=0.0, spec=0.25)
         nt, L = m.node_tree.nodes, m.node_tree.links
         b = C.bsdf(m)
         tc = nt.new("ShaderNodeTexCoord")
