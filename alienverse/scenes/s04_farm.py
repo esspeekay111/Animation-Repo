@@ -15,10 +15,10 @@ def build(preview=False):
     C.setup_render(scene, res=(1920, 1080), samples=160, preview=preview)
     outdoor_base(scene, seed=41, sun_az=230, sun_el=48, sky_strength=0.24, sun_energy=4.2, ring_center=(0, 25))
     env = C.collection("Set")
-    ST.corn_field("CornL", (-9.5, 0.9, 0), rows=7, cols=19, coll=env, seed=1)
-    ST.corn_field("CornR", (1.4, 0.9, 0), rows=7, cols=18, coll=env, seed=2)
-    ST.barn("Barn", (4.5, 15.0, 0), rot_z=math.radians(-12), coll=env)
-    ST.windmill("Windmill", (10.5, 13.0, 0), rot_z=math.radians(-25), coll=env, h=8.5)
+    ST.corn_field("CornL", (-9.5, 0.9, 0), rows=9, cols=25, row_gap=0.62, gap=0.34, coll=env, seed=1)
+    ST.corn_field("CornR", (1.4, 0.9, 0), rows=9, cols=24, row_gap=0.62, gap=0.34, coll=env, seed=2)
+    ST.barn("Barn", (5.5, 19.0, 0), rot_z=math.radians(-12), coll=env)
+    ST.windmill("Windmill", (-6.5, 17.0, 0), rot_z=math.radians(15), coll=env, h=8.5)
     for i, (x, y) in enumerate(((7.4, 10.5), (8.5, 11.4), (-6.0, 12.0))):
         ST.hay_bale(f"Hay{i}", (x, y, 0.55), rot_z=0.4 * i, coll=env)
     P.fence("FarmFence", [(-12, 8.5, 0), (-4, 8.6, 0), (2, 8.6, 0), (12, 8.4, 0)], coll=env, seed=6)
@@ -28,7 +28,7 @@ def build(preview=False):
     P.tree("TreeB", (14, 18, 0), height=8, seed=52, palette="lime", coll=env)
     track = P.path_mask([(-0.3, -6, 0), (0.0, 3, 0), (0.6, 9, 0), (3.0, 13, 0)], 1.4)
     P.grass_patch("Grass", (30, 12), (0, -2.5, 0), density=1100, coll=env, exclude=[track], seed=1, children=10)
-    P.grass_patch("GrassBack", (34, 10), (0, 12.5, 0), density=500, coll=env, exclude=[track, (4.5, 15, 5.5)], seed=2,
+    P.grass_patch("GrassBack", (34, 10), (0, 12.5, 0), density=500, coll=env, exclude=[track, (5.5, 19, 5.5)], seed=2,
                   children=8)
     P.scatter_flowers("Flowers", (28, 6), (0, -3.5, 0), 500, coll=env, exclude=[track], seed=3)
     root, sk = CH.build_character("hold_basket", location=(0.0, -0.4, 0), rot_z=math.radians(-8))
