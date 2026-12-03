@@ -30,14 +30,14 @@ def build(preview=False):
     ground = C.cube("CityGround", (600, 600, 1), loc=(0, 300, -30), coll=env)
     C.assign(ground, P.mat("CityFloor", (0.30, 0.35, 0.50), (0.40, 0.45, 0.60), rough=0.5, scale=0.05))
     k = 0
-    for ring, (dmin, dmax, n, hmin, hmax) in enumerate(((25, 60, 18, 40, 90), (60, 120, 26, 50, 130),
-                                                        (120, 220, 30, 60, 160))):
+    for ring, (dmin, dmax, n, hmin, hmax) in enumerate(((55, 90, 14, 40, 75), (90, 150, 22, 50, 110),
+                                                        (150, 260, 30, 60, 150))):
         for i in range(n):
             a = math.radians(rnd.uniform(35, 145))
             d = rnd.uniform(dmin, dmax)
             x, y = math.cos(a) * d * 1.5, math.sin(a) * d
             h = rnd.uniform(hmin, hmax)
-            r = rnd.uniform(3, 7) * (1 + ring * 0.3)
+            r = rnd.uniform(2.5, 5) * (1 + ring * 0.3)
             ST.city_tower(f"Tower{k}", (x, y, -30), h, r, seed=k, coll=env)
             k += 1
     # sky bridges + rings
@@ -49,7 +49,7 @@ def build(preview=False):
         C.assign(br, C.principled("CityTrim", (0.92, 0.93, 0.98), rough=0.25, metal=0.6))
     cols = [(0.95, 0.3, 0.6), (0.3, 0.6, 1.0), (1.0, 0.75, 0.2), (0.6, 0.3, 0.95)]
     for i in range(10):
-        ST.flying_car(f"Car{i}", (rnd.uniform(-40, 50), rnd.uniform(18, 90), rnd.uniform(4, 30)),
+        ST.flying_car(f"Car{i}", (rnd.uniform(-40, 50), rnd.uniform(25, 90), rnd.uniform(3, 18)),
                       rot_z=rnd.uniform(-0.5, 0.5), color=cols[i % 4], coll=env)
     for i in range(5):
         P.cloud(f"Cloud{i}", (rnd.uniform(-150, 150), rnd.uniform(180, 260), rnd.uniform(40, 80)),
@@ -62,7 +62,7 @@ def build(preview=False):
                flowers=(0.9, 0.4, 1.0))
     CH.build_character("stand", location=(0.6, 1.2, 0), rot_z=math.radians(180 + 12),
                        extra_pose={"head": (-8, 0, 10)})
-    cam = C.camera(scene, (1.9, -2.2, 1.35), (-0.6, 30, 12), lens=28, dof_target=(0.6, 1.2, 1.0), fstop=4.0)
+    cam = C.camera(scene, (1.6, -1.9, 1.3), (-0.4, 40, 5), lens=30, dof_target=(0.6, 1.2, 1.0), fstop=4.0)
     return scene
 
 
