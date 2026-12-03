@@ -3,3 +3,4 @@ __pycache__/
 *.blend1
 frames/
 renders/_edit_tmp/
+frames_old2/
