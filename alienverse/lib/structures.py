@@ -618,12 +618,12 @@ def ocean(name, size=600, coll=None, loc=(0, 0, 0)):
         sep = nt.new("ShaderNodeSeparateXYZ")
         L.new(tc.outputs["Object"], sep.inputs[0])
         mr = nt.new("ShaderNodeMapRange")
-        mr.inputs["From Min"].default_value = 0
-        mr.inputs["From Max"].default_value = 60
+        mr.inputs["From Min"].default_value = -400
+        mr.inputs["From Max"].default_value = -330
         L.new(sep.outputs["Y"], mr.inputs["Value"])
         ramp = nt.new("ShaderNodeValToRGB")
-        ramp.color_ramp.elements[0].color = (0.02, 0.55, 0.55, 1)
-        ramp.color_ramp.elements[1].color = (0.01, 0.12, 0.40, 1)
+        ramp.color_ramp.elements[0].color = (0.0, 0.62, 0.62, 1)
+        ramp.color_ramp.elements[1].color = (0.0, 0.18, 0.55, 1)
         L.new(mr.outputs[0], ramp.inputs["Fac"])
         L.new(ramp.outputs["Color"], b.inputs["Base Color"])
     C.assign(o, m)

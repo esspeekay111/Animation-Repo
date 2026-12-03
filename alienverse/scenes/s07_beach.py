@@ -38,14 +38,14 @@ def build(preview=False):
         top.scale = (1.4, 1, 0.5)
         P.displace(top, strength=0.8, size=1.5, seed=10 + i)
         C.assign(top, P.foliage_mat("Foliage_green", *P.FOLIAGE["green"]))
-    for i, (x, y, h, lean) in enumerate(((-4.5, 3.5, 6.5, (0.9, 0.3)), (-6.0, 6.0, 7.5, (0.6, -0.4)),
-                                         (6.5, 4.0, 6.0, (-0.8, 0.2)), (11, 2, 7, (-0.5, 0.5)))):
+    for i, (x, y, h, lean) in enumerate(((-2.8, 3.0, 5.5, (0.9, 0.3)), (-4.6, 5.0, 6.5, (0.6, -0.4)),
+                                         (4.2, 4.5, 5.8, (-0.8, 0.2)), (8, 6, 6.5, (-0.5, 0.5)))):
         ST.palm(f"Palm{i}", (x, y, 0), h=h, lean=lean, coll=env, seed=i)
     ST.beach_umbrella("Umbrella", (1.6, 1.4, 0), coll=env, tilt=(0.12, -0.15))
     towel = C.cube("Towel", (1.0, 1.9, 0.01), loc=(0.0, 0.55, 0.01), coll=env)
     towel.rotation_euler = (0, 0, math.radians(-10))
     C.assign(towel, P.stripes_mat("TowelStripes", (0.15, 0.55, 0.95), (1, 1, 1), freq=6, axis='X'))
-    ST.beach_ball("Ball", (1.35, -0.75, 0.18), coll=env)
+    ST.beach_ball("Ball", (1.0, -0.1, 0.18), coll=env)
     for i, (x, y, c) in enumerate(((-1.6, -0.6, (0.9, 0.3, 0.1)), (2.6, 0.2, (0.95, 0.85, 0.1)))):
         sh = C.uv_sphere(f"Shell{i}", 0.05, loc=(x, y, 0.02), coll=env)
         sh.scale = (1.2, 1, 0.4)
@@ -55,7 +55,7 @@ def build(preview=False):
     C.assign(chair, P.stripes_mat("LoungerStripes", (0.95, 0.4, 0.1), (1, 1, 1), freq=5, axis='Y'))
     root, sk = CH.build_character("sit_hug", location=(0.0, 0.3, 0.02), rot_z=math.radians(-8))
     AC.goggles(root, tint=(0.05, 0.05, 0.08), sunglasses=True)
-    cam = C.camera(scene, (0.55, -2.4, 0.75), (0.0, 1.5, 0.75), lens=32, dof_target=(0, 0.2, 0.6), fstop=2.6)
+    cam = C.camera(scene, (0.7, -3.4, 0.95), (0.0, 2.0, 1.5), lens=27, dof_target=(0, 0.2, 0.6), fstop=2.6)
     warm_fill(cam.location, (0, 2, 1.0), energy=1800)
     return scene
 
