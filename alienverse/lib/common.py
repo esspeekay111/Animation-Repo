@@ -63,7 +63,7 @@ def setup_render(scene, res=(1920, 1080), samples=128, preview=False):
     scene.view_settings.view_transform = view
     if view == "AgX":
         scene.view_settings.look = os.environ.get("ALIEN_LOOK", "AgX - Punchy")
-    scene.view_settings.exposure = float(os.environ.get("ALIEN_EXPOSURE", "0"))
+    scene.view_settings.exposure = float(os.environ.get("ALIEN_EXPOSURE", "-0.2"))
 
 
 def render_to(scene, path):
@@ -462,3 +462,16 @@ def camera(scene, loc, target, lens=50, dof_target=None, fstop=2.8, name="Cam"):
 
 def rng(seed):
     return random.Random(seed)
+
+
+def sun_dir(azimuth_deg, elevation_deg, energy=4.0, color=(1.0, 0.95, 0.85), angle=1.5, name="Sun"):
+    """Sun shining FROM the given azimuth (deg, CCW from +X) and elevation."""
+    az, el = math.radians(azimuth_deg), math.radians(elevation_deg)
+    to_sun = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
+    ld = bpy.data.lights.new(name, 'SUN')
+    ld.energy = energy
+    ld.color = color
+    ld.angle = math.radians(angle)
+    o = bpy.data.objects.new(name, ld)
+    o.rotation_euler = (-to_sun).to_track_quat('-Z', 'Y').to_euler()
+    return link(o)

@@ -99,10 +99,65 @@ class Skeleton:
                     pfull = parent if parent in ("pelvis", "spine", "chest", "neck", "head") else f"{parent}_{side}"
                     PM = self.M[pfull]
                 key = full
+                ik = self.pose.get(f"ik_{side}") if side else None
+                if ik and name in ("shoulder", "elbow", "wrist"):
+                    if name == "shoulder":
+                        self._ik_arm(side, sgn, (PM @ T(o))[:3, 3], ik)
+                    continue
                 self.M[full] = PM @ T(o) @ R4(self._rot(key, sgn))
             if name == "wrist":
                 for side, sgn in (("L", 1), ("R", -1)):
                     self._hand(side, sgn)
+
+    def _ik_arm(self, side, sgn, S, ik):
+        """Two-bone IK. ik = dict(target=(bone, local_xyz), pole=dir, hand_dir=dir, palm=dir).
+        All numbers use the LEFT convention; x is mirrored for the right arm."""
+        mir = np.array([sgn, 1, 1], float)
+        bone, loc = ik["target"]
+        loc = np.array(loc, float) * mir
+        Tt = self.M[bone][:3, :3] @ loc + self.M[bone][:3, 3]
+        a, b = 0.188, 0.165
+        d_vec = Tt - S
+        d = np.linalg.norm(d_vec)
+        d_c = np.clip(d, abs(a - b) + 1e-3, (a + b) * 0.999)
+        dn = d_vec / d
+        pole = np.array(ik.get("pole", (0.4, 0.5, -0.8)), float) * mir
+        pp = pole - dn * (pole @ dn)
+        pp /= (np.linalg.norm(pp) + 1e-9)
+        cos_a = (a * a + d_c * d_c - b * b) / (2 * a * d_c)
+        sin_a = np.sqrt(max(0.0, 1 - cos_a * cos_a))
+        E = S + a * (cos_a * dn + sin_a * pp)
+        W = S + dn * d_c
+        u = (E - S) / a
+        f = (W - E) / np.linalg.norm(W - E)
+        cr = np.cross(u, f)
+        if np.linalg.norm(cr) < 1e-4:
+            cr = np.cross(u, pp)
+        Z = -sgn * cr / np.linalg.norm(cr)
+
+        def frame(xdir, z):
+            X = sgn * xdir
+            Y = np.cross(z, X); Y /= np.linalg.norm(Y)
+            Z2 = np.cross(X, Y)
+            return np.stack([X, Y, Z2], axis=1)
+
+        Ms = np.eye(4); Ms[:3, :3] = frame(u, Z); Ms[:3, 3] = S
+        Me = np.eye(4); Me[:3, :3] = frame(f, Z); Me[:3, 3] = E
+        self.M[f"shoulder_{side}"] = Ms
+        self.M[f"elbow_{side}"] = Me
+        Mw = np.eye(4); Mw[:3, 3] = W
+        if "hand_dir" in ik:
+            hd = np.array(ik["hand_dir"], float) * mir
+            hd /= np.linalg.norm(hd)
+            palm = np.array(ik.get("palm", (0, 0, -1)), float) * mir
+            X = sgn * hd
+            Zw = -palm
+            Y = np.cross(Zw, X); Y /= np.linalg.norm(Y)
+            Zw = np.cross(X, Y)
+            Mw[:3, :3] = np.stack([X, Y, Zw], axis=1)
+        else:
+            Mw[:3, :3] = Me[:3, :3] @ self._rot(f"wrist_{side}", sgn)
+        self.M[f"wrist_{side}"] = Mw
 
     def _hand(self, side, sgn):
         W = self.M[f"wrist_{side}"]
@@ -188,59 +243,76 @@ POSES = {
         "hand_L": "relaxed", "hand_R": "relaxed",
     },
     "stand": {},
-    # Village street: sitting on a stone ledge, cheek resting on her right hand,
-    # right elbow on right knee.
+    # Village street: sitting on a stone ledge, cheek resting on her right hand.
     "sit_chin": {
         "pelvis_loc": (0, 0.0, 0.43),
-        "spine": (12, 0, 0), "chest": (8, 0, 0), "neck": (-6, 0, 0), "head": (-4, 8, 12),
+        "spine": (16, 0, 0), "chest": (10, 0, 0), "neck": (-4, 0, 0), "head": (-8, -10, 14),
         "hip_L": (-82, -4, -6), "knee_L": (88, 0, 0), "ankle_L": (-4, 0, 0),
         "hip_R": (-84, -6, -4), "knee_R": (86, 0, 0), "ankle_R": (-2, 0, 0),
-        "shoulder_R": (20, 62, -62), "elbow_R": (-60, 0, -128), "wrist_R": (-70, -20, 0),
+        "ik_R": dict(target=("head", (0.035, -0.085, -0.075)), pole=(0.1, -0.2, -1.0),
+                     hand_dir=(-0.35, 0.25, 1.0), palm=(-0.2, 1.0, 0.25)),
         "hand_R": "chin",
-        "shoulder_L": (10, 66, -40), "elbow_L": (0, 0, -55), "wrist_L": (-50, 0, 10),
+        "ik_L": dict(target=("pelvis", (0.06, -0.24, -0.02)), pole=(0.6, 0.3, -0.6),
+                     hand_dir=(-0.3, -1.0, -0.2), palm=(0, 0, -1)),
         "hand_L": "relaxed",
     },
-    # Market: standing, holding an apple up in the right hand.
+    # Market: standing, holding an apple up in her right hand.
     "hold_apple": {
-        "spine": (0, 0, 4), "head": (2, -6, -8),
+        "spine": (0, 0, 4), "head": (4, 6, -8),
         "hip_L": (0, -4, 4), "hip_R": (-4, -1, 0), "knee_R": (8, 0, 0),
-        "shoulder_R": (-10, 62, -48), "elbow_R": (-75, 0, -105), "wrist_R": (0, 25, 0),
+        "ik_R": dict(target=("chest", (0.17, -0.21, 0.06)), pole=(0.5, 0.2, -1.0),
+                     hand_dir=(-0.3, -0.6, 0.6), palm=(0.3, -0.35, 0.9)),
         "hand_R": "hold",
         "shoulder_L": (0, 74, -2), "elbow_L": (0, 0, -15), "hand_L": "relaxed",
     },
-    # Garage: wrench raised in the right hand, wink.
+    # Garage: wrench raised in the right hand next to her head, wink.
     "hold_wrench": {
-        "spine": (0, 0, -4), "head": (0, 8, 6),
-        "shoulder_R": (-20, 30, -30), "elbow_R": (-80, 0, -95), "wrist_R": (-10, 0, 0),
+        "spine": (0, 0, -4), "head": (0, 10, 6),
+        "ik_R": dict(target=("head", (0.20, -0.08, 0.02)), pole=(0.8, 0.2, -0.6),
+                     hand_dir=(-0.2, -0.3, 1.0), palm=(1.0, 0.0, 0.2)),
         "hand_R": "grip",
-        "shoulder_L": (0, 70, -10), "elbow_L": (0, 0, -60), "wrist_L": (-40, 0, 0), "hand_L": "relaxed",
+        "ik_L": dict(target=("pelvis", (0.16, -0.06, 0.04)), pole=(0.8, 0.5, -0.3),
+                     hand_dir=(0.1, -0.3, -1.0), palm=(-1.0, 0.0, 0)),
+        "hand_L": "relaxed",
     },
     # Home: sitting on steps, peace sign.
     "sit_peace": {
         "pelvis_loc": (0, 0.0, 0.40),
-        "spine": (6, 0, 0), "head": (0, -6, 0),
+        "spine": (6, 0, 0), "head": (0, -8, 0),
         "hip_L": (-85, -10, -10), "knee_L": (95, 0, 0),
         "hip_R": (-85, -10, -10), "knee_R": (95, 0, 0),
-        "shoulder_R": (-10, 30, -40), "elbow_R": (-80, 0, -110), "wrist_R": (0, 0, 0),
+        "ik_R": dict(target=("head", (0.17, -0.12, 0.02)), pole=(0.8, 0.2, -0.6),
+                     hand_dir=(0.15, 0.1, 1.0), palm=(0.0, -1.0, 0.1)),
         "hand_R": "peace",
-        "shoulder_L": (0, 60, -45), "elbow_L": (0, 0, -40), "wrist_L": (-60, 0, 0), "hand_L": "relaxed",
+        "ik_L": dict(target=("pelvis", (0.14, -0.24, 0.03)), pole=(0.8, 0.2, -0.6),
+                     hand_dir=(0.0, -1.0, -0.3), palm=(0, 0, -1)),
+        "hand_L": "relaxed",
     },
-    # Farm: holding a basket with both hands at the waist.
+    # Farm: holding a basket with both hands in front of her waist.
     "hold_basket": {
         "spine": (4, 0, 0), "head": (6, 0, 0),
-        "shoulder_L": (-10, 70, -35), "elbow_L": (-70, 0, -75), "wrist_L": (0, 0, 0), "hand_L": "grip",
-        "shoulder_R": (-10, 70, -35), "elbow_R": (-70, 0, -75), "wrist_R": (0, 0, 0), "hand_R": "grip",
+        "ik_L": dict(target=("pelvis", (0.13, -0.20, 0.10)), pole=(0.7, 0.4, -0.6),
+                     hand_dir=(-0.3, -1.0, 0.0), palm=(-0.8, 0, 0.5)),
+        "ik_R": dict(target=("pelvis", (0.13, -0.20, 0.10)), pole=(0.7, 0.4, -0.6),
+                     hand_dir=(-0.3, -1.0, 0.0), palm=(-0.8, 0, 0.5)),
+        "hand_L": "grip", "hand_R": "grip",
     },
-    # School: backpack, peace sign by her face.
+    # School: peace sign by her face, other hand on the backpack strap.
     "peace_stand": {
         "head": (0, 8, 0), "hip_L": (0, -4, 0), "hip_R": (-3, -2, 0), "knee_R": (6, 0, 0),
-        "shoulder_L": (-10, 25, -20), "elbow_L": (-70, 0, -120), "wrist_L": (0, 0, 0), "hand_L": "peace",
-        "shoulder_R": (0, 72, -5), "elbow_R": (0, 0, -20), "hand_R": "grip",
+        "ik_L": dict(target=("head", (0.18, -0.10, 0.03)), pole=(0.8, 0.2, -0.6),
+                     hand_dir=(0.1, 0.1, 1.0), palm=(0.0, -1.0, 0.1)),
+        "hand_L": "peace",
+        "ik_R": dict(target=("chest", (0.075, -0.075, 0.05)), pole=(0.8, 0.3, -0.6),
+                     hand_dir=(-0.2, 0.0, -1.0), palm=(-0.3, 1, 0)),
+        "hand_R": "grip",
     },
-    # Lab: holding a flask up.
+    # Lab: holding a flask up in her left hand.
     "hold_flask": {
-        "head": (0, 6, 8),
-        "shoulder_L": (-10, 50, -40), "elbow_L": (-60, 0, -110), "wrist_L": (0, 10, 0), "hand_L": "hold",
+        "head": (2, 6, 8),
+        "ik_L": dict(target=("chest", (0.17, -0.22, 0.08)), pole=(0.6, 0.2, -1.0),
+                     hand_dir=(0.2, -0.6, 0.6), palm=(-0.8, 0.0, 0.3)),
+        "hand_L": "hold",
         "shoulder_R": (0, 72, -8), "elbow_R": (0, 0, -15), "hand_R": "relaxed",
     },
     # Park: joyful jump with arms out.
@@ -249,8 +321,11 @@ POSES = {
         "spine": (-6, 0, 0), "head": (-10, 0, 0),
         "hip_L": (-20, -8, 0), "knee_L": (40, 0, 0),
         "hip_R": (-60, -4, 0), "knee_R": (95, 0, 0),
-        "shoulder_L": (0, -25, -10), "elbow_L": (0, 0, -15), "hand_L": "open",
-        "shoulder_R": (0, -10, -20), "elbow_R": (0, 0, -15), "hand_R": "open",
+        "ik_L": dict(target=("chest", (0.45, -0.08, 0.22)), pole=(0.0, 0.3, -1.0),
+                     hand_dir=(1.0, -0.1, 0.4), palm=(0, -1, 0.2)),
+        "ik_R": dict(target=("chest", (0.45, -0.08, 0.22)), pole=(0.0, 0.3, -1.0),
+                     hand_dir=(1.0, -0.1, 0.4), palm=(0, -1, 0.2)),
+        "hand_L": "open", "hand_R": "open",
     },
     # Beach: sitting on the sand hugging her knees.
     "sit_hug": {
@@ -258,7 +333,10 @@ POSES = {
         "spine": (18, 0, 0), "chest": (8, 0, 0), "head": (-20, 0, 0),
         "hip_L": (-120, -6, 0), "knee_L": (135, 0, 0),
         "hip_R": (-120, -6, 0), "knee_R": (135, 0, 0),
-        "shoulder_L": (0, 55, -60), "elbow_L": (0, 0, -60), "hand_L": "relaxed",
-        "shoulder_R": (0, 55, -60), "elbow_R": (0, 0, -60), "hand_R": "relaxed",
+        "ik_L": dict(target=("pelvis", (0.02, -0.30, 0.22)), pole=(1.0, 0.2, -0.3),
+                     hand_dir=(-1.0, -0.2, 0.0), palm=(0, 1, 0)),
+        "ik_R": dict(target=("pelvis", (0.02, -0.30, 0.22)), pole=(1.0, 0.2, -0.3),
+                     hand_dir=(-1.0, -0.2, 0.0), palm=(0, 1, 0)),
+        "hand_L": "relaxed", "hand_R": "relaxed",
     },
 }

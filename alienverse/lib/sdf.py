@@ -234,10 +234,22 @@ class Grid:
         zs = self.lo[2] + np.arange(self.shape[2]) * self.voxel
         return np.stack(np.meshgrid(xs, ys, zs, indexing='ij'), axis=-1)
 
-    def intersect_fn(self, fn, k=0.0):
-        """Intersect with an implicit fn(P)->dist evaluated over the full grid."""
-        P = self.points()
-        self.d = smax(self.d, fn(P).astype(np.float32), k)
+    def intersect_fn(self, fn, k=0.0, chunk=24):
+        """Intersect with an implicit fn(P)->dist, evaluated in x-slabs and only
+        where the shape exists (memory friendly)."""
+        ys = self.lo[1] + np.arange(self.shape[1]) * self.voxel
+        zs = self.lo[2] + np.arange(self.shape[2]) * self.voxel
+        for i0 in range(0, self.shape[0], chunk):
+            i1 = min(self.shape[0], i0 + chunk)
+            sub = self.d[i0:i1]
+            mask = sub < (k + 4 * self.voxel)
+            if not mask.any():
+                continue
+            xs = self.lo[0] + np.arange(i0, i1) * self.voxel
+            idx = np.nonzero(mask)
+            P = np.stack([xs[idx[0]], ys[idx[1]], zs[idx[2]]], axis=-1)
+            v = fn(P).astype(np.float32)
+            sub[idx] = smax(sub[idx], v, k)
         return self
 
     def offset(self, amount):
@@ -277,6 +289,14 @@ def to_blender(name, grid, coll=None, step=1, smooth_iters=0, decimate=None):
     if decimate:
         m = obj.modifiers.new("Decimate", 'DECIMATE')
         m.ratio = decimate
+        m.use_collapse_triangulate = True
+        for o in bpy.context.view_layer.objects.selected:
+            o.select_set(False)
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        for p in obj.data.polygons:
+            p.use_smooth = True
     if smooth_iters:
         m = obj.modifiers.new("Smooth", 'SMOOTH')
         m.factor = 0.5

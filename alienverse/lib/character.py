@@ -162,7 +162,7 @@ def mat_hair():
     return m
 
 
-def mat_fabric(name, color, rough=0.85, sheen=0.6, scale=900, bump=0.08, attr_mix=None):
+def mat_fabric(name, color, rough=0.85, sheen=0.6, scale=420, bump=0.03, attr_mix=None):
     """Woven fabric; optional attr_mix=(attribute_name, color) blends a 2nd colour."""
     m = bpy.data.materials.get(name)
     if m:
@@ -218,8 +218,8 @@ def mat_denim():
     mp.inputs["Rotation"].default_value = (0, math.radians(35), math.radians(45))
     L.new(tc.outputs["Object"], mp.inputs["Vector"])
     w = nt.new("ShaderNodeTexWave"); w.bands_direction = 'X'
-    w.inputs["Scale"].default_value = 700
-    w.inputs["Distortion"].default_value = 1.0
+    w.inputs["Scale"].default_value = 320
+    w.inputs["Distortion"].default_value = 0.3
     L.new(mp.outputs[0], w.inputs["Vector"])
     # faded wash pattern
     nz = nt.new("ShaderNodeTexNoise")
@@ -227,13 +227,13 @@ def mat_denim():
     nz.inputs["Detail"].default_value = 8
     L.new(tc.outputs["Object"], nz.inputs["Vector"])
     ramp = nt.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.35
-    ramp.color_ramp.elements[0].color = (0.012, 0.04, 0.40, 1)
-    ramp.color_ramp.elements[1].position = 0.75
-    ramp.color_ramp.elements[1].color = (0.035, 0.11, 0.62, 1)
+    ramp.color_ramp.elements[0].position = 0.2
+    ramp.color_ramp.elements[0].color = (0.016, 0.05, 0.45, 1)
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (0.03, 0.10, 0.60, 1)
     L.new(nz.outputs["Fac"], ramp.inputs["Fac"])
     mix = nt.new("ShaderNodeMix"); mix.data_type = 'RGBA'; mix.blend_type = 'OVERLAY'
-    mix.inputs["Factor"].default_value = 0.18
+    mix.inputs["Factor"].default_value = 0.07
     L.new(ramp.outputs["Color"], mix.inputs["A"])
     L.new(w.outputs["Color"], mix.inputs["B"])
     # waistband attribute -> slightly darker band
@@ -244,8 +244,8 @@ def mat_denim():
     mix2.inputs["B"].default_value = (0.75, 0.8, 0.9, 1)
     L.new(mix2.outputs["Result"], b.inputs["Base Color"])
     bn = nt.new("ShaderNodeBump")
-    bn.inputs["Strength"].default_value = 0.12
-    bn.inputs["Distance"].default_value = 0.0006
+    bn.inputs["Strength"].default_value = 0.035
+    bn.inputs["Distance"].default_value = 0.0003
     L.new(w.outputs["Fac"], bn.inputs["Height"])
     L.new(bn.outputs["Normal"], b.inputs["Normal"])
     return m
@@ -446,33 +446,42 @@ def shorts_grid(sk, voxel=0.002):
 
         def flare(Pp, hip=hip, dn=dn, L=L):
             t = np.clip(((Pp - hip) @ dn) / (L * LEN), 0, 1.2)
-            return 0.006 + 0.006 * t ** 2
+            return 0.0055 + 0.0045 * t ** 2
 
-        g.add(Offset(base, flare), 0.04)
+        g.add(Offset(base, flare), 0.03)
+        # match the body's outer-thigh bulge so skin never pokes through
+        Fh = sk.F(f"hip_{side}")
+        outer = Ellipsoid(hip + d * 0.30 + Fh[:, 0] * 0.014 * sgn, (0.056, 0.058, 0.095), Fh)
+        g.add(Offset(outer, flare), 0.03)
         cut_planes[side] = (hip + d * LEN, dn)
+
     waist_o, waist_n = sk.wp("spine", (0, 0, -0.012)), S[:, 2]
 
     def cut(Pp):
         w = (Pp - waist_o) @ waist_n
-        xs = (Pp - sk.j("pelvis")) @ P[:, 0]
+        rel = Pp - sk.j("pelvis")
+        xs = rel @ P[:, 0]
+        zs = rel @ P[:, 2]
         legs = []
         for side, sgn in SIDES:
             o, n = cut_planes[side]
-            legs.append(((Pp - o) @ n) * (np.sign(xs) == sgn))
-        return np.maximum.reduce([w, legs[0], legs[1]])
+            legs.append(np.where(np.sign(xs) == sgn, (Pp - o) @ n, -1.0))
+        # inseam: a thin slit between the legs below the crotch
+        slit = np.where(zs < -0.072, 0.0028 - np.abs(xs), -1.0)
+        return np.maximum.reduce([w, legs[0], legs[1], slit])
 
     g.intersect_fn(cut, 0.003)
     g._cuts = (waist_o, waist_n, cut_planes)
     return g
 
 
-def frill_ring(name, grid, center, axis, coll, waves=22, height=0.016, amp=0.0035):
+def frill_ring(name, grid, center, axis, coll, waves=28, height=0.019, amp=0.0042):
     """Ruffled band hugging the leg opening of the shorts."""
     axis = axis / np.linalg.norm(axis)
     ref = np.array([0, 0, 1.0]) if abs(axis[2]) < 0.9 else np.array([0, 1.0, 0])
     u = np.cross(axis, ref); u /= np.linalg.norm(u)
     v = np.cross(axis, u)
-    N, H = 96, 6
+    N, H = 192, 7
     radii = []
     probe = center - axis * 0.012
     for k in range(N):
@@ -494,7 +503,7 @@ def frill_ring(name, grid, center, axis, coll, waves=22, height=0.016, amp=0.003
         wave = math.sin(a * waves)
         for h in range(H):
             t = h / (H - 1)
-            r = radii[k] - 0.002 + (0.001 + amp * (0.4 + t) * wave) + 0.004 * t
+            r = radii[k] - 0.002 + (0.001 + amp * (0.25 + t) * wave) + 0.006 * t * t
             p = center - axis * (0.008 - t * height) + dvec * r
             verts.append(p.tolist())
     for k in range(N):
@@ -546,7 +555,7 @@ def build_head(coll, voxel=0.0012):
     head_root = bpy.data.objects.new("HeadRoot", None)
     coll.objects.link(head_root)
     g = head_grid(voxel)
-    head = to_blender("Head", g, coll)
+    head = to_blender("Head", g, coll, decimate=0.3)
     C.assign(head, mat_face())
     head.parent = head_root
     parts = [head]
@@ -717,7 +726,7 @@ def hair_grid(voxel=0.0012, seed=3):
 
 def build_hair(coll, head_root):
     g = hair_grid()
-    hair = to_blender("Hair", g, coll)
+    hair = to_blender("Hair", g, coll, decimate=0.22)
     C.assign(hair, mat_hair())
     hair.parent = head_root
     # antennae (in front of the buns)
@@ -768,9 +777,9 @@ def build_shoe_template(coll):
     root = bpy.data.objects.new("ShoeTemplate", None)
     coll.objects.link(root)
     up_g, sole_g = shoe_grids()
-    up = to_blender("ShoeUpper", up_g, coll)
+    up = to_blender("ShoeUpper", up_g, coll, decimate=0.25)
     C.assign(up, mat_shoe())
-    sole = to_blender("ShoeSole", sole_g, coll)
+    sole = to_blender("ShoeSole", sole_g, coll, decimate=0.25)
     C.assign(sole, C.noise_color_mat("ShoeSole", (0.80, 0.80, 0.82), (0.9, 0.9, 0.92),
                                      scale=120, rough=0.6, bump=0.15))
     # sole groove line
@@ -942,13 +951,13 @@ def build_character(pose="stand", name="Zuri", location=(0, 0, 0), rot_z=0.0,
 
     # body
     bg = body_grid(sk, voxel)
-    body = to_blender(f"{name}_Body", bg, coll)
+    body = to_blender(f"{name}_Body", bg, coll, decimate=0.35)
     C.assign(body, mat_skin())
     body.parent = root
 
     # crop top
     tg = top_grid(sk, voxel)
-    top = to_blender(f"{name}_Top", tg, coll)
+    top = to_blender(f"{name}_Top", tg, coll, decimate=0.5)
     hem_o, hem_n, neck_sdf, arm_sdf = tg._trim
     V = verts_np(top)
     dist = np.minimum.reduce([np.abs((V - hem_o) @ hem_n), np.abs(neck_sdf(V)), np.abs(arm_sdf(V))])
@@ -961,14 +970,14 @@ def build_character(pose="stand", name="Zuri", location=(0, 0, 0), rot_z=0.0,
 
     # shorts + frills + button
     sg = shorts_grid(sk, voxel)
-    shorts = to_blender(f"{name}_Shorts", sg, coll)
+    shorts = to_blender(f"{name}_Shorts", sg, coll, decimate=0.5)
     waist_o, waist_n, cut_planes = sg._cuts
     V = verts_np(shorts)
     band = 1 - smoothstep(0.014, 0.017, np.abs((V - waist_o) @ waist_n))
     add_float_attr(shorts, "band", band)
     C.assign(shorts, mat_denim())
     shorts.parent = root
-    frill_m = mat_fabric("Frill", PAL["frill"], rough=0.7, sheen=0.8, scale=1500)
+    frill_m = mat_fabric("Frill", PAL["frill"], rough=0.7, sheen=0.8, scale=500)
     for side, (o, n) in cut_planes.items():
         fr = frill_ring(f"Frill_{side}", sg, o, n, coll)
         C.assign(fr, frill_m)
@@ -984,11 +993,17 @@ def build_character(pose="stand", name="Zuri", location=(0, 0, 0), rot_z=0.0,
         btn.parent = root
 
     # head, hair, antennae
+    try:
+        _TEMPLATES["head"].name
+    except (KeyError, ReferenceError):
+        _TEMPLATES.clear()
     if "head" not in _TEMPLATES:
         tcoll = C.collection("_templates")
+        bpy.context.view_layer.layer_collection.children["_templates"].exclude = False
         hr, hg = build_head(tcoll)
         build_hair(tcoll, hr)
         _TEMPLATES["head"] = hr
+        _TEMPLATES["shoe"] = build_shoe_template(tcoll)
         tcoll.hide_render = True
         bpy.context.view_layer.layer_collection.children["_templates"].exclude = True
     head_root = instance_tree(_TEMPLATES["head"], coll, f"{name}_Head")
@@ -999,10 +1014,6 @@ def build_character(pose="stand", name="Zuri", location=(0, 0, 0), rot_z=0.0,
         apply_wink(head_root, coll)
 
     # shoes
-    if "shoe" not in _TEMPLATES:
-        tcoll = C.collection("_templates")
-        _TEMPLATES["shoe"] = build_shoe_template(tcoll)
-        bpy.context.view_layer.layer_collection.children["_templates"].exclude = True
     for side, sgn in SIDES:
         sh = instance_tree(_TEMPLATES["shoe"], coll, f"{name}_Shoe_{side}")
         obj_from_matrix(sh, sk.F(f"ankle_{side}"), sk.j(f"ankle_{side}"), mirror=(sgn < 0),
@@ -1058,3 +1069,72 @@ def apply_wink(head_root, coll):
             arc.parent = head_root
         if ch.name.startswith("EyeHL") and ch.matrix_local.translation.x > 0:
             ch.hide_render = True
+
+
+# =====================================================================
+# Props in hand & villager variants
+# =====================================================================
+def hand_frame(root, sk, side):
+    """World-space palm centre, palm normal, finger direction for a built character."""
+    c, n, fwd = sk.palm(side)
+    M = root.matrix_world
+    R3 = M.to_3x3()
+    return (M @ Vector(c.tolist()), (R3 @ Vector(n.tolist())).normalized(),
+            (R3 @ Vector(fwd.tolist())).normalized())
+
+
+def put_in_hand(obj, root, sk, side, lift=0.03, along=0.0, rot=None):
+    """Place obj so it rests in the palm (lift = distance out of the palm)."""
+    c, n, f = hand_frame(root, sk, side)
+    obj.location = c + n * lift + f * along
+    if rot is None:
+        z = n
+        x = f - z * f.dot(z)
+        x.normalize()
+        y = z.cross(x)
+        obj.rotation_euler = Matrix((x, y, z)).transposed().to_euler()
+    else:
+        obj.rotation_euler = rot
+    return obj
+
+
+VARIANTS = {
+    "teal": dict(skin=(0.05, 0.55, 0.40), hair=(0.05, 0.25, 0.85), top=(1.0, 0.75, 0.10), shorts=(0.55, 0.05, 0.10)),
+    "lilac": dict(skin=(0.45, 0.35, 0.85), hair=(0.95, 0.55, 0.05), top=(0.20, 0.70, 0.30), shorts=(0.10, 0.10, 0.12)),
+    "mint": dict(skin=(0.45, 0.85, 0.55), hair=(0.40, 0.05, 0.60), top=(0.95, 0.30, 0.45), shorts=(0.05, 0.30, 0.55)),
+    "blue": dict(skin=(0.15, 0.45, 0.95), hair=(0.95, 0.85, 0.20), top=(0.95, 0.95, 0.95), shorts=(0.85, 0.25, 0.05)),
+    "olive": dict(skin=(0.40, 0.55, 0.10), hair=(0.10, 0.65, 0.55), top=(0.60, 0.20, 0.80), shorts=(0.70, 0.60, 0.45)),
+}
+
+
+def recolor(root, variant):
+    v = VARIANTS[variant] if isinstance(variant, str) else variant
+    key = variant if isinstance(variant, str) else "custom"
+    repl = {}
+    if "skin" in v:
+        repl["Skin"] = C.principled(f"Skin_{key}", v["skin"], rough=0.42, sss=0.1, sss_radius=(0.3, 0.5, 0.3))
+        repl["FaceSkin"] = repl["Skin"]
+    if "hair" in v:
+        repl["Hair"] = C.principled(f"Hair_{key}", v["hair"], rough=0.42, sheen=0.1)
+    if "top" in v:
+        repl["TopFabric"] = mat_fabric(f"Top_{key}", v["top"])
+    if "shorts" in v:
+        repl["Denim"] = C.principled(f"Shorts_{key}", v["shorts"], rough=0.7, sheen=0.3)
+
+    def rec(o):
+        for s in getattr(o, "material_slots", []):
+            if s.material and s.material.name in repl:
+                new = repl[s.material.name]
+                s.link = 'OBJECT'
+                s.material = new
+        for ch in o.children:
+            rec(ch)
+    rec(root)
+    return root
+
+
+def villager(name, pose, location, rot_z=0.0, variant="teal", scale=1.0, coll=None, voxel=0.003):
+    root, sk = build_character(pose, name=name, location=location, rot_z=rot_z, coll=coll, voxel=voxel)
+    root.scale = (scale,) * 3
+    recolor(root, variant)
+    return root, sk
