@@ -1,6 +1,7 @@
 """Episode 1 "Something Fell on Alien Village" — animated shots (vertical 9:16).
 
-Each shot is 2 s = 24 frames at 12 fps (animated "on twos"; the edit outputs 24 fps).
+Each shot is 2 s. Calm shots: 24 frames at 12 fps ("on twos"); action/physics shots:
+48 frames at 24 fps for smooth, realistic motion. The edit outputs 24 fps.
 
     python3 alienverse/video/ep1_shots.py --shot 1 --out frames [--start 1 --end 24] [--preview]
 """
@@ -9,21 +10,23 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 import bpy
 from mathutils import Vector, Euler
 from alienverse.lib import common as C
+from alienverse.video import fx
 
 FPS = 12
 SHOT_FRAMES = 24
+SHOT_FPS = {1: 12, 2: 24, 3: 24}
 
 
 # ---------------------------------------------------------------- helpers
-def vertical(scene, preview=False, samples=28):
+def vertical(scene, preview=False, samples=28, fps=FPS, frames=SHOT_FRAMES):
     scene.render.resolution_x, scene.render.resolution_y = 720, 1280
     scene.render.resolution_percentage = 50 if preview else 100
     scene.cycles.samples = 12 if preview else samples
     scene.cycles.adaptive_threshold = 0.03
-    scene.render.fps = FPS
-    scene.frame_start, scene.frame_end = 1, SHOT_FRAMES
+    scene.render.fps = fps
+    scene.frame_start, scene.frame_end = 1, frames
     scene.render.use_motion_blur = True
-    scene.render.motion_blur_shutter = 0.25
+    scene.render.motion_blur_shutter = 0.25 if fps == 12 else 0.5
     scene.camera.data.sensor_fit = 'VERTICAL'
     scene.camera.data.sensor_height = 36
 
@@ -70,7 +73,7 @@ def shake(cam, f0, f1, amp=0.03, seed=1):
     cam.location, cam.rotation_euler = base_loc, base_rot
 
 
-def make_orb(radius=0.35, color=(0.35, 0.85, 1.0), intensity=1.0):
+def make_orb(radius=0.35, color=(0.35, 0.85, 1.0), intensity=1.0, halo_color=None):
     coll = C.collection("FX")
     root = bpy.data.objects.new("Orb", None)
     coll.objects.link(root)
@@ -84,7 +87,7 @@ def make_orb(radius=0.35, color=(0.35, 0.85, 1.0), intensity=1.0):
     for n in list(nt):
         nt.remove(n)
     out = nt.new("ShaderNodeOutputMaterial")
-    em = nt.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*color, 1)
+    em = nt.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*(halo_color or color), 1)
     em.inputs["Strength"].default_value = 12 * intensity
     tr = nt.new("ShaderNodeBsdfTransparent")
     lw = nt.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.55
@@ -195,63 +198,138 @@ def shot1(preview=False):
     return scene
 
 
+def ancestor(o, name):
+    while o is not None:
+        if o.name == name:
+            return True
+        o = o.parent
+    return False
+
+
+def orb_trail(orb, frame_end, scale=1.0, count=1200, smoke=400, fiery=False):
+    """Glowing sparkle trail + drifting smoke trail emitted from the moving orb."""
+    glow = fx.fade_emission("TrailGlowFire" if fiery else "TrailGlow",
+                            (1.0, 0.6, 0.25) if fiery else (0.45, 0.85, 1.0), strength=25)
+    fx.burst("TrailSparkles", (0, 0, 0), 1, count, glow, kind="puff", lifetime=10, velocity=0.4 * scale,
+             rand=1.0, size=0.10 * scale, size_rand=0.6, gravity=0.0, drag=0.5, parent=orb, frame_end=frame_end,
+             emitter_radius=0.3 * scale, rotation='NOR')
+    sm = fx.fade_smoke("TrailSmokeDark" if fiery else "TrailSmoke",
+                       (0.22, 0.22, 0.26) if fiery else (0.45, 0.55, 0.70), opacity=0.45 if fiery else 0.28)
+    fx.burst("TrailSmoke", (0, 0, 0), 1, smoke, sm, kind="puff", lifetime=36, velocity=0.25 * scale, rand=1.0,
+             size=0.35 * scale, size_rand=0.6, gravity=-0.02, drag=0.6, parent=orb, frame_end=frame_end,
+             emitter_radius=0.3 * scale, rotation='NOR')
+
+
 def shot2(preview=False):
-    """Wide vertical: the glowing orb streaks over the village toward the market."""
+    """Wide vertical: a blazing energy comet tears across the sky and crashes
+    behind the houses - flash lights up the village, dust plume, spark fountain."""
     from alienverse.scenes import s01_village_street as S
     scene = S.build(preview=preview)
     cam = scene.camera
-    vertical(scene, preview)
+    vertical(scene, preview, fps=24, frames=48)
     cam.data.dof.use_dof = False
-    aim_camera(cam, 1, Vector((1.4, -5.5, 1.2)), Vector((0.2, 8, 3.0)), lens=18)
-    aim_camera(cam, 24, Vector((1.3, -5.3, 1.25)), Vector((-1.0, 8, 5.5)))
+    HIT = 34
+    aim_camera(cam, 1, Vector((1.4, -5.5, 1.2)), Vector((0.6, 8, 5.5)), lens=18)
+    aim_camera(cam, HIT, Vector((1.3, -5.3, 1.25)), Vector((-1.2, 8, 3.2)))
     ease(cam)
-    orb, light, trail = make_orb(1.3)
-    fly(orb, [(1, Vector((10, 34, 30))), (12, Vector((2, 24, 18))), (24, Vector((-4, 16, 9)))])
+    shake(cam, HIT, 48, amp=0.05, seed=5)
+    orb, light, trail = make_orb(1.5, intensity=1.4, halo_color=(1.0, 0.55, 0.2))
+    trail.hide_render = True
+    land = Vector((-5.0, 14.0, 0.3))
+    fly(orb, [(1, Vector((14, 40, 34))), (12, Vector((6, 30, 22))), (24, Vector((-1, 22, 12))),
+              (31, Vector((-4, 16, 3))), (HIT, land)])
+    for f, v in ((HIT, False), (HIT + 1, True)):
+        for o in orb.children:
+            if o.type == 'MESH':
+                o.hide_render = v
+                o.keyframe_insert("hide_render", frame=f)
+    orb_trail(orb, HIT, scale=3.5, count=1800, smoke=500, fiery=True)
+    # impact behind the rooftops: glow dome, towering dust column, spark fountain
+    fx.flash_light(land + Vector((0, -2, 3)), HIT, energy=600000, decay=6, radius=3.0)
+    fx.shockwave(land + Vector((0, 0, 0.5)), HIT, radius=16, frames=6, ring=False, dome_strength=12)
+    dust = fx.fade_smoke("PlumeDust", (0.50, 0.42, 0.34), opacity=0.8)
+    fx.burst("Plume", land, HIT, 260, dust, kind="puff", lifetime=70, velocity=10.0, rand=0.35, size=1.6,
+             size_rand=0.5, gravity=-0.25, drag=0.9, duration=4, emitter_radius=1.6, rotation='NOR', shape='disc')
+    sparks = fx.fade_emission("SparkHot", (1.0, 0.72, 0.38), strength=120)
+    fx.burst("Fountain", land + Vector((0, 0, 0.5)), HIT, 500, sparks, kind="spark", lifetime=24, velocity=18,
+             rand=0.45, size=0.07, gravity=1.0, duration=2, emitter_radius=1.0, shape='disc')
     return scene
 
 
 def shot3(preview=False):
-    """Market: the orb smashes into the fruit stall and the apples float up."""
+    """Market: the orb slams into the ground by the fruit stall. Blinding flash,
+    shockwave, sparks, dust and debris; crates burst and the fruit is blasted
+    outward by real rigid-body physics, then bounces and rolls."""
     from alienverse.scenes import s02_market as S
     scene = S.build(preview=preview)
-    # Lumi is off-screen here; hide her so the stall is clear
-    for o in bpy.data.collections["Zuri"].all_objects:
+    for o in bpy.data.collections["Zuri"].all_objects:   # Lumi is off-screen here
         o.hide_render = True
     cam = scene.camera
-    vertical(scene, preview)
-    target = Vector((-1.75, 1.0, 0.95))
+    END, HIT = 48, 10
+    vertical(scene, preview, fps=24, frames=END)
+    impact = Vector((-1.45, 0.05, 0.0))
+    target = Vector((-1.7, 0.8, 0.75))
     cam.data.dof.use_dof = True
-    cam.data.dof.focus_distance = 2.6
-    cam.data.dof.aperture_fstop = 3.5
-    aim_camera(cam, 1, Vector((-0.55, -1.45, 1.25)), target, lens=22)
-    aim_camera(cam, 24, Vector((-0.75, -1.2, 1.15)), target)
+    cam.data.dof.focus_distance = 3.6
+    cam.data.dof.aperture_fstop = 4.0
+    target = Vector((-1.75, 0.9, 0.75))
+    target = Vector((-1.7, 0.6, 0.55))
+    aim_camera(cam, 1, Vector((0.15, -3.1, 1.95)), target, lens=23)
+    aim_camera(cam, HIT, Vector((0.1, -3.0, 1.9)), target, lens=23)
+    aim_camera(cam, HIT + 2, Vector((0.1, -3.0, 1.9)), target, lens=20)
+    aim_camera(cam, HIT + 8, Vector((0.08, -2.95, 1.88)), target, lens=22)
+    aim_camera(cam, END, Vector((-0.1, -2.6, 1.7)), impact + Vector((-0.15, 0.4, 0.25)), lens=24)
     ease(cam)
-    shake(cam, 6, 16, amp=0.05, seed=3)
-    hit = Vector((-1.55, 0.25, 0.85))
-    orb, light, trail = make_orb(0.18, intensity=0.35)
-    fly(orb, [(1, hit + Vector((3, 4, 7))), (6, hit), (7, hit + Vector((0, 0, -0.6)))])
-    for f, v in ((6, False), (7, True)):
-        trail.hide_render = v
-        trail.keyframe_insert("hide_render", frame=f)
-    flash(6, hit + Vector((0, -0.4, 0.4)), energy=6000)
-    # apples (and friends) lift off from the stall's crates
-    rnd = random.Random(7)
-    stall = bpy.data.objects["StallA"]
-    fruit = [o for o in bpy.data.objects
-             if o.name.split("_i")[0] in ("Apple", "GreenApple", "Orange", "Tomato", "Lemon")
-             and o.parent and o.parent.parent == stall]
+    shake(cam, HIT, HIT + 16, amp=0.07, seed=3)
+    # the orb dives in, accelerating, then sits glowing in the crater
+    orb, light, trail = make_orb(0.16, intensity=0.45)
+    trail.hide_render = True
+    start = impact + Vector((2.2, 3.2, 7.5))
+    fly(orb, [(1, start), (6, start.lerp(impact, 0.4)), (HIT, impact + Vector((0, 0, 0.12)))])
+    orb.keyframe_insert("location", frame=END)
+    for f, sc in ((HIT, 1.0), (HIT + 4, 0.55), (END, 0.55)):
+        orb.scale = (sc,) * 3
+        orb.keyframe_insert("scale", frame=f)
+    orb_trail(orb, HIT, scale=0.6, count=500, smoke=90)
+    # impact FX
+    fx.flash_light(impact + Vector((0.2, -0.5, 0.6)), HIT, energy=6000, decay=6, radius=0.6)
+    fx.shockwave(impact + Vector((0, 0, 0.04)), HIT, radius=3.0, frames=8, strength=12)
+    fx.crater(impact + Vector((0, 0, 0.012)), HIT, radius=0.75)
+    hot = fx.fade_emission("SparkHot", (1.0, 0.72, 0.38), strength=80)
+    cyan = fx.fade_emission("SparkCyan", (0.45, 0.85, 1.0), strength=60)
+    fx.burst("SparksHot", impact + Vector((0, 0, 0.15)), HIT, 380, hot, kind="spark", lifetime=18, velocity=7,
+             rand=0.6, size=0.012, gravity=1.0)
+    fx.burst("SparksCyan", impact + Vector((0, 0, 0.15)), HIT, 160, cyan, kind="spark", lifetime=14, velocity=9,
+             rand=0.5, size=0.010, gravity=0.6)
+    dust = fx.fade_smoke("ImpactDust", (0.36, 0.30, 0.24), opacity=0.32)
+    fx.burst("Dust", impact + Vector((0, 0, 0.05)), HIT, 55, dust, kind="puff", lifetime=30, velocity=2.2,
+             rand=0.6, size=0.14, size_rand=0.5, gravity=-0.02, drag=1.2, duration=2, rotation='NOR')
+    rock_m = C.principled("DebrisRock", (0.42, 0.38, 0.33), rough=0.9)
+    fx.burst("Debris", impact + Vector((0, 0, 0.1)), HIT, 90, rock_m, kind="rock", lifetime=60, velocity=5,
+             rand=0.6, size=0.03, size_rand=0.6, gravity=1.0, rotation='GLOB_Z')
+    # physics: invisible ground + counter colliders, crates and fruit become active
+    fx.ensure_rigid_world(scene, END)
+    ground = C.cube("PhysGround", (40, 40, 0.2), loc=(0, 0, -0.1))
+    ground.hide_render = True
+    fx.add_collider(ground, damping=0.5, friction=0.6)
+    counter = bpy.data.objects["StallA_counter"]
     bpy.context.view_layer.update()
-    for o in fruit:
-        mw = o.matrix_world.copy()
-        o.parent = None
-        o.matrix_world = mw
-        p0, r0 = o.location.copy(), o.rotation_euler.copy()
-        start = 6 + rnd.randint(0, 4)
-        rise = rnd.uniform(0.35, 1.1)
-        key(o, start, location=p0, rotation_euler=r0)
-        key(o, 24, location=p0 + Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.35, 0.05), rise)),
-            rotation_euler=Euler((r0[0] + rnd.uniform(-2, 2), r0[1] + rnd.uniform(-2, 2), r0[2] + rnd.uniform(-2, 2))))
-        ease(o)
+    cbox = C.cube("PhysCounter", tuple(counter.dimensions))
+    cbox.matrix_world = counter.matrix_world.copy()
+    cbox.hide_render = True
+    fx.make_passive([ground, cbox])
+    stall = "StallA"
+    fruit_names = ("Apple", "GreenApple", "Orange", "Tomato", "Lemon", "Pepper", "StarFruit", "SpikyOrb", "Melon")
+    fruit = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split("_i")[0] in fruit_names
+             and (ancestor(o, stall) or ancestor(o, "FloorBasket"))]
+    slats = [o for o in bpy.data.objects if o.type == 'MESH'
+             and (o.name.startswith("StallA_cr") or o.name.startswith("StallA_gc"))
+             and o.name.split(".")[0][-2:] in ("_s", "_e", "_p", "_b")]
+    fx.make_active(slats, HIT, shape='BOX', mass=0.35, friction=0.7, bounce=0.2)
+    fx.make_active(fruit, HIT, shape='SPHERE', mass=0.15, friction=0.5, bounce=0.45)
+    # blast centre sits inside the stall so fruit and planks fly outward and toward camera
+    fx.blast_field(Vector((-1.75, 0.95, 0.65)), HIT, strength=300.0, radius=3.5, frames=2)
+    print("physics objects:", len(fruit), "fruit,", len(slats), "crate pieces")
     return scene
 
 
@@ -271,6 +349,8 @@ if __name__ == "__main__":
     scene.render.filepath = os.path.join(os.path.abspath(out), f"shot{shot:02d}_")
     scene.render.use_overwrite = False      # resume: skip frames already rendered
     scene.render.use_placeholder = True
+    if SHOT_FPS.get(shot) == 24:
+        fx.prestep(scene, scene.frame_end)   # run particles + rigid bodies in order
     if "--still" in a:   # quick check of one frame
         f = int(a[a.index("--still") + 1])
         scene.frame_set(f)

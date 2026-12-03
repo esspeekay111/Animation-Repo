@@ -9,7 +9,8 @@ import os, sys, subprocess, wave
 import numpy as np
 
 SR = 44100
-FPS_IN = 12          # unique frames per second (animated on twos)
+FPS_IN = 12          # default unique frames per second (animated on twos)
+SHOT_FPS = {1: 12, 2: 24, 3: 24}   # physics/action shots are rendered at full 24 fps
 FPS_OUT = 24
 SHOT_SECONDS = 2.0
 
@@ -22,10 +23,14 @@ EDIT = {
     "sfx": [  # (kind, start seconds, gain)
         ("whoosh", 0.0, 0.5),
         ("boom", 1.12, 0.9),
-        ("whoosh", 2.2, 0.45),
-        ("rumble", 3.4, 0.5),
-        ("impact", 4.45, 1.0),
-        ("sparkle", 4.6, 0.35),
+        ("whoosh", 2.1, 0.55),
+        ("boom", 3.42, 0.7),
+        ("rumble", 3.5, 0.6),
+        ("whoosh", 4.0, 0.4),
+        ("impact", 4.42, 1.0),
+        ("boom", 4.42, 0.8),
+        ("sparkle", 4.5, 0.4),
+        ("rumble", 4.6, 0.5),
     ],
     "captions": [  # (text, start, end, y fraction)
         ("WHOA!", 0.0, 0.9, 0.16),
@@ -140,13 +145,13 @@ def main():
     seq = []
     for s in EDIT["shots"]:
         names = sorted(f for f in os.listdir(frames) if f.startswith(f"shot{s:02d}_") and "check" not in f)
-        seq += [os.path.join(frames, f) for f in names]
+        seq += [(os.path.join(frames, f), 1 / SHOT_FPS.get(s, FPS_IN)) for f in names]
     lst = os.path.join(tmp, "frames.txt")
     with open(lst, "w") as fh:
-        for p in seq:
-            fh.write(f"file '{os.path.abspath(p)}'\nduration {1 / FPS_IN:.6f}\n")
-        fh.write(f"file '{os.path.abspath(seq[-1])}'\n")
-    duration = len(seq) / FPS_IN
+        for p, dur in seq:
+            fh.write(f"file '{os.path.abspath(p)}'\nduration {dur:.6f}\n")
+        fh.write(f"file '{os.path.abspath(seq[-1][0])}'\n")
+    duration = sum(d for _, d in seq)
     wav = os.path.join(tmp, "mix.wav")
     mix_audio(duration, wav)
     fp = font_path()
