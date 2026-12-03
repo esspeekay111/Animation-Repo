@@ -41,7 +41,7 @@ def build(preview=False):
     AC.tool_belt(root, sk)
     import bpy
     bpy.context.view_layer.update()
-    w = AC.wrench(C.collection("Zuri"), size=0.30)
+    w = AC.wrench(C.collection("Zuri"), size=0.42)
     c, n, f = CH.hand_frame(root, sk, "R")
     w.location = c + n * 0.02
     w.rotation_euler = (0.25, -0.35, 0.2)
