@@ -32,7 +32,7 @@ def build(preview=False):
     for x in (-2.5, 0.5, 3.0):
         lt = C.cube(f"StripLight{x}", (1.6, 0.12, 0.05), loc=(x, 1.0, 3.52), coll=env)
         C.assign(lt, C.emission_mat("StripGlow", (0.85, 0.92, 1.0), 6))
-        C.area_light(f"Strip{x}", (x, 1.0, 3.45), (x, 1.0, 0), energy=260, size=1.6, color=(0.9, 0.95, 1.0),
+        C.area_light(f"Strip{x}", (x, 1.0, 3.45), (x, 1.0, 0), energy=150, size=1.6, color=(0.9, 0.95, 1.0),
                      shape='RECTANGLE')
     C.point_light("RingLight", (2.6, 2.8, 1.7), energy=120, color=(0.3, 0.85, 1.0), radius=0.5)
     C.area_light("Key", (-2.2, -2.5, 2.4), (0, 1, 1.0), energy=260, size=2.0, color=(1.0, 0.85, 0.7))
@@ -45,7 +45,7 @@ def build(preview=False):
     c, n, f = CH.hand_frame(root, sk, "R")
     w.location = c + n * 0.02
     w.rotation_euler = (0.25, -0.35, 0.2)
-    cam = C.camera(scene, (0.9, -2.0, 1.15), (0.0, 1.5, 1.2), lens=30, dof_target=(0.3, 0.55, 1.15), fstop=2.4)
+    cam = C.camera(scene, (0.75, -1.45, 1.15), (0.05, 1.5, 1.15), lens=30, dof_target=(0.3, 0.55, 1.15), fstop=2.4)
     return scene
 
 

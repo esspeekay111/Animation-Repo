@@ -267,7 +267,7 @@ POSES = {
     },
     # Garage: wrench raised in the right hand next to her head, wink.
     "hold_wrench": {
-        "spine": (0, 0, -4), "head": (0, 10, 6),
+        "spine": (0, 0, -4), "head": (2, 6, -16),
         "ik_R": dict(target=("head", (0.20, -0.08, 0.02)), pole=(0.8, 0.2, -0.6),
                      hand_dir=(-0.2, -0.3, 1.0), palm=(1.0, 0.0, 0.2)),
         "hand_R": "grip",
