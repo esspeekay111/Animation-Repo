@@ -247,12 +247,12 @@ def shot2(preview=False):
     # impact behind the rooftops: glow dome, towering dust column, spark fountain
     fx.flash_light(land + Vector((0, -2, 3)), HIT, energy=600000, decay=6, radius=3.0)
     fx.shockwave(land + Vector((0, 0, 0.5)), HIT, radius=16, frames=6, ring=False, dome_strength=12)
-    dust = fx.fade_smoke("PlumeDust", (0.50, 0.42, 0.34), opacity=0.8)
-    fx.burst("Plume", land, HIT, 260, dust, kind="puff", lifetime=70, velocity=10.0, rand=0.35, size=1.6,
-             size_rand=0.5, gravity=-0.25, drag=0.9, duration=4, emitter_radius=1.6, rotation='NOR', shape='disc')
-    sparks = fx.fade_emission("SparkHot", (1.0, 0.72, 0.38), strength=120)
-    fx.burst("Fountain", land + Vector((0, 0, 0.5)), HIT, 500, sparks, kind="spark", lifetime=24, velocity=18,
-             rand=0.45, size=0.07, gravity=1.0, duration=2, emitter_radius=1.0, shape='disc')
+    dust = fx.fade_smoke("PlumeDust", (0.30, 0.26, 0.23), opacity=0.9)
+    fx.burst("Plume", land, HIT, 320, dust, kind="puff", lifetime=80, velocity=15.0, rand=0.3, size=2.4,
+             size_rand=0.5, gravity=-0.3, drag=0.8, duration=5, emitter_radius=1.8, rotation='NOR', shape='disc')
+    sparks = fx.fade_emission("SparkFountain", (1.0, 0.42, 0.10), strength=28, power=2.0)
+    fx.burst("Fountain", land + Vector((0, 0, 0.5)), HIT, 700, sparks, kind="spark", lifetime=26, velocity=17,
+             rand=0.45, size=0.035, gravity=1.0, duration=2, emitter_radius=1.0, shape='disc')
     return scene
 
 
