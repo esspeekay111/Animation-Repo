@@ -142,8 +142,10 @@ def frozen_market(preview):
     dg = bpy.context.evaluated_depsgraph_get()
     rb = [o for o in scene.objects if o.rigid_body is not None]
     mats = {o.name: o.evaluated_get(dg).matrix_world.copy() for o in rb}
+    fxc = bpy.data.collections["FX"]
     for o in list(scene.objects):
-        if any(m.type == 'PARTICLE_SYSTEM' for m in o.modifiers) or \
+        in_fx = fxc in o.users_collection
+        if (in_fx and any(m.type == 'PARTICLE_SYSTEM' for m in o.modifiers)) or \
                 o.name.startswith(("BlastField", "FlashDome", "Shockwave", "ImpactFlash")):
             bpy.data.objects.remove(o, do_unlink=True)
     bpy.ops.rigidbody.world_remove()
