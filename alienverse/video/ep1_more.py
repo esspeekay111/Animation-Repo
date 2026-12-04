@@ -448,12 +448,13 @@ def shot7(preview=False):
     shake(cam, 7, 14, amp=0.035, seed=7)
     orb, light, trail = make_orb(0.32, intensity=1.0)
     trail.hide_render = True
+    cyan_orb_look(orb, light=1200)
     path = [(1, Vector((10.5, -0.5, 3.2))), (4, Vector((5.5, 1.0, 1.75))), (8, Vector((1.5, 2.6, 1.6))),
             (12, Vector((-2.6, 4.2, 1.7))), (16, Vector((-5.4, 8.5, 3.4))), (20, Vector((-7.2, 15.0, 7.0))),
             (24, Vector((-9.5, 22.0, 11.0)))]
     fly(orb, path)
     linear(orb)
-    cyan_trail(orb, 1, 24, scale=1.2, count=900, smoke=160)
+    cyan_trail(orb, 1, 24, scale=1.2, count=900, smoke=160, color=(0.1, 0.72, 1.0), strength=7, smoke_color=(0.35, 0.62, 0.88))
     # orb positions on half frames for the corn wave
     samples = []
     for i in range(0, 49):
@@ -693,9 +694,10 @@ def shot11(preview=False):
     linear(car)
     orb, light, trail = make_orb(0.45, intensity=1.2)
     trail.hide_render = True
+    cyan_orb_look(orb, light=1500)
     fly(orb, [(1, a + d * 12 + Vector((0, 0, 1.0))), (48, b + d * 16 + Vector((0, 0, 1.6)))])
     linear(orb)
-    cyan_trail(orb, 1, 48, scale=1.4, count=900, smoke=0)
+    cyan_trail(orb, 1, 48, scale=1.4, count=900, smoke=0, color=(0.1, 0.72, 1.0), strength=7, smoke_color=(0.35, 0.62, 0.88))
     # spray: rooster tail behind the car + droplets, emitted at the water line
     sp = bpy.data.objects.new("SprayAnchor", None)
     C.collection("FX").objects.link(sp)
@@ -749,6 +751,7 @@ def shot12(preview=False):
         pod.keyframe_insert("location", frame=f)
     orb, light, trail = make_orb(0.30, intensity=1.0)
     trail.hide_render = True
+    cyan_orb_look(orb, light=0)
     orb.parent = pod
     orb.location = (0, 0, 0)
     core = next(c for c in orb.children if c.name.startswith("OrbCore"))
@@ -759,9 +762,9 @@ def shot12(preview=False):
     for f, s in ((1, 1.0), (11, 1.0), (14, 0.0)):
         halo.scale = (max(s, 0.001),) * 3
         halo.keyframe_insert("scale", frame=f)
-        light.data.energy = 4000 * s
+        light.data.energy = 1500 * s
         light.data.keyframe_insert("energy", frame=f)
-    cyan_trail(orb, 1, 10, scale=1.0, count=500, smoke=0)
+    cyan_trail(orb, 1, 10, scale=1.0, count=500, smoke=0, color=(0.1, 0.72, 1.0), strength=7, smoke_color=(0.35, 0.62, 0.88))
     for f, a, e, w in ((1, 0, 0, 0), (14, 0, 0, 0), (16, -0.12, 6, 60), (24, -1.0, 45, 500)):
         hinge.rotation_euler = (a, 0, 0)
         hinge.keyframe_insert("rotation_euler", frame=f)
