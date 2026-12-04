@@ -146,16 +146,63 @@ def text_obj(name, body, size, loc, rot, mat, coll=None):
     return o
 
 
-def cyan_trail(orb, f0, f1, scale=1.0, count=600, smoke=120):
-    glow = fx.fade_emission("TrailGlow", (0.45, 0.85, 1.0), strength=25)
+def cyan_trail(orb, f0, f1, scale=1.0, count=600, smoke=120, color=(0.45, 0.85, 1.0), strength=25,
+               smoke_color=(0.45, 0.55, 0.70)):
+    default = color == (0.45, 0.85, 1.0)
+    glow = fx.fade_emission("TrailGlow", color, strength=strength) if default else \
+        fx.fade_glow("TrailGlowCyan", color, strength=strength)
     fx.burst("TrailSparkles", (0, 0, 0), f0, count, glow, kind="puff", lifetime=10, velocity=0.4 * scale,
              rand=1.0, size=0.10 * scale, size_rand=0.6, gravity=0.0, drag=0.5, parent=orb, frame_end=f1,
              emitter_radius=0.3 * scale, rotation='NOR')
     if smoke:
-        sm = fx.fade_smoke("TrailSmoke", (0.45, 0.55, 0.70), opacity=0.28)
+        sm = fx.fade_smoke("TrailSmoke" if default else "TrailSmokeCyan", smoke_color, opacity=0.28)
         fx.burst("TrailSmoke", (0, 0, 0), f0, smoke, sm, kind="puff", lifetime=30, velocity=0.25 * scale, rand=1.0,
                  size=0.35 * scale, size_rand=0.6, gravity=-0.02, drag=0.6, parent=orb, frame_end=f1,
                  emitter_radius=0.3 * scale, rotation='NOR')
+
+
+def cyan_orb_look(orb, light=140):
+    """Restyle the shot-3 orb as a saturated cyan glowing ball: low emission strengths
+    (strong emission goes white under AgX), white-hot centre fading to cyan, additive halo,
+    and a gentle light that does not bleach the ground."""
+    for c in orb.children:
+        if c.type == 'MESH' and c.name.startswith("OrbCore"):
+            # white-hot centre fading to saturated cyan at the rim, so it reads as a glowing ball
+            nt, L = c.active_material.node_tree.nodes, c.active_material.node_tree.links
+            em = next(n for n in nt if n.type == 'EMISSION')
+            lw = nt.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.4
+            mix = nt.new("ShaderNodeMix"); mix.data_type = 'RGBA'
+            L.new(lw.outputs["Facing"], mix.inputs[0])
+            mix.inputs[6].default_value = (0.55, 0.93, 1.0, 1)
+            mix.inputs[7].default_value = (0.0, 0.55, 1.0, 1)
+            L.new(mix.outputs[2], em.inputs["Color"])
+            inv = nt.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+            L.new(lw.outputs["Facing"], inv.inputs[1])
+            ma = nt.new("ShaderNodeMath"); ma.operation = 'MULTIPLY_ADD'
+            ma.inputs[1].default_value = 3.0; ma.inputs[2].default_value = 1.4
+            L.new(inv.outputs[0], ma.inputs[0])
+            L.new(ma.outputs[0], em.inputs["Strength"])
+        if c.type == 'MESH' and c.name.startswith("OrbHalo"):
+            # additive glow shell (the default one is opaque in the middle and hides the core)
+            nt, L = c.active_material.node_tree.nodes, c.active_material.node_tree.links
+            em = next(n for n in nt if n.type == 'EMISSION')
+            tr = next(n for n in nt if n.type == 'BSDF_TRANSPARENT')
+            lw = next(n for n in nt if n.type == 'LAYER_WEIGHT')
+            out = next(n for n in nt if n.type == 'OUTPUT_MATERIAL')
+            em.inputs["Color"].default_value = (0.1, 0.7, 1.0, 1)
+            inv = nt.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+            L.new(lw.outputs["Facing"], inv.inputs[1])
+            mul = nt.new("ShaderNodeMath"); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 1.8
+            L.new(inv.outputs[0], mul.inputs[0])
+            L.new(mul.outputs[0], em.inputs["Strength"])
+            add = nt.new("ShaderNodeAddShader")
+            L.new(tr.outputs[0], add.inputs[0]); L.new(em.outputs[0], add.inputs[1])
+            L.new(add.outputs[0], out.inputs[0])
+        if c.type == 'LIGHT':
+            # this close to the stones a strong light bleaches them white: keep it gentle and cyan
+            c.data.energy = light
+            c.data.color = (0.1, 0.75, 1.0)
+            c.data.shadow_soft_size = 0.05
 
 
 # ---------------------------------------------------------------- market (after the crash)
@@ -288,22 +335,14 @@ def shot5(preview=False):
     A.key_mouth(root, A.Talk(AUD("ep1_l03_hello.mp3"), 1.0), 12, 24)
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = head_of(root)
-    cam.data.dof.aperture_fstop = 2.8
-    aim_camera(cam, 1, Vector((-2.3, -0.45, 0.34)), Vector((-0.75, 0.08, 0.5)), lens=26)
-    aim_camera(cam, 24, Vector((-2.15, -0.38, 0.35)), Vector((-0.72, 0.08, 0.55)), lens=29)
+    cam.data.dof.aperture_fstop = 4.0
+    # camera pulled back and a bit higher: the orb sits small in the lower third,
+    # Lumi crouches behind it, both readable
+    aim_camera(cam, 1, Vector((-2.6, -0.78, 0.52)), Vector((-0.95, 0.05, 0.40)), lens=28)
+    aim_camera(cam, 24, Vector((-2.48, -0.70, 0.50)), Vector((-0.92, 0.05, 0.44)), lens=31)
     ease(cam)
-    # close to the lens the orb must read as a cyan glow, not a milky bubble
-    for c in orb.children:
-        if c.type == 'MESH' and c.name.startswith("OrbCore"):
-            nt = c.active_material.node_tree
-            em = next(n for n in nt.nodes if n.type == 'EMISSION')
-            em.inputs["Color"].default_value = (0.45, 0.88, 1.0, 1)
-            em.inputs["Strength"].default_value = 30
-        if c.type == 'MESH' and c.name.startswith("OrbHalo"):
-            nt = c.active_material.node_tree
-            em = next(n for n in nt.nodes if n.type == 'EMISSION')
-            em.inputs["Color"].default_value = (0.3, 0.8, 1.0, 1)
-            em.inputs["Strength"].default_value = 22
+    orb.scale = (0.55,) * 3
+    cyan_orb_look(orb, light=140)
     # three knocks: orb jolts, light spikes, a little ring and dust puff
     core = [c for c in orb.children if c.type == 'LIGHT'][0]
     base_loc = orb.location.copy()
@@ -345,7 +384,14 @@ def shot6(preview=False):
     for c in orb.children:
         if c.name.startswith("OrbTrail"):
             c.hide_render = True
-    cyan_trail(orb, BL, BL + 14, scale=0.8, count=700, smoke=150)
+    # same cyan orb as the shot-5 close-up; the light only swells once it is off the ground
+    cyan_orb_look(orb, light=140)
+    ol = next(c for c in orb.children if c.type == 'LIGHT')
+    for f, e in ((1, 140), (BL - 1, 160), (BL, 1500), (BL + 4, 700)):
+        ol.data.energy = e
+        ol.data.keyframe_insert("energy", frame=f)
+    cyan_trail(orb, BL, BL + 14, scale=0.8, count=700, smoke=150, color=(0.1, 0.72, 1.0), strength=7,
+               smoke_color=(0.35, 0.62, 0.88))
     fx.flash_light(start + Vector((0.3, -0.6, 0.6)), BL, energy=9000, decay=5, radius=0.6)
     fx.shockwave(start + Vector((0, 0, 0.04)), BL, radius=3.5, frames=8, strength=14)
     dust = fx.fade_smoke("BlastDust", (0.36, 0.31, 0.26), opacity=0.35)

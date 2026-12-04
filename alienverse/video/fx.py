@@ -42,6 +42,41 @@ def fade_emission(name, color, strength=20.0, power=1.5):
     return m
 
 
+def fade_glow(name, color, strength=6.0, power=1.5):
+    """Glowing particle that fades to transparent (not to black) over its lifetime,
+    with soft edges; keeps a saturated colour at low strength."""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt, L = m.node_tree.nodes, m.node_tree.links
+    for n in list(nt):
+        nt.remove(n)
+    out = nt.new("ShaderNodeOutputMaterial")
+    pi = nt.new("ShaderNodeParticleInfo")
+    div = nt.new("ShaderNodeMath"); div.operation = 'DIVIDE'
+    L.new(pi.outputs["Age"], div.inputs[0]); L.new(pi.outputs["Lifetime"], div.inputs[1])
+    inv = nt.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+    inv.use_clamp = True
+    L.new(div.outputs[0], inv.inputs[1])
+    pw = nt.new("ShaderNodeMath"); pw.operation = 'POWER'; pw.inputs[1].default_value = power
+    L.new(inv.outputs[0], pw.inputs[0])
+    lw = nt.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    edge = nt.new("ShaderNodeMath"); edge.operation = 'SUBTRACT'; edge.inputs[0].default_value = 1.0
+    L.new(lw.outputs["Facing"], edge.inputs[1])
+    a = nt.new("ShaderNodeMath"); a.operation = 'MULTIPLY'; a.use_clamp = True
+    L.new(pw.outputs[0], a.inputs[0]); L.new(edge.outputs[0], a.inputs[1])
+    em = nt.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*color, 1)
+    em.inputs["Strength"].default_value = strength
+    tr = nt.new("ShaderNodeBsdfTransparent")
+    mix = nt.new("ShaderNodeMixShader")
+    L.new(a.outputs[0], mix.inputs[0])
+    L.new(tr.outputs[0], mix.inputs[1]); L.new(em.outputs[0], mix.inputs[2])
+    L.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
 def fade_smoke(name, color=(0.55, 0.50, 0.45), opacity=0.55):
     """Soft dust/smoke puff: diffuse + transparency, fading with particle age."""
     m = bpy.data.materials.get(name)
