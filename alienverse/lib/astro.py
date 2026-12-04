@@ -141,10 +141,25 @@ def build_astronaut(coll, location=(0, 0, 0), rot_z=0.0, reach=False, visor_open
     coll.objects.link(pivot)
     _parent(pivot, root)
     pivot.location = hc
+    # visor: spherical cap with a clean elliptical rim (polar grid)
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=0.0895)
-    kill = [v for v in bm.verts if not (v.co.y < -0.035 and abs(v.co.z) < 0.066 and abs(v.co.x) < 0.075)]
-    bmesh.ops.delete(bm, geom=kill, context='VERTS')
+    R, AX, AZ, NR, NA = 0.0895, 0.079, 0.071, 10, 64
+    rings = [[bm.verts.new((0.0, -R, 0.004))]]
+    for i in range(1, NR + 1):
+        r = i / NR
+        ring = []
+        for j in range(NA):
+            a = 2 * math.pi * j / NA
+            x, z = AX * r * math.cos(a), AZ * r * math.sin(a) + 0.004
+            ring.append(bm.verts.new((x, -math.sqrt(max(R * R - x * x - z * z, 1e-6)), z)))
+        rings.append(ring)
+    for j in range(NA):
+        bm.faces.new((rings[0][0], rings[1][(j + 1) % NA], rings[1][j]))
+    for i in range(1, NR):
+        a, b = rings[i], rings[i + 1]
+        for j in range(NA):
+            bm.faces.new((a[j], a[(j + 1) % NA], b[(j + 1) % NA], b[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     visor = C.mesh_from_bmesh("AstroVisor", bm, coll)
     C.smooth(visor)
     sol = visor.modifiers.new("Sol", 'SOLIDIFY'); sol.thickness = 0.002

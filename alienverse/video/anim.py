@@ -36,6 +36,12 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+def _run_arm(f):
+    """IK arm for running; f in [-1, 1] = how far forward the hand swings (left convention)."""
+    return dict(target=("chest", (0.165, -0.05 - 0.17 * f, -0.13 + 0.06 * f)), pole=(0.35, 1.0, -0.35),
+                hand_dir=(-0.1, -1.0, 0.3), palm=(-1, 0, 0))
+
+
 def run_pose(phase, lean=12):
     """Procedural run cycle; phase in radians."""
     s, c = math.sin(phase), math.cos(phase)
@@ -45,8 +51,7 @@ def run_pose(phase, lean=12):
         "hip_L": (-42 * s, -3, 0), "hip_R": (42 * s, -3, 0),
         "knee_L": (18 + 70 * max(0.0, -c), 0, 0), "knee_R": (18 + 70 * max(0.0, c), 0, 0),
         "ankle_L": (-10 * s, 0, 0), "ankle_R": (10 * s, 0, 0),
-        "shoulder_L": (0, 70, 40 * s), "shoulder_R": (0, 70, -40 * s),
-        "elbow_L": (0, 0, -80), "elbow_R": (0, 0, -80),
+        "ik_L": _run_arm(-s), "ik_R": _run_arm(s),
         "hand_L": "grip", "hand_R": "grip",
     }
 
@@ -93,7 +98,7 @@ DRIVE = {
 
 POINT_UP = {
     "head": (-14, 0, 0), "hip_L": (0, -4, 0),
-    "ik_R": dict(target=("head", (0.16, -0.22, 0.30)), pole=(0.8, 0.3, -0.5), hand_dir=(0.2, -0.4, 1.0),
+    "ik_R": dict(target=("head", (0.25, -0.20, 0.27)), pole=(0.8, 0.3, -0.5), hand_dir=(0.3, -0.4, 1.0),
                  palm=(-1, 0, 0)),
     "hand_R": "point",
 }
@@ -146,7 +151,7 @@ def mouth_open(root, amount, name="MouthOpen"):
         else:
             mo.location = (0, -0.118, 0.012)
     a = max(0.0, min(1.0, amount))
-    mo.scale = (0.011 + 0.004 * a, 0.007, 0.0008 + 0.011 * a)
+    mo.scale = (0.012 + 0.005 * a, 0.007, 0.001 + 0.014 * a)
     mo.hide_render = a < 0.06
     return mo
 
