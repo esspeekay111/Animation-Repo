@@ -52,6 +52,13 @@ def shake(cam, f0, f1, amp=0.03, seed=1):
     scene.frame_set(1)
 
 
+def drop_named(prefix):
+    for o in list(bpy.data.objects):
+        if o.name.startswith(prefix):
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()
+
+
 def linear(obj):
     ease(obj, 'LINEAR')
 
@@ -273,6 +280,7 @@ def shot5(preview=False):
     """Crater close-up: the orb pulses and knocks three times from inside;
     Lumi crouches at the edge and whispers '...Hello?'."""
     scene, orb, mats = frozen_market(preview)
+    drop_named("CraterSmoke")   # the camera sits right at the crater here: keep the lens clear
     setup(scene, 5, preview)
     cam = scene.camera
     lumi_loc, rz = LUMI_CRATER, LUMI_CRATER_RZ
@@ -298,9 +306,9 @@ def shot5(preview=False):
             core.data.energy = e0 * e
             core.data.keyframe_insert("energy", frame=f)
         fx._ring(base_loc + Vector((0, 0, 0.02)), fk, 0.9, (0.5, 0.9, 1.0), 3, 25, C.collection("FX"))
-        dust = fx.fade_smoke("KnockDust", (0.40, 0.35, 0.30), opacity=0.35)
-        fx.burst(f"KnockDust{i}", base_loc, fk, 14, dust, kind="puff", lifetime=8, velocity=0.6, rand=0.5,
-                 size=0.06, size_rand=0.5, gravity=-0.02, drag=1.0, duration=1, emitter_radius=0.12, rotation='NOR')
+        dust = fx.fade_smoke("KnockDust", (0.40, 0.35, 0.30), opacity=0.2)
+        fx.burst(f"KnockDust{i}", base_loc, fk, 10, dust, kind="puff", lifetime=8, velocity=0.5, rand=0.5,
+                 size=0.04, size_rand=0.5, gravity=-0.02, drag=1.0, duration=1, emitter_radius=0.12, rotation='NOR')
     return scene, None
 
 
