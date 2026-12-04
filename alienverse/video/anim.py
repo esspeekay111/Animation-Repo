@@ -186,6 +186,7 @@ class Rebuilder:
         for c in list(bpy.data.curves):
             if c.users == 0:
                 bpy.data.curves.remove(c)
+        bpy.context.view_layer.update()
 
     def build(self, pose, location, rot_z, mouth=0.0, wink=False):
         self.clear()

@@ -290,8 +290,9 @@ def to_blender(name, grid, coll=None, step=1, smooth_iters=0, decimate=None):
         m = obj.modifiers.new("Decimate", 'DECIMATE')
         m.ratio = decimate
         m.use_collapse_triangulate = True
-        for o in bpy.context.view_layer.objects.selected:
-            o.select_set(False)
+        for o in list(bpy.context.view_layer.objects.selected):
+            if o is not None:
+                o.select_set(False)
         bpy.context.view_layer.objects.active = obj
         obj.select_set(True)
         bpy.ops.object.modifier_apply(modifier=m.name)

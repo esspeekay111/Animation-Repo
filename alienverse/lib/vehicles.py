@@ -135,6 +135,7 @@ def pod(name, coll, radius=0.30):
     coll.objects.link(root)
     shell_m = C.principled("PodShell", (0.93, 0.94, 0.97), rough=0.38, metal=0.1, coat=0.5)
     seam_m = C.emission_mat("PodSeam", (0.35, 0.9, 1.0), 30)
+    inner_m = C.principled("PodInterior", (0.05, 0.08, 0.16), rough=0.35, metal=0.5, coat=0.6)
     halves = []
     for top in (True, False):
         bm = bmesh.new()
@@ -144,7 +145,10 @@ def pod(name, coll, radius=0.30):
         o = C.mesh_from_bmesh(name + ("_top" if top else "_bottom"), bm, coll)
         C.smooth(o)
         sol = o.modifiers.new("Sol", 'SOLIDIFY'); sol.thickness = 0.02; sol.offset = -1
-        C.assign(o, shell_m)
+        sol.material_offset = 1
+        sol.material_offset_rim = 0
+        o.data.materials.append(shell_m)
+        o.data.materials.append(inner_m)
         halves.append(o)
     hinge = bpy.data.objects.new(name + "_hinge", None)
     coll.objects.link(hinge)

@@ -299,8 +299,9 @@ def ensure_rigid_world(scene, frame_end):
 
 
 def _select_only(objs):
-    for o in bpy.context.view_layer.objects.selected:
-        o.select_set(False)
+    for o in list(bpy.context.view_layer.objects.selected):
+        if o is not None:
+            o.select_set(False)
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]

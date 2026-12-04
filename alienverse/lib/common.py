@@ -88,8 +88,9 @@ def collection(name, parent=None):
 
 
 def set_active(obj):
-    for o in bpy.context.view_layer.objects.selected:
-        o.select_set(False)
+    for o in list(bpy.context.view_layer.objects.selected):
+        if o is not None:
+            o.select_set(False)
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
 

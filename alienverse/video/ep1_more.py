@@ -23,6 +23,7 @@ SHOT_FPS = {4: 24, 5: 12, 6: 24, 7: 12, 8: 12, 9: 12, 10: 12, 11: 24, 12: 12, 13
 AUD = lambda n: os.path.join(REPO, "audio", n)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 IMPACT = Vector((-1.45, 0.05, 0.0))
+LUMI_CRATER, LUMI_CRATER_RZ = Vector((-0.6, 0.08, 0)), math.radians(-76)
 
 
 # ---------------------------------------------------------------- helpers
@@ -31,6 +32,7 @@ def drop_collection(name):
     if c:
         for o in list(c.all_objects):
             bpy.data.objects.remove(o, do_unlink=True)
+        bpy.context.view_layer.update()
 
 
 def linear(obj):
@@ -227,7 +229,7 @@ def shot4(preview=False):
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("rotation_euler", frame=f)
     # Lumi's path: run in from the right, skid to a stop at the crater's edge
-    p0, p1 = Vector((2.55, -0.35, 0)), Vector((-0.55, -0.30, 0))
+    p0, p1 = Vector((2.55, -0.25, 0)), Vector((-0.55, 0.05, 0))
     rz = math.radians(-76)
 
     def pos(f):
@@ -256,14 +258,14 @@ def shot5(preview=False):
     scene, orb, mats = frozen_market(preview)
     setup(scene, 5, preview)
     cam = scene.camera
-    lumi_loc, rz = Vector((-0.72, -0.62, 0)), math.radians(-130)
+    lumi_loc, rz = LUMI_CRATER, LUMI_CRATER_RZ
     root, sk = lumi_static(A.CROUCH, lumi_loc, rz)
     A.key_mouth(root, A.Talk(AUD("ep1_l03_hello.mp3"), 1.0), 12, 24)
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = head_of(root)
     cam.data.dof.aperture_fstop = 2.8
-    aim_camera(cam, 1, Vector((-1.75, -1.85, 0.42)), Vector((-1.0, -0.35, 0.42)), lens=30)
-    aim_camera(cam, 24, Vector((-1.62, -1.68, 0.44)), Vector((-0.98, -0.35, 0.45)), lens=33)
+    aim_camera(cam, 1, Vector((-2.3, -0.45, 0.34)), Vector((-0.75, 0.08, 0.5)), lens=26)
+    aim_camera(cam, 24, Vector((-2.15, -0.38, 0.35)), Vector((-0.72, 0.08, 0.55)), lens=29)
     ease(cam)
     # three knocks: orb jolts, light spikes, a little ring and dust puff
     core = [c for c in orb.children if c.type == 'LIGHT'][0]
@@ -292,7 +294,7 @@ def shot6(preview=False):
     setup(scene, 6, preview)
     cam = scene.camera
     BL = 8
-    lumi_loc, rz = Vector((-0.72, -0.62, 0)), math.radians(-130)
+    lumi_loc, rz = LUMI_CRATER, LUMI_CRATER_RZ
     start = orb.location.copy()
     up = [(BL, start), (BL + 2, start + Vector((0.05, -0.05, 0.7))), (BL + 4, start + Vector((0.12, -0.15, 3.0))),
           (BL + 6, start + Vector((0.2, -0.3, 7.5))), (BL + 9, start + Vector((0.3, -0.5, 16))),
@@ -317,10 +319,10 @@ def shot6(preview=False):
              rand=0.6, size=0.010, gravity=1.0)
     # camera low behind Lumi, whips up after the orb
     cam.data.dof.use_dof = False
-    aim_camera(cam, 1, Vector((0.25, -1.55, 0.42)), Vector((-1.3, 0.05, 0.45)), lens=21)
-    aim_camera(cam, BL, Vector((0.25, -1.55, 0.42)), Vector((-1.3, 0.05, 0.6)), lens=21)
-    aim_camera(cam, BL + 7, Vector((0.32, -1.62, 0.40)), Vector((-1.15, -0.2, 3.4)), lens=19)
-    aim_camera(cam, 48, Vector((0.36, -1.66, 0.40)), Vector((-1.1, -0.25, 3.0)), lens=19)
+    aim_camera(cam, 1, Vector((0.55, -0.55, 0.40)), Vector((-1.45, 0.1, 0.45)), lens=21)
+    aim_camera(cam, BL, Vector((0.55, -0.55, 0.40)), Vector((-1.45, 0.1, 0.6)), lens=21)
+    aim_camera(cam, BL + 7, Vector((0.62, -0.6, 0.38)), Vector((-1.25, -0.25, 3.4)), lens=19)
+    aim_camera(cam, 48, Vector((0.66, -0.62, 0.38)), Vector((-1.2, -0.3, 3.0)), lens=19)
     ease(cam)
     shake(cam, BL, BL + 12, amp=0.05, seed=6)
     talk = A.Talk(AUD("ep1_l04_comeback.mp3"), 0.45)
@@ -356,16 +358,16 @@ def shot7(preview=False):
     setup(scene, 7, preview)
     cam = scene.camera
     cam.data.dof.use_dof = False
-    aim_camera(cam, 1, Vector((0.35, -2.2, 1.25)), Vector((-0.6, 8.0, 2.4)), lens=19)
-    aim_camera(cam, 10, Vector((0.32, -2.1, 1.25)), Vector((-1.4, 8.0, 2.4)), lens=19)
+    aim_camera(cam, 1, Vector((0.35, -2.2, 1.25)), Vector((1.2, 8.0, 2.2)), lens=19)
+    aim_camera(cam, 10, Vector((0.32, -2.1, 1.25)), Vector((-1.0, 8.0, 2.4)), lens=19)
     aim_camera(cam, 24, Vector((0.2, -1.9, 1.3)), Vector((-3.6, 10.0, 3.6)), lens=19)
     ease(cam)
     shake(cam, 7, 14, amp=0.035, seed=7)
     orb, light, trail = make_orb(0.32, intensity=1.0)
     trail.hide_render = True
-    path = [(1, Vector((9.5, -4.0, 6.5))), (5, Vector((4.2, 1.6, 2.6))), (9, Vector((0.4, 4.6, 2.1))),
-            (13, Vector((-3.6, 8.5, 2.8))), (17, Vector((-6.2, 14.5, 6.5))), (21, Vector((-9.0, 22.0, 11.5))),
-            (24, Vector((-11.5, 28.0, 15.0)))]
+    path = [(1, Vector((10.5, -0.5, 3.2))), (4, Vector((5.5, 1.0, 1.75))), (8, Vector((1.5, 2.6, 1.6))),
+            (12, Vector((-2.6, 4.2, 1.7))), (16, Vector((-5.4, 8.5, 3.4))), (20, Vector((-7.2, 15.0, 7.0))),
+            (24, Vector((-9.5, 22.0, 11.0)))]
     fly(orb, path)
     linear(orb)
     cyan_trail(orb, 1, 24, scale=1.2, count=900, smoke=160)
@@ -383,7 +385,7 @@ def shot7(preview=False):
         wp = o.parent.matrix_world @ o.location
         top = wp + Vector((0, 0, 1.2))
         fc, dmin, pc = min(((f, (p - top).length, p) for f, p in samples), key=lambda t: t[1])
-        amp = 0.75 * math.exp(-(dmin / 2.6) ** 2)
+        amp = 0.8 * math.exp(-(dmin / 3.0) ** 2)
         if amp < 0.03:
             continue
         d = Vector((wp.x - pc.x, wp.y - pc.y, 0))
@@ -442,6 +444,9 @@ def shot8(preview=False):
     cam = scene.camera
     # swings: pivot each seat + chains about the top bar
     sw = bpy.data.objects["Swings"]
+    sw.rotation_euler = (0, 0, math.radians(78))
+    sw.location = (-2.2, 3.6, 0)
+    bpy.context.view_layer.update()
     seats = sorted([o for o in sw.children if o.name.startswith("Swings_seat")], key=lambda o: o.location.x)
     chains = [o for o in sw.children if o.name.startswith("Swings_chain")]
     for i, seat in enumerate(seats):
@@ -459,7 +464,7 @@ def shot8(preview=False):
         for f in range(1, 25):
             piv.rotation_euler = (amp * math.sin(2 * math.pi * f / 15 + ph) * (1 - 0.15 * f / 24), 0, 0)
             piv.keyframe_insert("rotation_euler", frame=f)
-    kid, ksk = CH.villager("Kid", A.POINT_UP, (0.35, 0.9, 0), rot_z=math.radians(-18), variant="teal", scale=0.78,
+    kid, ksk = CH.villager("Kid", A.POINT_UP, (0.45, 0.6, 0), rot_z=math.radians(-20), variant="teal", scale=0.78,
                            voxel=0.0024)
     bpy.context.view_layer.update()
     A.key_mouth(kid, A.Talk(AUD("ep1_k01_city.mp3"), 0.3), 12, 24)
@@ -472,8 +477,8 @@ def shot8(preview=False):
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = head_of(kid)
     cam.data.dof.aperture_fstop = 3.5
-    aim_camera(cam, 1, Vector((1.25, -1.35, 0.82)), Vector((-0.6, 3.5, 1.85)), lens=24)
-    aim_camera(cam, 24, Vector((1.12, -1.2, 0.84)), Vector((-0.7, 3.5, 2.0)), lens=25)
+    aim_camera(cam, 1, Vector((1.05, -0.95, 0.72)), Vector((-0.45, 3.5, 1.75)), lens=24)
+    aim_camera(cam, 24, Vector((0.98, -0.82, 0.74)), Vector((-0.55, 3.5, 1.9)), lens=25)
     ease(cam)
     return scene, None
 
@@ -585,11 +590,12 @@ def shot11(preview=False):
     from alienverse.scenes import s07_beach as S
     scene = S.build(preview=preview)
     drop_collection("Zuri")
+    bpy.data.objects["Sea"].location.y = 400 + 5.0
     setup(scene, 11, preview)
     cam = scene.camera
     car, root, sk = car_with_lumi()
     car.scale = (1, 1, 1)
-    a, b = Vector((-26.0, 23.0, 1.5)), Vector((13.0, 9.3, 1.0))
+    a, b = Vector((-19.0, 20.0, 1.4)), Vector((12.0, 9.3, 1.0))
     d = (b - a).normalized()
     rz = math.atan2(d.x, -d.y)   # car nose (-Y) along the flight direction
     for f in range(1, 49, 3):
@@ -613,12 +619,9 @@ def shot11(preview=False):
     sp.parent = car
     sp.location = (0, 0.9, -1.0)
     mist = fx.fade_smoke("SprayMist", (0.92, 0.95, 1.0), opacity=0.55)
-    fx.burst("SprayMist", (0, 0, 0), 1, 900, mist, kind="puff", lifetime=18, velocity=2.2, rand=0.7, size=0.22,
+    fx.burst("SprayMist", (0, 0, 0), 1, 1400, mist, kind="puff", lifetime=18, velocity=2.4, rand=0.7, size=0.26,
              size_rand=0.6, gravity=0.6, drag=0.7, parent=sp, frame_end=48, emitter_radius=0.35, rotation='NOR',
              shape='disc')
-    drop_m = C.principled("SprayDrop", (0.9, 0.95, 1.0), rough=0.05, transmission=0.6)
-    fx.burst("SprayDrops", (0, 0, 0), 1, 1200, drop_m, kind="puff", lifetime=16, velocity=3.4, rand=0.6,
-             size=0.025, size_rand=0.6, gravity=1.0, parent=sp, frame_end=48, emitter_radius=0.3, shape='disc')
     cam.data.dof.use_dof = False
     cl = Vector((2.0, 3.9, 1.05))
     for f in range(1, 49, 2):
@@ -686,9 +689,9 @@ def shot12(preview=False):
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = pod
     cam.data.dof.aperture_fstop = 4.0
-    aim_camera(cam, 1, Vector((1.45, -0.6, 1.55)), Vector((-1.5, 12, 4.0)), lens=30)
-    aim_camera(cam, 11, Vector((1.4, -0.5, 1.5)), POD_LOC + Vector((0, 0, 0.1)), lens=32)
-    aim_camera(cam, 24, Vector((1.3, -0.25, 1.5)), POD_LOC + Vector((0, 0, 0.1)), lens=36)
+    aim_camera(cam, 1, Vector((1.7, -0.35, 1.3)), Vector((-1.5, 12, 4.0)), lens=30)
+    aim_camera(cam, 11, Vector((1.65, -0.25, 1.28)), POD_LOC + Vector((0, 0, 0.1)), lens=32)
+    aim_camera(cam, 24, Vector((1.55, 0.0, 1.3)), POD_LOC + Vector((0, 0, 0.1)), lens=36)
     ease(cam)
     shake(cam, 10, 14, amp=0.01, seed=12)
     return scene, None
@@ -705,7 +708,7 @@ def shot13(preview=False):
     scene, pod, hinge, inner_em, plight = city_with_pod(preview, keep_lumi=False)
     setup(scene, 13, preview)
     pod_open(hinge, inner_em, plight)
-    for f, e, w in ((1, 80, 900), (8, 50, 600), (24, 22, 260)):
+    for f, e, w in ((1, 60, 700), (8, 30, 380), (24, 9, 140)):
         inner_em.inputs["Strength"].default_value = e
         inner_em.inputs["Strength"].keyframe_insert("default_value", frame=f)
         plight.energy = w
@@ -735,7 +738,7 @@ def shot14(preview=False):
     """CLIFFHANGER: the gold visor lifts - a tiny HUMAN astronaut smiles back."""
     scene, pod, hinge, inner_em, plight = city_with_pod(preview, keep_lumi=False)
     setup(scene, 14, preview)
-    pod_open(hinge, inner_em, plight, strength=14, watts=160)
+    pod_open(hinge, inner_em, plight, strength=5, watts=80)
     astro, piv = build_astronaut(C.collection("Astro"), reach=False)
     astro.parent = pod
     astro.location = (0, -0.06, -0.13)
