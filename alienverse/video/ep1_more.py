@@ -292,6 +292,18 @@ def shot5(preview=False):
     aim_camera(cam, 1, Vector((-2.3, -0.45, 0.34)), Vector((-0.75, 0.08, 0.5)), lens=26)
     aim_camera(cam, 24, Vector((-2.15, -0.38, 0.35)), Vector((-0.72, 0.08, 0.55)), lens=29)
     ease(cam)
+    # close to the lens the orb must read as a cyan glow, not a milky bubble
+    for c in orb.children:
+        if c.type == 'MESH' and c.name.startswith("OrbCore"):
+            nt = c.active_material.node_tree
+            em = next(n for n in nt.nodes if n.type == 'EMISSION')
+            em.inputs["Color"].default_value = (0.45, 0.88, 1.0, 1)
+            em.inputs["Strength"].default_value = 30
+        if c.type == 'MESH' and c.name.startswith("OrbHalo"):
+            nt = c.active_material.node_tree
+            em = next(n for n in nt.nodes if n.type == 'EMISSION')
+            em.inputs["Color"].default_value = (0.3, 0.8, 1.0, 1)
+            em.inputs["Strength"].default_value = 22
     # three knocks: orb jolts, light spikes, a little ring and dust puff
     core = [c for c in orb.children if c.type == 'LIGHT'][0]
     base_loc = orb.location.copy()
