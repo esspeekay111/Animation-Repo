@@ -17,7 +17,7 @@ from alienverse.lib import vehicles as V
 from alienverse.lib.astro import build_astronaut, set_visor
 from alienverse.video import fx
 from alienverse.video import anim as A
-from alienverse.video.ep1_shots import vertical, key, ease, aim_camera, shake, make_orb, fly, find
+from alienverse.video.ep1_shots import vertical, key, ease, aim_camera, make_orb, fly, find
 
 SHOT_FPS = {4: 24, 5: 12, 6: 24, 7: 12, 8: 12, 9: 12, 10: 12, 11: 24, 12: 12, 13: 12, 14: 12}
 AUD = lambda n: os.path.join(REPO, "audio", n)
@@ -33,6 +33,23 @@ def drop_collection(name):
         for o in list(c.all_objects):
             bpy.data.objects.remove(o, do_unlink=True)
         bpy.context.view_layer.update()
+
+
+def shake(cam, f0, f1, amp=0.03, seed=1):
+    """Add decaying camera shake ON TOP of the camera's existing animation."""
+    scene = bpy.context.scene
+    base = []
+    for f in range(f0, f1 + 1):
+        scene.frame_set(f)
+        base.append((f, cam.location.copy(), cam.rotation_euler.copy()))
+    rnd = random.Random(seed)
+    for f, loc, rot in base:
+        decay = 1 - (f - f0) / max(1, (f1 - f0))
+        cam.location = loc + Vector([rnd.uniform(-1, 1) * amp * decay for _ in range(3)])
+        cam.rotation_euler = Euler([rot[i] + rnd.uniform(-1, 1) * amp * 0.5 * decay for i in range(3)])
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_euler", frame=f)
+    scene.frame_set(1)
 
 
 def linear(obj):
@@ -208,9 +225,9 @@ def shot4(preview=False):
     foc = focus_empty()
     cam.data.dof.focus_object = foc
     cam.data.dof.aperture_fstop = 3.2
-    aim_camera(cam, 1, Vector((0.75, -3.35, 0.30)), Vector((1.2, -0.2, 0.62)), lens=22)
-    aim_camera(cam, 30, Vector((0.45, -3.2, 0.32)), Vector((-0.4, -0.1, 0.62)), lens=22)
-    aim_camera(cam, 48, Vector((0.35, -3.1, 0.33)), Vector((-0.75, -0.05, 0.58)), lens=23)
+    aim_camera(cam, 1, Vector((0.75, -3.05, 0.42)), Vector((1.2, -0.2, 0.62)), lens=24)
+    aim_camera(cam, 30, Vector((0.45, -2.9, 0.44)), Vector((-0.4, -0.05, 0.62)), lens=24)
+    aim_camera(cam, 48, Vector((0.35, -2.8, 0.45)), Vector((-0.75, 0.0, 0.58)), lens=25)
     ease(cam)
     # floating apples near the crater
     rnd = random.Random(4)
@@ -321,8 +338,8 @@ def shot6(preview=False):
     cam.data.dof.use_dof = False
     aim_camera(cam, 1, Vector((0.55, -0.55, 0.40)), Vector((-1.45, 0.1, 0.45)), lens=21)
     aim_camera(cam, BL, Vector((0.55, -0.55, 0.40)), Vector((-1.45, 0.1, 0.6)), lens=21)
-    aim_camera(cam, BL + 7, Vector((0.62, -0.6, 0.38)), Vector((-1.25, -0.25, 3.4)), lens=19)
-    aim_camera(cam, 48, Vector((0.66, -0.62, 0.38)), Vector((-1.2, -0.3, 3.0)), lens=19)
+    aim_camera(cam, BL + 7, Vector((0.62, -0.6, 0.38)), Vector((-1.05, -0.15, 3.4)), lens=19)
+    aim_camera(cam, 48, Vector((0.66, -0.62, 0.38)), Vector((-0.92, -0.1, 3.0)), lens=19)
     ease(cam)
     shake(cam, BL, BL + 12, amp=0.05, seed=6)
     talk = A.Talk(AUD("ep1_l04_comeback.mp3"), 0.45)
@@ -576,9 +593,9 @@ def shot10(preview=False):
     cam.data.dof.use_dof = True
     cam.data.dof.focus_object = head_of(root)
     cam.data.dof.aperture_fstop = 2.8
-    aim_camera(cam, 1, Vector((1.15, -1.55, 1.2)), Vector((0.3, 0.95, 1.05)), lens=28)
-    aim_camera(cam, 12, Vector((1.1, -1.4, 1.22)), Vector((0.3, 0.95, 1.1)), lens=29)
-    aim_camera(cam, 24, Vector((1.1, -1.5, 1.3)), Vector((0.3, 0.95, 1.6)), lens=27)
+    aim_camera(cam, 1, Vector((1.2, -0.45, 1.75)), Vector((0.32, 1.0, 1.0)), lens=31)
+    aim_camera(cam, 12, Vector((1.15, -0.35, 1.75)), Vector((0.32, 1.0, 1.05)), lens=33)
+    aim_camera(cam, 24, Vector((1.2, -0.5, 1.85)), Vector((0.32, 1.0, 1.55)), lens=30)
     ease(cam)
     shake(cam, 13, 24, amp=0.01, seed=10)
     return scene, None
