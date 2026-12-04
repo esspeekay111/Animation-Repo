@@ -55,7 +55,7 @@ FULL = {
         ("HEY! COME BACK!", 10.4, 12.0, 0.16),
         ("IT WENT", 12.1, 14.0, 0.14), ("THIS WAY...", 12.1, 14.0, 0.21),
         ("IT WENT TO", 14.3, 16.0, 0.14), ("THE CITY!", 14.3, 16.0, 0.21),
-        ("AN ALIEN...", 16.0, 18.0, 0.14), ("FROM ANOTHER PLANET?!", 16.7, 18.0, 0.21),
+        ("AN ALIEN...", 16.0, 18.0, 0.09), ("FROM ANOTHER", 16.7, 18.0, 0.155), ("PLANET?!", 16.7, 18.0, 0.22),
         ("LET'S GO!", 18.6, 20.0, 0.16),
         ("DON'T BLINK...", 22.3, 24.0, 0.16),
         ("IT'S A... A...", 27.0, 28.0, 0.16),
@@ -322,6 +322,18 @@ def font_path():
     return ""
 
 
+def caption_size(fp, text, out_w=720, out_h=1280, max_w=660):
+    """Font size in px: big for the punch words, shrunk so the line (plus its
+    black border) never runs past the edges of the vertical frame."""
+    size = int(out_h * (0.075 if text in ("HUMAN?!", "WHOA!") else 0.055))
+    try:
+        from PIL import ImageFont
+        w = ImageFont.truetype(fp, size).getlength(text) + 16
+    except Exception:
+        return size
+    return int(size * min(1.0, max_w / w)) if w > max_w else size
+
+
 def frame_list(frames, s):
     if isinstance(s, tuple) and s[0] == "rev":
         n = s[1]
@@ -357,7 +369,7 @@ def main():
         tf = os.path.abspath(os.path.join(tmp, f"cap{i:02d}.txt"))
         with open(tf, "w", encoding="utf-8") as fh:
             fh.write(text)
-        size = "h*0.075" if text in ("HUMAN?!", "WHOA!") else "h*0.055"
+        size = caption_size(fp, text)
         draws.append(
             f"drawtext=fontfile='{fp}':textfile='{tf}':fontsize={size}:fontcolor=white:"
             f"borderw=8:bordercolor=black@0.9:x=(w-text_w)/2:y=h*{y}:"
