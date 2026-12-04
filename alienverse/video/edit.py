@@ -364,7 +364,8 @@ def main():
             f"enable='between(t,{t0},{t1})'")
     vf = ",".join([f"fps={FPS_OUT}", "scale=720:1280:flags=lanczos"] + draws + ["format=yuv420p"])
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav,
-           "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
+           "-vf", vf, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",   # YouTube plays at -14 LUFS
+           "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
            "-shortest", "-movflags", "+faststart", out]
     subprocess.run(cmd, check=True)
     print("wrote", out, f"{duration:.1f}s", len(seq), "frames")
