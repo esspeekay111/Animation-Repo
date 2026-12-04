@@ -98,6 +98,10 @@ def make_orb(radius=0.35, color=(0.35, 0.85, 1.0), intensity=1.0, halo_color=Non
     halo.data.materials.append(m)
     halo.parent = root
     halo.visible_shadow = False
+    # no motion blur on the head: a blurred glowing sphere smears into a "hammer" bar;
+    # the particle trail provides the streak instead
+    for o in (core, halo):
+        o.cycles.use_motion_blur = False
     ld = bpy.data.lights.new("OrbLight", 'POINT')
     ld.energy = 4000 * intensity
     ld.color = color
@@ -236,14 +240,15 @@ def shot2(preview=False):
     orb, light, trail = make_orb(1.5, intensity=1.4, halo_color=(1.0, 0.55, 0.2))
     trail.hide_render = True
     land = Vector((-5.0, 14.0, 0.3))
-    fly(orb, [(1, Vector((14, 40, 34))), (12, Vector((6, 30, 22))), (24, Vector((-1, 22, 12))),
-              (31, Vector((-4, 16, 3))), (HIT, land)])
+    # starts well outside the top-right of the frame, so it only ever streaks IN
+    fly(orb, [(1, Vector((30, 47, 135))), (9, Vector((12, 34, 50))), (18, Vector((4, 27, 26))),
+              (26, Vector((-1.5, 20, 11))), (31, Vector((-4, 16, 3))), (HIT, land)])
     for f, v in ((HIT, False), (HIT + 1, True)):
         for o in orb.children:
-            if o.type == 'MESH':
+            if o.type == 'MESH' and o is not trail:
                 o.hide_render = v
                 o.keyframe_insert("hide_render", frame=f)
-    orb_trail(orb, HIT, scale=3.5, count=1800, smoke=500, fiery=True)
+    orb_trail(orb, HIT, scale=3.5, count=3200, smoke=600, fiery=True)
     # impact behind the rooftops: glow dome, towering dust column, spark fountain
     fx.flash_light(land + Vector((0, -2, 3)), HIT, energy=600000, decay=6, radius=3.0)
     fx.shockwave(land + Vector((0, 0, 0.5)), HIT, radius=16, frames=6, ring=False, dome_strength=12)
