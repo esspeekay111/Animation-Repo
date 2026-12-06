@@ -306,7 +306,7 @@ def build(name, coll, body=HANK_TEAL, cap=CAP_RED, hair=None, bun=False, glasses
             a = math.pi * i / n
             x = math.cos(a) * rim_r * 0.98
             y_in = -math.sqrt(max(rim_r ** 2 - x * x, 0)) * 0.98
-            y_out = y_in - 0.078 * math.sin(a) ** 0.6
+            y_out = y_in - 0.062 * math.sin(a) ** 0.6
             verts.append((bm.verts.new((x, y_in, zb)), bm.verts.new((x, y_out, zb - 0.012 * math.sin(a)))))
         for (a0, b0), (a1, b1) in zip(verts[:-1], verts[1:]):
             bm.faces.new((a0, a1, b1, b0))
@@ -316,7 +316,7 @@ def build(name, coll, body=HANK_TEAL, cap=CAP_RED, hair=None, bun=False, glasses
         C.smooth(bill)
         C.assign(bill, cm)
         _attach(bill, head)
-        bill.rotation_euler = (math.radians(-6), 0, 0)
+        bill.rotation_euler = (math.radians(-15), 0, 0)
     if hair:
         hm = mat("ToonHair_%02x%02x%02x" % tuple(int(c * 255) for c in hair), hair, rough=0.6)
         bm = bmesh.new()
