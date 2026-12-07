@@ -1,6 +1,7 @@
 """Edit "Hank Started a Recline War on a Plane": rendered frames,
-word-by-word captions, pop-in sound-effect words, voices, synthesized SFX,
-cabin ambience and a light comedy music bed -> 720x1280 30 fps MP4.
+word-by-word captions, pop-in sound-effect words and the voice-over
+-> 720x1280 30 fps MP4. The audio is the voice-over alone by default;
+--mix full adds the synthesized SFX, cabin ambience and music bed back.
 
   python3 hank/edit.py --frames frames_hank --out renders/hank_recline_war.mp4
 """
@@ -231,7 +232,7 @@ def music(duration, rnd, bpm=118):
 
 
 # ------------------------------------------------------------------ the mix
-def build_audio(out_wav):
+def build_audio(out_wav, mix_mode="voice"):
     rnd = np.random.default_rng(3)
     D = TL.DURATION
     n = int(D * SR)
@@ -302,6 +303,8 @@ def build_audio(out_wav):
     silence[b:b + ramp * 3] = np.linspace(0, 1, ramp * 3)
     # music drops out for the last-row beat, then comes back for the payoff
     mix = voice * 1.0 + fx * 0.55 * np.maximum(silence, (np.arange(n) < a)) + amb * silence + mus * mgain * silence * 0.6
+    if mix_mode == "voice":
+        mix = voice.copy()
     mix /= max(1e-6, np.max(np.abs(mix))) * 1.05
     pcm = (np.clip(mix, -1, 1) * 32767).astype(np.int16)
     import wave
@@ -419,10 +422,12 @@ def main():
     ap.add_argument("--frames", default=os.path.join(ROOT, "frames_hank"))
     ap.add_argument("--out", default=os.path.join(ROOT, "renders", "hank_recline_war.mp4"))
     ap.add_argument("--crf", default="17")
+    ap.add_argument("--mix", choices=("voice", "full"), default="voice",
+                    help="voice: voice-over only (default); full: add SFX, ambience and music")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     tmp = a.out + ".mix.wav"
-    words = build_audio(tmp)
+    words = build_audio(tmp, a.mix)
     master(tmp, tmp + ".m.wav")
     os.replace(tmp + ".m.wav", tmp)
     caps = caption_groups(words)
