@@ -1,4 +1,4 @@
-"""Edit "Hank Started a Recline War on a Plane": rendered frames + headline,
+"""Edit "Hank Started a Recline War on a Plane": rendered frames,
 word-by-word captions, pop-in sound-effect words, voices, synthesized SFX,
 cabin ambience and a light comedy music bed -> 720x1280 30 fps MP4.
 
@@ -23,7 +23,8 @@ SR = 48000
 FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 FONT_IT = "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"
 
-HEADLINE = ("ONE RECLINED SEAT", "STARTED A WAR.")
+# seat-recline creaks sit well under the narration (about -9 dB from the first cut)
+CREAK_GAIN = 0.35
 YELLOW, WHITE, RED, BLUE, GREEN, ORANGE, PINK = (255, 214, 0), (255, 255, 255), (255, 72, 72), (80, 170, 255), \
     (110, 230, 120), (255, 150, 40), (255, 120, 190)
 
@@ -255,20 +256,20 @@ def build_audio(out_wav):
     fx = np.zeros(n)
     E = TL.EV
     place(fx, chime(), 0.0, 0.5)
-    place(fx, creak(1.6, 480, 30, rnd, 0.1), 0.0, 0.9)
+    place(fx, creak(1.6, 480, 30, rnd, 0.1), 0.0, (0.9) * CREAK_GAIN)
     place(fx, typing(2.9, rnd), 0.0, 0.8)
-    place(fx, creak(0.7, 560, 40, rnd, 0.2), 2.9, 1.0)
+    place(fx, creak(0.7, 560, 40, rnd, 0.2), 2.9, (1.0) * CREAK_GAIN)
     for t0 in (4.05, 4.25):
         place(fx, add(thud(f=260, dur=0.12, rnd=rnd, noise=0.5, decay=40) * 0.5, click(900, 0.03, rnd, 0.3)), t0)
-    place(fx, creak(0.4, 520, 46, rnd, 0.3), 6.55, 0.9)
+    place(fx, creak(0.4, 520, 46, rnd, 0.3), 6.55, (0.9) * CREAK_GAIN)
     place(fx, add(thud(f=140, dur=0.35, rnd=rnd, noise=1.2, decay=22), click(3200, 0.03, rnd, 0.9)), E["clap"], 1.2)
     place(fx, click(2600, 0.03, rnd, 0.6), 9.62)
-    place(fx, creak(0.7, 470, 34, rnd, 0.15), E["hank_recline"], 1.0)
+    place(fx, creak(0.7, 470, 34, rnd, 0.15), E["hank_recline"], (1.0) * CREAK_GAIN)
     place(fx, sigh(1.0, rnd), E["granny_sigh"], 1.0)
     place(fx, click(2600, 0.03, rnd, 0.5), E["granny_button"] + 0.1)
-    place(fx, creak(0.65, 500, 36, rnd, 0.15), E["granny_recline"], 1.0)
+    place(fx, creak(0.65, 500, 36, rnd, 0.15), E["granny_recline"], (1.0) * CREAK_GAIN)
     for k, r in enumerate(TL.WAVE_ROWS):
-        place(fx, creak(0.5, 520 * (1.045 ** k), 38 + k, rnd, 0.2), TL.wave_time(r), 0.75 + 0.02 * k)
+        place(fx, creak(0.5, 520 * (1.045 ** k), 38 + k, rnd, 0.2), TL.wave_time(r), (0.75 + 0.02 * k) * CREAK_GAIN)
     place(fx, click(2000, 0.03, rnd, 0.5), 20.12)
     place(fx, thud(f=62, dur=0.9, rnd=rnd, noise=0.8, decay=6), E["thunk"], 1.5)
     for k, r in enumerate(reversed(TL.WAVE_ROWS + [TL.GRAN_ROW, TL.HANK_ROW])):
@@ -285,8 +286,8 @@ def build_audio(out_wav):
     place(fx, click(1800, 0.05, rnd, 1.0), E["enter"])
     place(fx, ding(), E["enter"] + 0.04, 0.9)
     place(fx, click(2600, 0.03, rnd, 0.5), 34.45)
-    place(fx, creak(0.6, 450, 30, rnd, 0.05), E["hank_little"], 0.8)
-    place(fx, creak(2.0, 430, 22, rnd, 0.1), 35.6, 0.7)
+    place(fx, creak(0.6, 450, 30, rnd, 0.05), E["hank_little"], (0.8) * CREAK_GAIN)
+    place(fx, creak(2.0, 430, 22, rnd, 0.1), 35.6, (0.7) * CREAK_GAIN)
     place(fx, typing(3.5, rnd, rate=6), 34.4, 0.5)
     # beds
     amb = ambience(D, rnd)
@@ -310,6 +311,29 @@ def build_audio(out_wav):
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
     return word_times
+
+
+def loudness(wav):
+    """Integrated loudness (LUFS) of a file, measured by ffmpeg's EBU R128 meter."""
+    out = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", "ebur128", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    vals = [ln.split()[1] for ln in out.splitlines() if ln.strip().startswith("I:")]
+    return float(vals[-1])
+
+
+def master(in_wav, out_wav, target=-14.0):
+    """Gain to the target loudness with a peak limiter in front. Two corrections, so the
+    level the limiter shaves off is made up. A single loudnorm pass undershot (about
+    -16 LUFS) because one sharp transient (the CLAP) set the mix's peak."""
+    gain = target - loudness(in_wav)
+    for _ in range(3):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", in_wav, "-af",
+                        f"aresample=192000,volume={gain:.2f}dB,alimiter=limit=0.79:attack=3:release=50:level=false,aresample={SR}",
+                        "-ar", str(SR), out_wav], check=True)
+        err = target - loudness(out_wav)
+        if abs(err) < 0.2:
+            break
+        gain += err
 
 
 # ------------------------------------------------------------------ text
@@ -399,12 +423,13 @@ def main():
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     tmp = a.out + ".mix.wav"
     words = build_audio(tmp)
+    master(tmp, tmp + ".m.wav")
+    os.replace(tmp + ".m.wav", tmp)
     caps = caption_groups(words)
     cache = {}
-    head = [text_layer(HEADLINE[0], 46, WHITE, stroke=6), text_layer(HEADLINE[1], 46, YELLOW, stroke=6)]
     sticker = text_layer(STICKER[2], 46, (20, 20, 20), stroke=0, box=YELLOW, tilt=-4)
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(TL.FPS),
-           "-i", "-", "-i", tmp, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
+           "-i", "-", "-i", tmp, "-ar", "48000",
            "-c:v", "libx264", "-preset", "slow", "-crf", a.crf, "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", a.out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -418,9 +443,6 @@ def main():
                 im = im.resize((W, H), Image.BICUBIC)
             last = im
         im = last.copy() if last is not None else Image.new("RGBA", (W, H), (0, 0, 0, 255))
-        # headline (always on)
-        paste_center(im, head[0], W / 2, 70)
-        paste_center(im, head[1], W / 2, 124)
         # sound-effect words
         for (t0, txt, col, dur, size, tilt) in SFX_WORDS:
             if t0 <= t < t0 + dur:
