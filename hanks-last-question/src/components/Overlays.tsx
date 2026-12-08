@@ -68,16 +68,19 @@ export const Subtitles: React.FC<{frame: number; y: number}> = ({frame, y}) => {
       >
         {ch.words.map((w, i) => {
           const key = KEYWORDS.has(norm(w.w));
-          const active = frame >= w.s - 1;
+          // the word being spoken right now gets a small pop
+          const next = ch.words[i + 1]?.s ?? ch.to;
+          const speaking = frame >= w.s - 1 && frame < next - 1;
+          const pop = speaking ? 1 + 0.08 * backOut(clamp((frame - w.s + 1) / 4), 2) : 1;
           return (
             <span
               key={i}
               style={{
                 color: key ? '#ffd23f' : '#ffffff',
-                opacity: active ? 1 : 0.55,
                 ...stroke(16),
                 marginRight: i < ch.words.length - 1 ? 22 : 0,
                 display: 'inline-block',
+                transform: `scale(${pop})`,
               }}
             >
               {w.w}
