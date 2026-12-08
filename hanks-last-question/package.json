@@ -1,0 +1,30 @@
+{
+  "name": "hanks-last-question",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Human vs AI: Hank's Last Question. A 60 s vertical 3D animated short built in Remotion with react-three-fiber.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts HanksLastQuestion out/hanks_last_question.mp4",
+    "preview": "remotion render src/index.ts HanksLastQuestion out/preview.mp4 --scale=0.5",
+    "master": "python3 scripts/master.py out/hanks_last_question.mp4 out/hanks_last_question_final.mp4",
+    "stills": "node scripts/stills.mjs out/stills 0.5",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.18.0",
+    "@remotion/cli": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.549",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@types/react": "18.3.12",
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3"
+  }
+}
