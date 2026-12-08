@@ -71,16 +71,16 @@ export const Subtitles: React.FC<{frame: number; y: number}> = ({frame, y}) => {
           // the word being spoken right now gets a small pop
           const next = ch.words[i + 1]?.s ?? ch.to;
           const speaking = frame >= w.s - 1 && frame < next - 1;
-          const pop = speaking ? 1 + 0.08 * backOut(clamp((frame - w.s + 1) / 4), 2) : 1;
+          const pop = speaking ? backOut(clamp((frame - w.s + 1) / 4), 2) : 0;
           return (
             <span
               key={i}
               style={{
                 color: key ? '#ffd23f' : '#ffffff',
                 ...stroke(16),
-                marginRight: i < ch.words.length - 1 ? 22 : 0,
+                marginRight: i < ch.words.length - 1 ? 36 : 0,
                 display: 'inline-block',
-                transform: `scale(${pop})`,
+                transform: `translateY(${-7 * pop}px) scale(${1 + 0.035 * pop})`,
               }}
             >
               {w.w}
