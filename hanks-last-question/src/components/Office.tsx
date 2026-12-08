@@ -309,7 +309,7 @@ const Lights: React.FC<{mood: Mood}> = ({mood}) => {
       <pointLight position={[HANK_DESK.pos[0] - 0.3, 2.3, HANK_DESK.pos[2] + 0.4]} intensity={5.5 * mood.warm} distance={5} decay={1.7} color={'#ffbe7a'} />
       <pointLight position={[AI_DESK.pos[0] + 0.3, 2.3, AI_DESK.pos[2] + 0.4]} intensity={6 * mood.cool} distance={5} decay={1.7} color={'#5aa8ff'} />
       {/* screen glow */}
-      <pointLight position={[SCREEN_POS[0], SCREEN_POS[1], SCREEN_POS[2] + 0.8]} intensity={4 * mood.screen} distance={6} decay={1.8} color={sus > 0.5 ? '#ff5a5a' : '#7fb2ff'} />
+      <pointLight position={[SCREEN_POS[0], SCREEN_POS[1], SCREEN_POS[2] + 0.8]} intensity={4 * mood.screen} distance={6} decay={1.8} color={sus > 0.5 ? '#5a7dff' : '#7fb2ff'} />
       {/* suspense: cold rim from the front-left, spotlight on Hank */}
       {sus > 0.01 ? (
         <>

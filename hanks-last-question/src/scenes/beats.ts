@@ -17,7 +17,7 @@ export const THE_END_AT = FREEZE_AT + 6;
 
 export const BIG_TEXTS: Big[] = [
   {text: 'THE LOSER\nGETS FIRED!', from: wf('e01', 'loser'), to: cue('e01').end + 14, color: '#ff4040', size: 120, y: 250},
-  {text: 'AI WINS\nAGAIN!', from: wf('e05', 'ai'), to: wf('e05', 'hank') - 1, color: '#4fc3ff', size: 140, y: 250, tilt: 3},
+  {text: 'AI WINS\nAGAIN!', from: wf('e05', 'ai'), to: wf('e05', 'hank') + 9, color: '#4fc3ff', size: 140, y: 250, tilt: 3},
   {text: 'INSUFFICIENT\nINFORMATION', from: wf('a05', 'insufficient'), to: cue('a05').end + 10, color: '#ff4a4a', size: 104, y: 250, glitch: true},
   {text: 'PROMOTED!', from: wf('e08', 'promoted'), to: cue('e08').end + 6, color: '#ffd23f', size: 150, y: 260, tilt: -5},
 ];

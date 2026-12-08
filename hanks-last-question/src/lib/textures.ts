@@ -516,18 +516,18 @@ export const drawIncident = (g: Ctx, W: number, H: number, p: number, t: number)
     rr(g, 40, 470, 1200, 130, 20);
     g.fillStyle = 'rgba(92,200,255,0.12)';
     g.fill();
-    text(g, 'Connecting Hank’s laptop…', W / 2, 535, 48, `rgba(160,220,255,${blink})`, 900, 'center');
+    text(g, 'Connecting Hank’s laptop…', W / 2, 535, 44, `rgba(160,220,255,${blink})`, 900, 'center');
   } else if (p < 2) {
     rr(g, 40, 470, 1200, 130, 20);
     g.fillStyle = `rgba(255,70,70,${0.18 + 0.12 * blink})`;
     g.fill();
-    text(g, '⚠  ALERT-ROUTING FAILURE', W / 2, 535, 60, '#ff6b6b', 900, 'center');
+    text(g, '⚠  ALERT-ROUTING FAILURE', W / 2, 535, 50, '#ff6b6b', 900, 'center');
   } else if (p < 3) {
     const k = Math.min(1, p - 2);
     rr(g, 40, 470, 1200, 130, 20);
     g.fillStyle = 'rgba(255,176,32,0.14)';
     g.fill();
-    text(g, 'ROLLING BACK CONFIGURATION', W / 2, 510, 40, '#ffcf70', 900, 'center');
+    text(g, 'ROLLING BACK CONFIGURATION', W / 2, 510, 36, '#ffcf70', 900, 'center');
     rr(g, 140, 548, 1000, 26, 13);
     g.fillStyle = 'rgba(255,255,255,0.12)';
     g.fill();
@@ -538,8 +538,9 @@ export const drawIncident = (g: Ctx, W: number, H: number, p: number, t: number)
     rr(g, 40, 470, 1200, 130, 20);
     g.fillStyle = 'rgba(47,211,107,0.2)';
     g.fill();
-    check(g, 250, 535, 80, '#2fd36b');
-    text(g, 'CONFIG RESTORED · ALERTS VERIFIED', W / 2 + 60, 535, 46, '#7dffb0', 900, 'center');
+    check(g, 300, 520, 50, '#2fd36b');
+    text(g, 'CONFIG RESTORED', W / 2 + 40, 515, 40, '#7dffb0', 900, 'center');
+    text(g, 'ALERTS VERIFIED', W / 2 + 40, 565, 40, '#7dffb0', 900, 'center');
   }
   text(g, 'Fictional demo data · no patient information', W / 2, 660, 22, 'rgba(255,255,255,0.35)', 800, 'center');
 };

@@ -90,7 +90,7 @@ const AI_HEAD: [number, number, number] = [AI_POS[0], PELVIS_STAND + 0.76, AI_PO
 
 export const SHOTS6: Shot[] = [
   // the new boss, feet on the desk, assistant with the coffee
-  {at: S.from, a: {pos: [0.5, 1.2, 1.5], tgt: [0.35, 1.12, -2.0], fov: 42}, b: {pos: [0.45, 1.18, 1.0], tgt: [0.33, 1.14, -2.0], fov: 42}},
+  {at: S.from, a: {pos: [0.6, 1.7, 0.55], tgt: [0.5, 0.98, -1.9], fov: 46}, b: {pos: [0.58, 1.64, 0.22], tgt: [0.5, 1.0, -1.9], fov: 46}},
   // "That is mathematically unjustified."
   {at: cue('a08').from - 2, a: orbit([AI_HEAD[0], AI_HEAD[1] - 0.15, AI_HEAD[2]], AI_HEADING + 0.2, 0.02, 1.55, 38), b: orbit([AI_HEAD[0], AI_HEAD[1] - 0.13, AI_HEAD[2]], AI_HEADING + 0.2, 0.02, 1.3, 38)},
   // "Neither was firing me!" — into the camera, freeze

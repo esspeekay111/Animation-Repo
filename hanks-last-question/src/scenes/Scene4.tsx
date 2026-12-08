@@ -52,9 +52,13 @@ const TO_AI = headingTo(HANK_STAGE, [AI_SEAT[0], 0, AI_SEAT[2]]);
 const TO_EVAL = headingTo(HANK_STAGE, EVAL_SPOT);
 const TO_SCREEN = headingTo(HANK_STAGE, [0, 0, -4.48]);
 const EXIT_FACE = headingTo(AT_EXIT, EVAL_SPOT);
+const TO_SIDE = headingTo(HANK_STAGE, [0.95, 0, -1.95]);
+const TO_NEAR = headingTo(HANK_STAGE, EVAL_NEAR);
 const CAST = wf('h06', 'exactly') + 22; // the dashboard appears on the big screen
 const LIGHTS_UP = wf('h06', 'alerts');
 const EVAL_WALK = [wf('h07', 'while'), cue('h07').end - 6];
+const EVAL_SIDE: [number, number, number] = [0.95, 0, -1.95];
+const STEP_ASIDE = [CAST + 6, CAST + 30];
 const EVAL_TO_HANK = headingTo(EVAL_NEAR, HANK_STAGE);
 
 const FIST_PUMP: Partial<Pose> = {shR: [-0.55, 0, -0.35], elR: -2.2, wrR: [0, 0, 0], fistR: 1, pointR: 0};
@@ -66,7 +70,8 @@ const hankHeading = (f: number) => {
   let h = turn(f, ARRIVE, ARRIVE + 10, 1.37, TO_EVAL);
   h = turn(f, wf('h05', 'what') - 2, wf('h05', 'what') + 12, h, TO_AI);
   h = turn(f, CAST - 14, CAST + 2, h, TO_SCREEN);
-  h = turn(f, wf('h06', 'verified'), wf('h06', 'verified') + 14, h, TO_EVAL + 0.15);
+  h = turn(f, wf('h06', 'verified'), wf('h06', 'verified') + 14, h, TO_SIDE);
+  h = turn(f, EVAL_WALK[1] - 24, EVAL_WALK[1] + 2, h, TO_NEAR);
   return h;
 };
 
@@ -163,18 +168,19 @@ const ai = (f: number) => {
   return {pose: p, face};
 };
 
-const evalHeading = (f: number) => {
-  let h = turn(f, cue('h06').from + 30, CAST + 14, 0, 2.55);
-  h = turn(f, LIGHTS_UP - 6, LIGHTS_UP + 12, h, headingTo(EVAL_SPOT, HANK_STAGE));
-  return h;
-};
+const EVAL_TO_SCREEN = headingTo(EVAL_SIDE, [0, 0, -4.48]);
+const SIDE_TO_HANK = headingTo(EVAL_SIDE, HANK_STAGE);
 
 const evaluator = (f: number) => {
   let p: Pose;
-  if (f < EVAL_WALK[0]) {
-    p = {...evalStand(), rotY: evalHeading(f)};
+  if (f < STEP_ASIDE[0]) {
+    p = evalStand();
+  } else if (f < EVAL_WALK[0]) {
+    p = walk(f, [[STEP_ASIDE[0], EVAL_SPOT], [STEP_ASIDE[1], EVAL_SIDE]], evalStand(), {face: EVAL_TO_SCREEN});
+    if (f >= STEP_ASIDE[1] - 3) p = {...p, rotY: turn(f, STEP_ASIDE[1] - 3, STEP_ASIDE[1] + 8, p.rotY, EVAL_TO_SCREEN)};
+    if (f >= LIGHTS_UP - 6) p = {...p, rotY: turn(f, LIGHTS_UP - 6, LIGHTS_UP + 12, EVAL_TO_SCREEN, SIDE_TO_HANK)};
   } else {
-    p = walk(f, [[EVAL_WALK[0], EVAL_SPOT], [EVAL_WALK[1], EVAL_NEAR]], {...evalStand(), rotY: EVAL_TO_HANK}, {face: EVAL_TO_HANK});
+    p = walk(f, [[EVAL_WALK[0], EVAL_SIDE], [EVAL_WALK[1], EVAL_NEAR]], {...evalStand(), rotY: EVAL_TO_HANK}, {face: EVAL_TO_HANK});
     if (f > EVAL_WALK[1] - 2) p = {...p, rotY: turn(f, EVAL_WALK[1] - 2, EVAL_WALK[1] + 6, p.rotY, EVAL_TO_HANK)};
   }
   p = alive(p, f, 2);
@@ -187,7 +193,7 @@ const evaluator = (f: number) => {
   while (rel < -Math.PI) rel += Math.PI * 2;
   const onAi = env(f, cue('a04').from - 4, cue('a05').end + 4, 8, 8);
   const lookAt = Math.max(-1.3, Math.min(1.3, rel)) * (1 - onAi) + 0.45 * onAi;
-  const screenTime = env(f, CAST - 4, LIGHTS_UP + 6, 10, 10);
+  const screenTime = env(f, STEP_ASIDE[1] - 4, LIGHTS_UP + 6, 8, 10);
   p = addPose(p, {chest: [0, lookAt * 0.35 * (1 - screenTime), 0], head: [-0.15 * screenTime, lookAt * 0.45 * (1 - screenTime), 0]});
   p = withTalk(p, 'evaluator', f, 1);
   const face = humanFace('evaluator', f, 2, {
@@ -206,6 +212,7 @@ const evaluator = (f: number) => {
 const EVAL_HEAD = headOf([EVAL_SPOT[0], PELVIS_STAND, EVAL_SPOT[2]]);
 const AI_HEAD = headOf([AI_SEAT[0], 0.56, AI_SEAT[2]], 0, 0.76);
 const STAGE_HEAD = headOf([HANK_STAGE[0], PELVIS_STAND, HANK_STAGE[2]]);
+const SIDE_HEAD = headOf([EVAL_SIDE[0], PELVIS_STAND, EVAL_SIDE[2]]);
 const AR = AI_DESK.rot;
 const LAPTOP_SCREEN = deskToWorld(AI_DESK, [0.05, DESK_TOP + 0.13, 0.09]);
 const POV = deskToWorld(AI_DESK, [0.05, 1.1, -0.38]);
@@ -221,7 +228,7 @@ export const SHOTS4: Shot[] = [
   // the AI's eyes glowing in the dark, listening
   {at: 772, a: orbit(offset(AI_HEAD, [0, -0.06, 0]), AR + 0.8, 0.02, 1.65, 36), b: orbit(offset(AI_HEAD, [0, -0.04, 0]), AR + 0.78, 0.02, 1.3, 36)},
   // extreme close-up: "What caused the failure..."
-  {at: wf('h05', 'what'), a: orbit(offset(STAGE_HEAD, [0, -0.06, 0]), TO_AI + 0.22, 0.0, 1.0, 32), b: orbit(offset(STAGE_HEAD, [0, -0.06, 0]), TO_AI + 0.2, 0.0, 0.74, 30)},
+  {at: wf('h05', 'what'), a: orbit(offset(STAGE_HEAD, [0, -0.1, 0]), TO_AI + 0.22, 0.0, 1.05, 32), b: orbit(offset(STAGE_HEAD, [0, -0.1, 0]), TO_AI + 0.2, 0.0, 0.85, 30)},
   // "Processing..."
   {at: cue('h05').end + 2, a: orbit(offset(AI_HEAD, [0, -0.04, 0]), AR + 0.4, 0.04, 1.15, 34), b: orbit(offset(AI_HEAD, [0, -0.04, 0]), AR + 0.4, 0.04, 0.9, 34)},
   // the AI's point of view: ACCESS DENIED on its laptop
@@ -231,19 +238,19 @@ export const SHOTS4: Shot[] = [
   // "Exactly!"
   {at: cue('h06').from - 4, a: orbit(offset(STAGE_HEAD, [0, -0.12, 0]), 2.2, -0.05, 1.55, 40), b: orbit(offset(STAGE_HEAD, [0, -0.1, 0]), 2.25, -0.06, 1.35, 40)},
   // wide behind Hank: the dashboard on the big screen
-  {at: CAST + 4, a: {pos: [-1.3, 1.85, 1.6], tgt: [0, 2.0, -4.48], fov: 46}, b: {pos: [-0.95, 1.95, 0.55], tgt: [0, 2.05, -4.48], fov: 46}},
+  {at: CAST + 4, a: {pos: [-0.28, 1.92, 0.85], tgt: [0.05, 2.0, -4.48], fov: 50}, b: {pos: [-0.22, 1.96, 0.3], tgt: [0.05, 2.02, -4.48], fov: 50}},
   // the cards: root cause / rollback / verified
   {at: wf('h06', 'verified') - 4, a: {pos: [1.0, 2.25, -1.85], tgt: [1.05, 2.22, -4.45], fov: 50}, b: {pos: [1.0, 2.25, -2.3], tgt: [1.05, 2.22, -4.45], fov: 50}},
   // lights back up: Hank, confident
-  {at: LIGHTS_UP + 6, a: orbit(offset(STAGE_HEAD, [0, -0.15, 0]), TO_EVAL - 0.35, -0.12, 1.5, 40), b: orbit(offset(STAGE_HEAD, [0, -0.12, 0]), TO_EVAL - 0.35, -0.12, 1.35, 40)},
+  {at: LIGHTS_UP + 16, a: orbit(offset(STAGE_HEAD, [0, -0.15, 0]), TO_EVAL - 0.35, -0.12, 1.5, 40), b: orbit(offset(STAGE_HEAD, [0, -0.12, 0]), TO_EVAL - 0.35, -0.12, 1.35, 40)},
   // "You handled that incident?!"
-  {at: cue('e07').from - 2, a: orbit(offset(EVAL_HEAD, [0, -0.05, 0]), headingTo(EVAL_SPOT, HANK_STAGE) + 0.15, 0.0, 1.35, 36), b: orbit(offset(EVAL_HEAD, [0, -0.04, 0]), headingTo(EVAL_SPOT, HANK_STAGE) + 0.15, 0.0, 1.1, 36)},
+  {at: cue('e07').from - 2, a: orbit(offset(SIDE_HEAD, [0, -0.05, 0]), SIDE_TO_HANK + 0.15, 0.0, 1.35, 36), b: orbit(offset(SIDE_HEAD, [0, -0.04, 0]), SIDE_TO_HANK + 0.15, 0.0, 1.1, 36)},
   // hero: "Yes! While AI was calculating salaries..."
   {at: cue('h07').from - 2, a: orbit(offset(STAGE_HEAD, [0, -0.2, 0]), TO_EVAL - 0.3, -0.2, 1.7, 40), b: orbit(offset(STAGE_HEAD, [0, -0.18, 0]), TO_EVAL - 0.3, -0.2, 1.4, 40)},
   // the AI, embarrassed
   {at: wf('h07', 'calculating') + 2, a: orbit(offset(AI_HEAD, [0, -0.08, 0]), AR + 0.6, 0.06, 1.25, 36), b: orbit(offset(AI_HEAD, [0, -0.08, 0]), AR + 0.6, 0.06, 1.1, 36)},
   // "...I was protecting the client!"
-  {at: wf('h07', 'i') - 2, a: orbit(offset(STAGE_HEAD, [0, -0.12, 0]), TO_EVAL - 0.25, -0.08, 1.3, 36), b: orbit(offset(STAGE_HEAD, [0, -0.1, 0]), TO_EVAL - 0.25, -0.08, 1.1, 36)},
+  {at: wf('h07', 'i') - 2, a: orbit(offset(STAGE_HEAD, [0, -0.12, 0]), TO_EVAL - 0.72, -0.08, 1.3, 36), b: orbit(offset(STAGE_HEAD, [0, -0.1, 0]), TO_EVAL - 0.72, -0.08, 1.12, 36)},
 ];
 
 const camAt = (f: number): Cam => {
@@ -270,7 +277,7 @@ export const Scene4: React.FC<{frame: number}> = ({frame: f}) => {
       [wf('h06', 'coordinated'), 1.1],
       [wf('h06', 'rollback') + 4, 2],
       [wf('h06', 'verified'), 2.4],
-      [wf('h06', 'restored'), 3],
+      [wf('h06', 'alerts'), 3],
     ],
     (x) => clamp(x),
   );

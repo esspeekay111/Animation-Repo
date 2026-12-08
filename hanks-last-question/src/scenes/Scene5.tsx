@@ -121,7 +121,6 @@ const ai = (f: number) => {
 const STAGE_HEAD = headOf([HANK_STAGE[0], PELVIS_STAND, HANK_STAGE[2]]);
 const EVAL_HEAD = headOf([EVAL_NEAR[0], PELVIS_STAND, EVAL_NEAR[2]]);
 const AI_HEAD = headOf([AI_SPOT[0], PELVIS_STAND, AI_SPOT[2]], 0, 0.76);
-const OFFER_MID: [number, number, number] = [HANK_STAGE[0] + Math.sin(H_TO_AI) * 0.3, 1.5, HANK_STAGE[2] + Math.cos(H_TO_AI) * 0.3];
 
 export const SHOTS5: Shot[] = [
   // profile two-shot: promotion and handshake
@@ -133,7 +132,7 @@ export const SHOTS5: Shot[] = [
   // the AI bows, over Hank's shoulder
   {at: cue('a06').from - 2, a: orbit(offset(AI_HEAD, [0, -0.45, 0]), AI_TO_H + 0.3, 0.04, 2.2, 42), b: orbit(offset(AI_HEAD, [0, -0.5, 0]), AI_TO_H + 0.3, 0.04, 2.05, 42)},
   // "Good. Bring me coffee!"
-  {at: cue('h09').from - 2, a: orbit(OFFER_MID, H_TO_AI + 1.25, 0.05, 2.1, 42), b: orbit(OFFER_MID, H_TO_AI + 1.2, 0.05, 1.9, 42)},
+  {at: cue('h09').from - 2, a: {pos: [1.35, 1.5, -2.15], tgt: [-0.25, 1.3, -0.4], fov: 42}, b: {pos: [1.2, 1.5, -1.98], tgt: [-0.25, 1.32, -0.4], fov: 42}},
   // "I am an AI, not a coffee machine!"
   {at: cue('a07').from - 2, a: orbit(offset(AI_HEAD, [0, -0.1, 0]), AI_TO_H + 0.32, 0.02, 1.3, 38), b: orbit(offset(AI_HEAD, [0, -0.08, 0]), AI_TO_H + 0.32, 0.02, 1.0, 38)},
 ];
