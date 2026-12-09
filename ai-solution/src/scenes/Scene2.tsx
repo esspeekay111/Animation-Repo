@@ -110,8 +110,8 @@ const Misuse: React.FC<{f: number}> = ({f}) => {
   for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) screens.push([c, r]);
   const shake: V3 = [noise(f * 0.9, 1) * 0.03, noise(f * 1.1, 2) * 0.03, 0];
   const cam = {
-    pos: kfv(f, [[a, [1.7, 1.15, 1.25]], [b, [1.4, 1.2, 0.85]]]).map((v, i) => v + shake[i]) as V3,
-    tgt: kfv(f, [[a, [-0.6, 1.5, -2.2]], [b, [-0.6, 1.5, -2.2]]]),
+    pos: kfv(f, [[a, [0.4, 1.3, 1.9]], [b, [0.3, 1.35, 1.25]]]).map((v, i) => v + shake[i]) as V3,
+    tgt: kfv(f, [[a, [0.0, 1.55, -2.5]], [b, [0.0, 1.6, -2.5]]]),
     fov: 46,
     roll: -0.12,
   };
@@ -121,7 +121,8 @@ const Misuse: React.FC<{f: number}> = ({f}) => {
       <hemisphereLight args={['#3a1418', '#050304', 0.35]} />
       <pointLight position={[0, 2.5, -2.2]} intensity={10 + 18 * spread} distance={9} color="#ff3a3a" />
       <pointLight position={[2.5, 3.6, 1]} intensity={8 * alarm} distance={8} color="#ff2020" />
-      <spotLight position={[-2.5, 3.9, 0.5]} angle={0.5} penumbra={0.5} intensity={30} distance={12} color="#9fb4d0" />
+      <spotLight position={[2.2, 3.2, 1.8]} angle={0.45} penumbra={0.6} intensity={45} distance={10} color="#c9d8ee" />
+      <pointLight position={[-0.6, 1.6, -1.2]} intensity={6} distance={3} color="#ff5050" />
       {[-3.2, 3.2].map((x, i) => (
         <group key={x} position={[x, 3.8, -1]} rotation={[0, (f / 30) * 4 + i * Math.PI, 0]}>
           <mesh geometry={roundBox(0.25, 0.18, 0.25, 0.05)} material={hdr('#ff3030', 2 + 2 * alarm)} />
@@ -146,7 +147,7 @@ const Misuse: React.FC<{f: number}> = ({f}) => {
       <Particles frame={f} count={90} box={[[-1.5, 0.2, -3], [1.5, 3.5, -1.5]]} color="#ff8a3a" intensity={4} size={0.04} rise={-1.5} seed={5} />
       <Stickman pose={p} face={sface(f, {brow: -0.4, squint: 0.4, smile: -0.2}, 2)} outfit={RECKLESS} />
       <CameraRig cam={cam} />
-      <PostFX fx={{focus: 1.9, bokeh: 3, bloom: 1.6, threshold: 0.7, vignette: 0.7, grain: 0.1}} />
+      <PostFX fx={{focus: 1.7, bokeh: 3, bloom: 1.6, threshold: 0.7, vignette: 0.7, grain: 0.1}} />
     </>
   );
 };

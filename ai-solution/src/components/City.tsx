@@ -119,9 +119,9 @@ export const City: React.FC<CityProps> = ({
   // per-frame material state
   useLayoutEffect(() => {
     const dark = new THREE.Color(threat > 0 ? '#120a10' : '#0b111c');
-    const lightC = new THREE.Color('#ffffff');
     mats.forEach((m, v) => {
-      m.color.copy(dark).lerp(lightC, day);
+      const dayTint = new THREE.Color(['#ffffff', '#cfe2ff', '#f3e5d2'][v]);
+      m.color.copy(dark).lerp(dayTint, day);
       const fl = flicker > 0 ? 1 - flicker * (0.5 + 0.5 * Math.sin(t * (13 + v * 7) + v * 2)) * (Math.sin(t * 3.1 + v) > 0.2 ? 1 : 0.25) : 1;
       m.emissiveIntensity = (1 - day) * 1.1 * fl;
       m.emissive.set(threat > 0 ? new THREE.Color('#ffffff').lerp(new THREE.Color('#ff8f8f'), threat * 0.6) : new THREE.Color('#ffffff'));

@@ -22,10 +22,10 @@ import * as THREE from 'three';
 const S5 = SCENES.s5;
 const KINDS = ['privacy', 'cyber', 'bias', 'misuse'] as const;
 const ICONS: V3[] = [
-  [-1.75, 2.15, -2.0],
-  [-0.62, 2.65, -2.35],
-  [0.62, 2.65, -2.35],
-  [1.75, 2.15, -2.0],
+  [-0.5, 2.85, -2.2],
+  [0.5, 2.85, -2.2],
+  [-0.5, 1.95, -2.2],
+  [0.5, 1.95, -2.2],
 ];
 
 /** Protective barrier: an icosahedral wire shell that closes around a risk. */
@@ -65,10 +65,10 @@ export const Scene5: React.FC<{frame: number}> = ({frame: f}) => {
   const consoleP: V3 = [-0.42, 1.08, -0.38];
 
   // camera: slow move around the human and the AI
-  const yaw = kf(f, [[S5.from, 1.3], [S5.to, 0.8]], (x) => x);
-  const R = kf(f, [[S5.from, 3.7], [S5.to, 3.1]], (x) => x);
-  const center: V3 = [-0.3, 1.45, -0.5];
-  const pos: V3 = [center[0] + Math.sin(yaw) * R, 1.55, center[2] + Math.cos(yaw) * R];
+  const yaw = kf(f, [[S5.from, 0.75], [S5.to, 0.35]], (x) => x);
+  const R = kf(f, [[S5.from, 4.4], [S5.to, 3.7]], (x) => x);
+  const center: V3 = [-0.15, 1.75, -0.9];
+  const pos: V3 = [center[0] + Math.sin(yaw) * R, 1.45, center[2] + Math.cos(yaw) * R];
   const red = (1 - allSafe) * (0.35 + 0.65 * alarm);
 
   return (
@@ -80,7 +80,7 @@ export const Scene5: React.FC<{frame: number}> = ({frame: f}) => {
       <pointLight position={[0, 2.4, -1.6]} intensity={14 * allSafe} distance={8} color="#5cc8ff" />
       <Pool position={[0, 0.01, -1.0]} size={5} intensity={0.6} color={allSafe > 0.5 ? '#5cc8ff' : '#ff5a5a'} />
       {/* the giant interface: core panel and the four risk icons */}
-      <HoloPanel w={2.2} h={1.5} res={260} position={[0, 1.4, -2.6]} draw={(g, Wd, Hd) => { holoFrame(g, Wd, Hd, allSafe > 0.5 ? BLUE : RED, f / 30, 0.08); neuralNet(g, Wd * 0.12, Hd * 0.12, Wd * 0.76, Hd * 0.76, allSafe > 0.5 ? BLUE : RED, f / 30); }} drawKey={`${Math.floor(f / 2)}_${allSafe > 0.5}`} intensity={1.3} />
+      <HoloPanel w={2.6} h={2.4} res={220} position={[0, 2.4, -2.7]} draw={(g, Wd, Hd) => { holoFrame(g, Wd, Hd, allSafe > 0.5 ? BLUE : RED, f / 30, 0.08); neuralNet(g, Wd * 0.12, Hd * 0.12, Wd * 0.76, Hd * 0.76, allSafe > 0.5 ? BLUE : RED, f / 30); }} drawKey={`${Math.floor(f / 2)}_${allSafe > 0.5}`} intensity={1.3} />
       {ICONS.map((p, k) => {
         const s = appear(k);
         if (s < 0.02) return null;
@@ -88,7 +88,7 @@ export const Scene5: React.FC<{frame: number}> = ({frame: f}) => {
         const glitchX = misuse * (1 - sec) * 0.06 * Math.sin(f * 2.3 + k);
         return (
           <group key={k}>
-            <HoloPanel w={0.78 * s} h={0.78 * s} res={300} position={[p[0] + glitchX, p[1], p[2]]} rotation={[0, -p[0] * 0.28, 0]} draw={(g, Wd, Hd) => riskIcon(g, Wd, Hd, f / 30 + k, KINDS[k], sec)} drawKey={`${Math.floor(f / 2)}_${sec.toFixed(2)}`} intensity={1.7 + 0.8 * alarm * (1 - sec)} />
+            <HoloPanel w={0.78 * s} h={0.78 * s} res={300} position={[p[0] + glitchX, p[1], p[2]]} rotation={[0, 0, 0]} draw={(g, Wd, Hd) => riskIcon(g, Wd, Hd, f / 30 + k, KINDS[k], sec)} drawKey={`${Math.floor(f / 2)}_${sec.toFixed(2)}`} intensity={1.7 + 0.8 * alarm * (1 - sec)} />
             <Barrier p={p} s={sec} f={f} />
             {sec > 0.95 ? <HoloRing radius={0.5} frame={f} position={p} intensity={1.6} color="#7cf0b0" segments={6} width={0.006} /> : null}
           </group>

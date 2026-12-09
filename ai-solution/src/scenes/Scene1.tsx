@@ -67,10 +67,11 @@ export const Scene1: React.FC<{frame: number}> = ({frame: f}) => {
   const k0 = S1.from;
   const k1 = W(1, 'feared') - 2;
   const k2 = S1.to;
-  const pos = kfv(f, [[k0, [-3.2, 3.1, 9.8]], [k1, [-0.75, 1.55, 3.7]], [k2, [-0.42, 1.12, -1.2]]]);
-  const tgt = kfv(f, [[k0, [0, 8, -30]], [k1, [0, 4.6, -20]], [k2, [0, 1.3, 0.05]]]);
+  const km = Math.round((k1 + k2) / 2);
+  const pos = kfv(f, [[k0, [-3.2, 3.1, 9.8]], [k1, [-0.75, 1.55, 3.7]], [km, [-1.9, 1.25, -0.6]], [k2, [-0.45, 1.12, -1.25]]]);
+  const tgt = kfv(f, [[k0, [0, 8, -30]], [k1, [0, 4.6, -20]], [km, [0, 1.45, 0.1]], [k2, [0, 1.3, 0.1]]]);
   const fov = kf(f, [[k0, 52], [k1, 48], [k2, 42]]);
-  const focus = kf(f, [[k0, 10.5], [k1, 3.8], [k2, 1.25]]);
+  const focus = kf(f, [[k0, 10.5], [k1, 3.8], [km, 2.0], [k2, 1.4]]);
 
   return (
     <>

@@ -49,7 +49,7 @@ export const SCIENTIST: Outfit = {body: '#e6e8ee', coat: '#f4f7fb', goggles: tru
 export const STUDENT: Outfit = {body: '#eef0f4', backpack: '#4a7bd8'};
 export const ENGINEER: Outfit = {body: '#e4e7ec', headset: true, coat: '#3c4a5e'};
 export const WORKER: Outfit = {scarf: '#ff9f3a'};
-export const RECKLESS: Outfit = {body: '#5a5f69', head: '#8a8f99', hood: '#2a2d34'};
+export const RECKLESS: Outfit = {body: '#8a909a', head: '#b4b9c2', hood: '#30343c'};
 export const CROWD: Outfit = {body: '#c9ced6', head: '#e9ecf0'};
 
 /** Stickman standing pose: pelvis 0.66 m above the floor. */

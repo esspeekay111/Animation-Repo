@@ -81,11 +81,11 @@ export const Lab: React.FC<{f: number; bright: number; shield: number; people?: 
           {eng([-2.6, 0, -1.55], Math.PI, 21)}
           {eng([2.1, 0, 0.6], Math.PI / 2, 22, SCIENTIST)}
           {eng([1.0, 0, -2.0], 0.9, 23, ENGINEER, 'touch')}
-          {eng([-1.6, 0, 0.7], 2.4, 24, SCIENTIST, 'touch')}
+          {eng([-2.6, 0, 1.6], 2.4, 24, SCIENTIST, 'touch')}
           {eng([-4.6, 0, -3.1], Math.PI, 25, ENGINEER, 'type')}
         </>
       ) : null}
-      <Particles frame={f} count={160} box={[[-6, 0, -5], [6, 4.4, 3]]} size={0.035} intensity={1.6} />
+      <Particles frame={f} count={120} box={[[-6, 2.4, -5], [6, 4.4, -2.6]]} size={0.035} intensity={1.6} />
     </group>
   );
 };
@@ -102,9 +102,9 @@ export const Scene6: React.FC<{frame: number}> = ({frame: f}) => {
   const shield = ramp(f, c.safe + 8, c.reveal - 2);
 
   // the human by the central table; the emergency STOP on the console beside him
-  const STOP: V3 = [-0.55, 0.95, 0.05];
+  const STOP: V3 = [-1.2, 0.95, 0.05];
   const reach = env(f, c.stop + 6, c.data - 4, 14, 16);
-  let h = alive(at([-0.62, 0, 0.6], Math.PI - 0.2), f, 1);
+  let h = alive(at([-1.27, 0, 0.6], Math.PI - 0.2), f, 1);
   h = toward(h, {shR: [-1.05, 0.25, -0.05], elR: -0.45, wrR: [0.5, 0, 0], fistR: 0.1, pointR: 0}, reach);
   h = addPose(h, {head: [0.3 * reach - 0.05, 0.1 * Math.sin((f - c.stop) * 0.25) * env(f, c.stop + 40, c.data, 6, 6), 0]});
   h = toward(h, G.expand, env(f, c.reveal, c.end + 20, 10, 10) * 0.8);
@@ -118,7 +118,7 @@ export const Scene6: React.FC<{frame: number}> = ({frame: f}) => {
   let focus: number;
   if (f < c.data) {
     // close on the STOP lever, tilting up to his face as he pulls back
-    cam = camOf(f, c.stop, c.data, {pos: [-0.05, 1.12, -0.6], tgt: [-0.56, 0.98, 0.15], fov: 42}, {pos: [-0.1, 1.3, -0.55], tgt: [-0.62, 1.25, 0.6], fov: 40});
+    cam = camOf(f, c.stop, c.data, {pos: [-0.7, 1.12, -0.6], tgt: [-1.21, 0.98, 0.15], fov: 42}, {pos: [-0.75, 1.3, -0.55], tgt: [-1.27, 1.25, 0.6], fov: 40});
     focus = dist(cam);
   } else if (f < c.safe) {
     // engineer studying the AI's data

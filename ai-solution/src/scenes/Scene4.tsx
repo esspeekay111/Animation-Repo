@@ -14,6 +14,7 @@ import {Desk, LabTable, Plant, Room} from '../components/Sets';
 import {CONFUSED, CURIOUS, DOCTOR, FOCUS, HERO, HOPE, REALIZE, SCIENTIST, Stickman, STUDENT} from '../components/Stickman';
 import {Cam, env, hash, kf, kfv, ramp, toward} from '../lib/anim';
 import {bodyScan} from '../lib/holoArt';
+import {GLOW_SPRITE} from '../lib/textures';
 import {BOX, CYL, hdr, mat, roundBox, SPHERE, torus} from '../lib/geo';
 import {addPose, V3} from '../lib/rig';
 import {SCENES, W} from '../timeline';
@@ -40,13 +41,13 @@ const dist = (c: Cam) => Math.hypot(c.pos[0] - c.tgt[0], c.pos[1] - c.tgt[1], c.
 // ------------------------------------------------------------------ medicine
 export const Medicine: React.FC<{f: number; a: number; b: number; found?: number; future?: boolean}> = ({f, a, b, found, future}) => {
   const detect = found ?? ramp(f, a + (b - a) * 0.35, a + (b - a) * 0.6);
-  let doc = alive(at([-0.78, 0, 0.05], 0.95), f, 5);
+  let doc = alive(at([-0.5, 0, 0.3], 0.7), f, 5);
   doc = toward(doc, G.chin, 1 - detect * 0.7);
   doc = toward(doc, G.touchR, detect * 0.8);
   doc = addPose(doc, {lean: 0.1 * detect, head: [0.05 + 0.12 * Math.max(0, Math.sin((f - a) * 0.25)) * env(f, a + (b - a) * 0.7, b + 20, 4, 4), 0, 0]});
-  let ai = alive(aiAt([0.92, 0, -0.15], -0.85), f, 3);
+  let ai = alive(aiAt([0.6, 0, 0.05], -0.75), f, 3);
   ai = toward(ai, {shR: [-1.3, 0.25, -0.15], elR: -0.3, wrR: [0.3, 0, 0], fistR: 0.3}, 1);
-  const cam = camOf(f, a, b, {pos: [0.2, 1.5, 3.9], tgt: [0, 1.3, -0.3], fov: 44}, {pos: [-0.2, 1.58, 1.4], tgt: [-0.07, 1.55, -0.4], fov: 38});
+  const cam = camOf(f, a, b, {pos: [0.15, 1.55, 4.6], tgt: [0, 1.3, -0.3], fov: 46}, {pos: [-0.2, 1.58, 1.4], tgt: [-0.07, 1.55, -0.4], fov: 38});
   return (
     <>
       <Room w={7} d={6} h={3.1} floor="#1c2a30" wall="#24343c" floorRough={0.2} ceilingLights={0.9} stripColor="#7ee0d0" stripI={1.6} />
@@ -60,7 +61,7 @@ export const Medicine: React.FC<{f: number; a: number; b: number; found?: number
       <HoloPanel w={0.8} h={1.75} res={420} position={[0, 1.25, -0.4]} draw={(g, Wd, Hd) => bodyScan(g, Wd, Hd, f / 30, detect)} drawKey={`${Math.floor(f / 2)}_${detect.toFixed(2)}`} intensity={1.7} />
       {detect > 0.05 ? <HoloRing radius={0.09 + 0.05 * (1 - detect)} frame={f} position={[-0.068, 1.6, -0.36]} intensity={2.4} color="#ffb04a" segments={4} width={0.006} /> : null}
       {/* the AI's scan beam to the spot */}
-      <mesh geometry={CYL} material={hdr('#9fe3ff', 3, 0.6 * detect, true)} scale={[0.006, 0.95, 0.006]} position={[0.42, 1.45, -0.28]} rotation={[0, 0, 1.38]} />
+      <mesh geometry={CYL} material={hdr('#9fe3ff', 3, 0.6 * detect, true)} scale={[0.006, 0.6, 0.006]} position={[0.22, 1.55, -0.22]} rotation={[0.3, 0, 1.3]} />
       <Plant position={[-2.6, 0, -2.4]} s={1.2} />
       <Stickman pose={doc} face={sface(f, mixFace(FOCUS, future ? HOPE : REALIZE, detect), 5)} outfit={DOCTOR} />
       <Android pose={ai} face={aface(f, {eye: detect > 0.5 ? 'calm' : 'scan', warmth: 1, glow: 1.1})} />
@@ -104,7 +105,7 @@ export const Science: React.FC<{f: number; a: number; b: number; future?: boolea
   const found = future ? 1 : ramp(f, a + (b - a) * 0.5, a + (b - a) * 0.72);
   const scan = (f - a) / 30;
   const sci = (x: number, rot: number, seed: number) => {
-    let p = alive(at([x, 0, -0.15], rot), f, seed);
+    let p = alive(at([x, 0, 0.05], rot), f, seed);
     p = toward(p, G.console, 0.5 * (1 - found));
     p = toward(p, {shL: [-1.3, 0, 0.5], elL: -0.6, shR: [-1.3, 0, -0.5], elR: -0.6, fistL: 0, fistR: 0}, found * (seed % 2 ? 1 : 0.4));
     p = addPose(p, {lean: 0.08 + 0.06 * found, head: [-0.2, 0, 0]});
@@ -137,8 +138,8 @@ export const Science: React.FC<{f: number; a: number; b: number; future?: boolea
           <mesh geometry={SPHERE} material={hdr('#ffd27a', 1.5, 0.25, true)} scale={0.14} />
         </group>
       ) : null}
-      {sci(-0.75, 0.6, 7)}
-      {sci(0.78, -0.6, 8)}
+      {sci(-0.55, 0.5, 7)}
+      {sci(0.58, -0.5, 8)}
       <CameraRig cam={cam} />
       <PostFX fx={{focus: dist(cam), bokeh: 2.6, bloom: 1.1, threshold: 0.85, vignette: 0.45}} />
     </>
@@ -257,7 +258,7 @@ export const Globe: React.FC<{f: number; clean: number; position?: V3; r?: numbe
     c.needsUpdate = true;
   }, [geo, polluted, clean]);
   const material = useMemo(
-    () => new THREE.PointsMaterial({size: 0.035, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, map: undefined}),
+    () => new THREE.PointsMaterial({size: 0.05, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, map: GLOW_SPRITE()}),
     [],
   );
   const t = f / 30;
