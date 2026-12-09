@@ -1,7 +1,7 @@
 // Canvas-drawn textures: building facades (night / day), sky gradients, glow sprites,
 // light-beam gradients, hologram grids and the holographic icons the scenes use.
 // Everything is generated in code; no external images.
-import {useLayoutEffect, useMemo} from 'react';
+import {useEffect, useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -48,6 +48,7 @@ export const useCanvasTexture = (w: number, h: number, draw: (g: Ctx, W: number,
     tex.needsUpdate = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+  useEffect(() => () => tex.dispose(), [tex]);
   return tex;
 };
 

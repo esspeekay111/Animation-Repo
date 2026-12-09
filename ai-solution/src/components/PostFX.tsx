@@ -1,6 +1,6 @@
 // Cinematic post-processing: depth of field (focus follows each shot), HDR bloom for the
 // holograms and city lights, ACES filmic tone mapping, vignette and a touch of film grain.
-import React, {useLayoutEffect, useMemo} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo} from 'react';
 import {useFrame, useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -31,7 +31,7 @@ export const PostFX: React.FC<{fx: FX}> = ({fx}) => {
   const {gl, scene, camera, size} = useThree();
   const p = useMemo(() => {
     gl.toneMapping = THREE.NoToneMapping;
-    const composer = new EffectComposer(gl, {frameBufferType: THREE.HalfFloatType, multisampling: 4});
+    const composer = new EffectComposer(gl, {frameBufferType: THREE.HalfFloatType, multisampling: 2});
     composer.addPass(new RenderPass(scene, camera));
     const dof = new DepthOfFieldEffect(camera, {worldFocusDistance: 3, worldFocusRange: 1.5, bokehScale: 2, resolutionScale: 0.5});
     const bloom = new BloomEffect({intensity: 1.2, luminanceThreshold: 0.85, luminanceSmoothing: 0.25, mipmapBlur: true, radius: 0.72});
@@ -47,6 +47,9 @@ export const PostFX: React.FC<{fx: FX}> = ({fx}) => {
   useLayoutEffect(() => {
     p.composer.setSize(size.width, size.height);
   }, [p, size.width, size.height]);
+
+  // free the render targets when a scene unmounts (otherwise GPU memory piles up)
+  useEffect(() => () => p.composer.dispose(), [p]);
 
   useLayoutEffect(() => {
     const coc = p.dof.cocMaterial;
