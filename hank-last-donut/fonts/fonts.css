@@ -1,0 +1,6 @@
+/* Cinzel and Cormorant Garamond, SIL Open Font License (see OFL-*.txt), latin subsets from @fontsource */
+@font-face { font-family: 'Cinzel'; font-weight: 500; font-display: block; src: url(cinzel-500.woff2) format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-weight: 700; font-display: block; src: url(cinzel-700.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 500; font-display: block; src: url(cormorant-500.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 500; font-display: block; src: url(cormorant-500i.woff2) format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: block; src: url(cormorant-600.woff2) format('woff2'); }

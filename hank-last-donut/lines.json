@@ -1,0 +1,10 @@
+[
+ {"id": "c1", "who": "COWORKER", "text": "Psst... Hank. There's ONE donut left in the break room.", "voice": "af_nicole", "speed": 0.95},
+ {"id": "n1", "who": "NARRATOR", "text": "And so began the greatest quest of Hank's career.", "voice": "bm_george", "speed": 0.86},
+ {"id": "h1", "who": "HANK", "text": "Hold the door!", "voice": "am_michael", "speed": 1.05},
+ {"id": "h2", "who": "HANK", "text": "Finally...", "voice": "am_michael", "speed": 0.78},
+ {"id": "a1", "who": "AI", "text": "Good morning, Hank. I optimized the donut.", "voice": "af_sky", "speed": 0.92},
+ {"id": "h3", "who": "HANK", "text": "You don't even EAT!", "voice": "am_michael", "speed": 1.0},
+ {"id": "a2", "who": "AI", "text": "Correct. It was a very thorough optimization.", "voice": "af_sky", "speed": 0.9},
+ {"id": "n2", "who": "NARRATOR", "text": "Quest failed.", "voice": "bm_george", "speed": 0.82}
+]
