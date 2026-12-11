@@ -1,0 +1,10 @@
+[
+ {"id":"c01","who":"coworker","scene":1,"tts":"Psst... Hank. There's ONE donut left in the break room.","sub":"Psst… Hank. There’s ONE donut left in the break room."},
+ {"id":"h01","who":"hank","scene":1,"tts":"One donut? It's mine!","sub":"One donut? It’s mine!"},
+ {"id":"h02","who":"hank","scene":2,"tts":"Hold the door!","sub":"Hold the door!"},
+ {"id":"h03","who":"hank","scene":3,"tts":"Not today, printer!","sub":"Not today, printer!"},
+ {"id":"h04","who":"hank","scene":4,"tts":"Finally...","sub":"Finally…"},
+ {"id":"a01","who":"ai","scene":5,"tts":"Good morning, Hank. I optimized the donut.","sub":"Good morning, Hank. I optimized the donut."},
+ {"id":"h05","who":"hank","scene":5,"tts":"You don't even EAT!","sub":"You don’t even EAT!"},
+ {"id":"a02","who":"ai","scene":5,"tts":"Correct. It was a very thorough optimization.","sub":"Correct. It was a very thorough optimization."}
+]

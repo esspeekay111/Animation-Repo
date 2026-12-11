@@ -1,0 +1,42 @@
+{
+ "h01": {
+  "voice": "en-US-AndrewNeural",
+  "speed": 1.1,
+  "generationId": "7e260293-61ce-4cb0-968a-921c8bfe2106"
+ },
+ "h02": {
+  "voice": "en-US-AndrewNeural",
+  "speed": 1.1,
+  "generationId": "53874281-9c4c-476f-acff-bbed81b0d151"
+ },
+ "h03": {
+  "voice": "en-US-AndrewNeural",
+  "speed": 1.1,
+  "generationId": "2320459f-d180-4df0-8764-6ed8387fcb25"
+ },
+ "h04": {
+  "voice": "en-US-AndrewNeural",
+  "speed": 0.9,
+  "generationId": "b2f0a02f-f4fe-4407-bec0-596d3c604e7a"
+ },
+ "a01": {
+  "voice": "en-US-EricNeural",
+  "speed": 1.05,
+  "generationId": "27d0837d-144f-4259-b8c0-7771ac0037de"
+ },
+ "h05": {
+  "voice": "en-US-AndrewNeural",
+  "speed": 1.1,
+  "generationId": "4c52d5b5-9d9c-4f91-9c94-2dcd20317526"
+ },
+ "a02": {
+  "voice": "en-US-EricNeural",
+  "speed": 1.05,
+  "generationId": "a0aefc06-51d5-4ac1-9566-dc5b30a6997b"
+ },
+ "c01": {
+  "voice": "en-US-JennyNeural",
+  "speed": 1,
+  "generationId": "1de66213-44c1-4de1-8d10-f55f8932aa0b"
+ }
+}
