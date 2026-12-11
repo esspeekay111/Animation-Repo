@@ -21,7 +21,7 @@ const need = s => Math.max(1.8, s.replace(/\s/g, '').length / 15 + 1.5);
 // when each dialogue box closes: after its voice plus a beat, and never before the reading time
 export function dlgOut(v) {
   const d = durOf(v.id), i = VO.indexOf(v), next = VO.slice(i + 1).find(x => x.dlg);
-  let out = v.t + Math.max(d + .9, need(v.sub) + .05);
+  let out = v.t + Math.max(d + .9, need(v.who + ': ' + v.sub) + .1);   // the name plate is read too
   if (next) out = Math.min(out, next.t - .12);
   return out;
 }

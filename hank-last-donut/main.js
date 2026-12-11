@@ -222,10 +222,11 @@ function drawAt(t) {
   if (shot.id === 'two' || shot.id === 'reveal') D.tiltW = .16;
   if (Q.has('nodof')) { D.maxCoc = 0; D.tiltAmt = 0; }
   if (Q.has('sheet')) { renderer.setRenderTarget(null); renderer.setClearColor('#0b0d14'); renderer.clear(); drawSheet(); return; }
-  post.composer.render();
-  drawOverlay(t);
+  if (!Q.has('textonly')) post.composer.render();   // ?textonly=1: overlay only, for the reading-time check
+  drawOverlay(t); lastT = t;
 }
-window.TEXTS = t => { window.render(t); return texts(); };
+let lastT = null;
+window.TEXTS = t => { if (lastT !== t + FROM) window.render(t); return texts(); };
 
 // —— model sheet (?sheet=1): every pose of every sprite, enlarged with nearest-neighbour ——
 import { atlas, drawPerson, drawBot, HANK_LOOK } from './chars.js';

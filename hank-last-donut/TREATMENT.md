@@ -108,7 +108,7 @@ the light switch with jumping shadows and the glowing treasure box.
 | Office | AC hum, distant keyboards | Chair creak, whisper, sit-up | Celesta sting |
 | Map / run | Office bed | Carpet footsteps, elevator DING, doors | Fanfare → ostinato |
 | Printer | Hallway hum | Printer grind and beeps, paper flutter, flicker buzz, slide | Timpani theme |
-| Break room | Fridge hum | Door, light-switch click, box creak, lid chime | Pad → bell → choir → silence |
+| Break room | Fridge hum | Tiptoes, light-switch click, lamp hum, box creak, lid chime | Pad → bell → choir → silence |
 | Reveal | Fridge hum | Robot blips, servo, crumbs | Tuba sting, then out |
 | Ending | Low room tone | Face-plant thud | Fail cadence, reverb tail |
 

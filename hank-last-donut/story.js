@@ -33,7 +33,7 @@ export const VO = [
   { id: 'h2', t: 29.1, dlg: true, who: 'HANK', sub: 'Finally…' },
   { id: 'a1', t: 35.0, dlg: true, who: 'AI', sub: 'Good morning, Hank. I optimized the donut.' },
   { id: 'h3', t: 39.3, dlg: true, who: 'HANK', sub: 'You don’t even EAT!' },
-  { id: 'a2', t: 42.0, dlg: true, who: 'AI', sub: 'Correct. It was a very thorough optimization.' },
+  { id: 'a2', t: 42.3, dlg: true, who: 'AI', sub: 'Correct. It was a very thorough optimization.' },
   { id: 'n2', t: 48.6, sub: 'Quest failed.', end: true },
 ];
 // Chapter cards: [t in, t out, label, title]
