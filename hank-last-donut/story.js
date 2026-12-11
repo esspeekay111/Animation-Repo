@@ -18,7 +18,7 @@ export const T = {
   close: 12.75, closed: 13.3, ding: 13.35,       // doors shut in his face
   jam: 16.4, storm: 17.0, duck: 17.5, slide: 18.9, up: 20.3, stormEnd: 21.0, door: 22.2,
   enter: 22.9, click: 24.4,                       // the break room: switch, lamp, shadows jump
-  walk: 27.6, kneel: 28.6,
+  walk: 26.9, kneel: 28.3,
   lid: 31.6, lidOpen: 32.25, tuba: 32.6,
   rack: 34.1, rackEnd: 34.9,
   rise: 38.85,

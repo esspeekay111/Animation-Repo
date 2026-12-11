@@ -53,7 +53,7 @@ const hankPath = path([
   [T.slide, 2.25, -2.45], [T.up, -0.7, -2.55, eio],
   [21.0, -0.7, -2.55], [21.6, -1.15, -3.7], [22.0, -1.25, -4.05, eo],
   [22.9, -1.25, -4.05], [23.7, -1.55, -4.6, eio],
-  [T.walk, -1.55, -4.6], [27.95, -1.95, -5.2], [28.35, 0.2, -6.6], [T.kneel, SPOTS.kneel[0], SPOTS.kneel[2], eo],
+  [T.walk, -1.55, -4.6], [27.35, -1.95, -5.2], [27.95, 0.2, -6.6], [T.kneel, SPOTS.kneel[0], SPOTS.kneel[2], eo],
   [T.rise + .1, SPOTS.kneel[0], SPOTS.kneel[2]], [39.25, -1.15, -8.05, eo],
 ]);
 const TABLE = v3([SPOTS.table[0], .85, SPOTS.table[2]]), BOT = v3([SPOTS.bot[0], .9, SPOTS.bot[2]]);
@@ -105,7 +105,7 @@ const C = {
   run: { p: track([[10, [-3.4, 7.4, 12.0]], [11.4, [-1.0, 7.0, 10.2]], [12.4, [.2, 6.6, 8.6]], [15, [.6, 6.2, 7.8]]]), l: track([[10, [-1.0, .8, 2.3]], [11.4, [2.2, .9, 1.0]], [12.4, [4.5, 1.0, .1]], [15, [4.7, 1.0, .1]]]), fov: 30, aper: 140, focus: 'hank' },
   printer: { orbit: [v3([1.4, .6, -3.0]), 10.0, 7.2, .5, -.45], follow: .5, fov: 32, aper: 140, focus: 'hank' },
   dark: { p: track([[22.5, [-2.3, 6.6, 1.4]], [27.5, [-2.1, 6.3, 1.0]]]), l: track([[22.5, [-.8, .3, -6.0]], [27.5, [-.75, .3, -6.0]]]), fov: 30, aper: 150, focus: 'hank' },
-  kneel: { p: track([[27.5, [2.4, 4.9, -1.8]], [31.25, [.95, 2.75, -4.2]]]), l: track([[27.5, [-.1, .5, -6.9]], [31.25, [.45, .62, -7.5]]]), fov: 30, aper: 130, focus: 'hank' },
+  kneel: { p: track([[27.5, [2.3, 5.0, -1.7]], [31.25, [1.15, 3.05, -3.85]]]), l: track([[27.5, [-.3, .5, -6.8]], [31.25, [.6, .6, -7.55]]]), fov: 36, aper: 130, focus: 'hank' },
   lid: { p: track([[31.25, [.0, 1.95, -7.16]], [33.75, [.0, 1.88, -7.18]]]), l: track([[31.25, [0, .85, -7.4]], [33.75, [0, .85, -7.4]]]), fov: 44, aper: 70, focus: 'box' },
   reveal: { p: track([[33.75, [2.8, 2.15, -5.85]], [38.75, [2.6, 2.1, -5.95]]]), l: track([[33.75, [-1.5, .75, -8.25]], [38.75, [-1.5, .75, -8.25]]]), fov: 30, aper: 150, focus: 'rack' },
   two: { p: track([[38.75, [1.5, 4.5, -3.1]], [46.25, [1.3, 4.3, -3.4]]]), l: track([[38.75, [-1.9, .3, -8.8]], [46.25, [-1.95, .3, -8.85]]]), fov: 34, aper: 150, focus: 'mid' },
@@ -118,6 +118,9 @@ function placeCamera(t, shot) {
     const tg = _b.copy(ctr).lerp(_a.set(hank.root.position.x, .5, hank.root.position.z), c.follow || 0);
     camera.position.set(tg.x + Math.sin(az) * r, h, tg.z + Math.cos(az) * r); camera.lookAt(tg);
   } else { camera.position.set(...c.p(t)); camera.lookAt(...c.l(t)); }
+  // faceplant thud: a short decaying shake
+  const sh = t > T.plant && t < T.plant + .4 ? Math.exp(-(t - T.plant) * 9) * .05 : 0;
+  if (sh) { camera.position.y += Math.sin(t * 90) * sh; camera.position.x += Math.cos(t * 77) * sh * .6; }
   camera.fov = c.fov; camera.updateProjectionMatrix();
   return c;
 }
@@ -137,6 +140,8 @@ function setLights(t, shot) {
   B.lamp.intensity = 4.2 * lampOn * pop; B.lampGlow.material.opacity = .85 * lampOn; B.lampShade.material.emissiveIntensity = 1.3 * lampOn;
   const tre = ss(seg(t, T.click + .25, T.click + 1.1)) * (1 - ss(seg(t, T.lidOpen, T.lidOpen + .5)));
   B.treasure.material.opacity = tre * (.7 + .12 * Math.sin(t * 5)); B.treasureLight.intensity = 1.8 * tre;
+  const close = shot.id === 'lid' ? .1 : 1;   // the insert camera sits right above the box: keep the halo from washing out the frame
+  B.treasure.material.opacity *= close; B.treasureLight.intensity *= close; B.rays.visible = shot.id !== 'lid';
   B.rays.children.forEach((r, i) => { r.material.opacity = tre * (.2 + .1 * Math.sin(t * 2.2 + i * 1.7)); });
   B.rays.lookAt(camera.position.x, B.rays.getWorldPosition(_b).y, camera.position.z);
   // elevator cab
@@ -170,7 +175,7 @@ function setCast(t, shot) {
   else if (t >= a2.t + durOf('a2')) bf = t > T.plant + .6 ? alt(t, 1.4, 'sitHappy', 'sitWave') : 'sitTilt';
   else if (t >= T.rack) bf = Math.floor(t * 8) % 23 === 5 ? 'sitBlink' : 'sitHappy';
   else bf = Math.floor(t * 8) % 31 === 9 ? 'sitBlink' : 'sit';
-  bot.frame(bf); faceToward(bot, hank.root.position);
+  bot.frame(bf); faceToward(bot, hank.root.position); bot.root.visible = t >= 31.25;   // kept out of sight until the reveal
   // elevator doors
   const cl = eio(seg(t, T.close, T.closed)), open = t < 10 ? 1 : 1 - cl;
   E.doorL.position.z = -.5 - open * .98; E.doorR.position.z = .5 + open * .98;
@@ -194,8 +199,11 @@ function focusDist(c, t) {
   return d(hk);
 }
 
-window.DUR = DUR;
-window.render = t => {
+// ?from=a&to=b renders only [a, b) (shot-sized chunks, so a long render can resume chunk by chunk)
+const FROM = +(Q.get('from') ?? 0), TO = +(Q.get('to') ?? DUR);
+window.DUR = TO - FROM;
+window.render = t => drawAt(t + FROM);
+function drawAt(t) {
   t = clamp(t, 0, DUR - 1e-4);
   const shot = shotAt(t);
   const h0 = hankAt(t); hank.root.position.set(h0.x, 0, h0.z);
@@ -216,7 +224,7 @@ window.render = t => {
   if (Q.has('sheet')) { renderer.setRenderTarget(null); renderer.setClearColor('#0b0d14'); renderer.clear(); drawSheet(); return; }
   post.composer.render();
   drawOverlay(t);
-};
+}
 window.TEXTS = t => { window.render(t); return texts(); };
 
 // —— model sheet (?sheet=1): every pose of every sprite, enlarged with nearest-neighbour ——

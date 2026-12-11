@@ -163,16 +163,25 @@ export function buildOffice() {
     const l = new THREE.PointLight('#dfe9ff', 2.2, 5, 2); l.position.set(x, 2.3, z); scene.add(l);
     return { fx, l };
   });
-  // paper storm (pixel sheets)
+  // paper storm: real sheets (thin lit planes) that tumble out of the printer's mouth
   const PAPER = { k: 0 };
-  const paper = particles(80, (i, t, o) => {
-    const k = (i * 0.618) % 1, life = (t * .9 + k) % 1, a = (i * 2.399) % 6.283;
-    o.x = SPOTS.printer[0] + Math.cos(a) * life * 2.6 + Math.sin(t * 3 + i) * .18;
-    o.y = .75 + Math.sin(life * Math.PI) * (1.2 + (i % 5) * .2) - life * .3;
-    o.z = SPOTS.printer[2] + .55 + Math.abs(Math.sin(a)) * life * 2.2;
-    const sh = .8 + .2 * Math.sin(t * 9 + i * 1.3);
-    o.s = .95 * (.55 + .45 * Math.abs(Math.sin(t * 6 + i))); o.a = PAPER.k > .01 && life < .97 ? 1 : 0; o.r = sh; o.g = sh * .98; o.b = sh * .93;
-  }, { soft: 0, blend: THREE.NormalBlending });
+  const sheetTex = (() => { const P = new PX(8, 10), C = ramp(['#c9c6bc', '#e6e3da', '#f8f6f0'], .3); P.fill((x, y) => (y % 3 === 1 && x > 0 && x < 7 ? [150, 150, 160] : C(.7 - (x === 0 ? .2 : 0), x, y))); return texOf(P.done()); })();
+  const NP = 46, paper = new THREE.InstancedMesh(new THREE.PlaneGeometry(.21, .27), new THREE.MeshStandardMaterial({ map: sheetTex, side: THREE.DoubleSide, roughness: .8, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .12 }), NP);
+  paper.castShadow = true; paper.frustumCulled = false;
+  const _m = new THREE.Object3D();
+  paper.userData.update = t => {
+    for (let i = 0; i < NP; i++) {
+      const k = (i * 0.618) % 1, life = (t * .8 + k) % 1, a = .3 + (i * 2.399) % 2.6;
+      const on = PAPER.k > .01 && life < .96;
+      _m.position.set(SPOTS.printer[0] + Math.cos(a) * life * 2.8 + Math.sin(t * 3 + i) * .2,
+        .75 + Math.sin(life * Math.PI) * (1.1 + (i % 5) * .22) - life * .35,
+        SPOTS.printer[2] + .55 + Math.sin(a) * life * 2.4);
+      _m.rotation.set(t * (3 + i % 4) + i, t * (2 + i % 3) + i * 2, t * 1.7 + i);
+      _m.scale.setScalar(on ? Math.min(1, life * 8) * PAPER.k : 0.0001);
+      _m.updateMatrix(); paper.setMatrixAt(i, _m.matrix);
+    }
+    paper.instanceMatrix.needsUpdate = true;
+  };
   scene.add(paper);
 
   // —— break room ——
@@ -224,7 +233,7 @@ export function buildOffice() {
   const bot = makeChar('bot');
   const sitters = [[0.2, 4.1, 'navy'], [2.7, 6.6, 'beigeBun'], [-2.3, 6.6, 'slateBald']].map(([x, z, k]) => { const c = makeChar(k); c.root.position.set(x - .75, 0, z); return c; });
   scene.add(hank.root, whisper.root, bot.root, ...crowd.map(c => c.root), ...sitters.map(c => c.root));
-  crowd.forEach((c, i) => c.root.position.set(6.55 + (i % 2) * .4, 0, -.45 + i * .45));
+  crowd.forEach((c, i) => c.root.position.set([6.4, 6.85, 6.45][i], 0, [-.62, -.15, .3][i]));
   bot.root.position.set(...SPOTS.bot);
   const botChair = chair(SPOTS.bot[0] - .05, SPOTS.bot[2] - .12, '#6a4a34'); scene.add(botChair);
 
