@@ -1,0 +1,879 @@
+{
+ "duration": 70.07,
+ "frames": 2102,
+ "sentences": [
+  {
+   "id": "s01",
+   "text": "What if I told you that scientists can grow parts of a human brain without taking a brain out of someone's head?",
+   "start": 1.3,
+   "end": 7.335,
+   "words": [
+    {
+     "w": "What",
+     "s": 1.34,
+     "e": 1.588
+    },
+    {
+     "w": "if",
+     "s": 1.588,
+     "e": 1.754
+    },
+    {
+     "w": "I",
+     "s": 1.754,
+     "e": 1.878
+    },
+    {
+     "w": "told",
+     "s": 1.878,
+     "e": 2.126
+    },
+    {
+     "w": "you",
+     "s": 2.126,
+     "e": 2.333
+    },
+    {
+     "w": "that",
+     "s": 2.333,
+     "e": 2.581
+    },
+    {
+     "w": "scientists",
+     "s": 2.581,
+     "e": 3.078
+    },
+    {
+     "w": "can",
+     "s": 3.078,
+     "e": 3.285
+    },
+    {
+     "w": "grow",
+     "s": 3.285,
+     "e": 3.533
+    },
+    {
+     "w": "parts",
+     "s": 3.533,
+     "e": 3.823
+    },
+    {
+     "w": "of",
+     "s": 3.823,
+     "e": 3.988
+    },
+    {
+     "w": "a",
+     "s": 3.988,
+     "e": 4.112
+    },
+    {
+     "w": "human",
+     "s": 4.113,
+     "e": 4.402
+    },
+    {
+     "w": "brain",
+     "s": 4.402,
+     "e": 4.692
+    },
+    {
+     "w": "without",
+     "s": 4.692,
+     "e": 5.474
+    },
+    {
+     "w": "taking",
+     "s": 5.474,
+     "e": 5.805
+    },
+    {
+     "w": "a",
+     "s": 5.805,
+     "e": 5.929
+    },
+    {
+     "w": "brain",
+     "s": 5.929,
+     "e": 6.219
+    },
+    {
+     "w": "out",
+     "s": 6.219,
+     "e": 6.426
+    },
+    {
+     "w": "of",
+     "s": 6.426,
+     "e": 6.592
+    },
+    {
+     "w": "someone's",
+     "s": 6.592,
+     "e": 7.047
+    },
+    {
+     "w": "head?",
+     "s": 7.047,
+     "e": 7.295
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "text": "It starts with something surprisingly ordinary: a tiny sample of human skin.",
+   "start": 8.135,
+   "end": 12.655,
+   "words": [
+    {
+     "w": "It",
+     "s": 8.175,
+     "e": 8.359
+    },
+    {
+     "w": "starts",
+     "s": 8.359,
+     "e": 8.727
+    },
+    {
+     "w": "with",
+     "s": 8.727,
+     "e": 9.002
+    },
+    {
+     "w": "something",
+     "s": 9.002,
+     "e": 9.508
+    },
+    {
+     "w": "surprisingly",
+     "s": 9.508,
+     "e": 10.152
+    },
+    {
+     "w": "ordinary:",
+     "s": 10.152,
+     "e": 11.052
+    },
+    {
+     "w": "a",
+     "s": 11.052,
+     "e": 11.19
+    },
+    {
+     "w": "tiny",
+     "s": 11.19,
+     "e": 11.466
+    },
+    {
+     "w": "sample",
+     "s": 11.466,
+     "e": 11.834
+    },
+    {
+     "w": "of",
+     "s": 11.834,
+     "e": 12.017
+    },
+    {
+     "w": "human",
+     "s": 12.017,
+     "e": 12.339
+    },
+    {
+     "w": "skin.",
+     "s": 12.339,
+     "e": 12.615
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "text": "Scientists can reprogram those skin cells into special cells called stem cells.",
+   "start": 13.105,
+   "end": 17.45,
+   "words": [
+    {
+     "w": "Scientists",
+     "s": 13.145,
+     "e": 13.707
+    },
+    {
+     "w": "can",
+     "s": 13.707,
+     "e": 13.942
+    },
+    {
+     "w": "reprogram",
+     "s": 13.942,
+     "e": 14.457
+    },
+    {
+     "w": "those",
+     "s": 14.457,
+     "e": 14.785
+    },
+    {
+     "w": "skin",
+     "s": 14.785,
+     "e": 15.067
+    },
+    {
+     "w": "cells",
+     "s": 15.067,
+     "e": 15.395
+    },
+    {
+     "w": "into",
+     "s": 15.395,
+     "e": 15.676
+    },
+    {
+     "w": "special",
+     "s": 15.676,
+     "e": 16.098
+    },
+    {
+     "w": "cells",
+     "s": 16.098,
+     "e": 16.426
+    },
+    {
+     "w": "called",
+     "s": 16.426,
+     "e": 16.801
+    },
+    {
+     "w": "stem",
+     "s": 16.801,
+     "e": 17.082
+    },
+    {
+     "w": "cells.",
+     "s": 17.082,
+     "e": 17.41
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "text": "With the right biological signals, these stem cells can develop into different types of brain cells.",
+   "start": 18.25,
+   "end": 23.965,
+   "words": [
+    {
+     "w": "With",
+     "s": 18.29,
+     "e": 18.561
+    },
+    {
+     "w": "the",
+     "s": 18.561,
+     "e": 18.787
+    },
+    {
+     "w": "right",
+     "s": 18.787,
+     "e": 19.104
+    },
+    {
+     "w": "biological",
+     "s": 19.104,
+     "e": 19.647
+    },
+    {
+     "w": "signals,",
+     "s": 19.647,
+     "e": 20.488
+    },
+    {
+     "w": "these",
+     "s": 20.488,
+     "e": 20.805
+    },
+    {
+     "w": "stem",
+     "s": 20.805,
+     "e": 21.076
+    },
+    {
+     "w": "cells",
+     "s": 21.076,
+     "e": 21.393
+    },
+    {
+     "w": "can",
+     "s": 21.393,
+     "e": 21.619
+    },
+    {
+     "w": "develop",
+     "s": 21.619,
+     "e": 22.026
+    },
+    {
+     "w": "into",
+     "s": 22.026,
+     "e": 22.297
+    },
+    {
+     "w": "different",
+     "s": 22.297,
+     "e": 22.795
+    },
+    {
+     "w": "types",
+     "s": 22.795,
+     "e": 23.111
+    },
+    {
+     "w": "of",
+     "s": 23.111,
+     "e": 23.292
+    },
+    {
+     "w": "brain",
+     "s": 23.292,
+     "e": 23.608
+    },
+    {
+     "w": "cells.",
+     "s": 23.608,
+     "e": 23.925
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "text": "Gradually, they organize themselves into tiny three-dimensional structures called brain organoids.",
+   "start": 24.465,
+   "end": 29.91,
+   "words": [
+    {
+     "w": "Gradually,",
+     "s": 24.505,
+     "e": 25.209
+    },
+    {
+     "w": "they",
+     "s": 25.209,
+     "e": 25.497
+    },
+    {
+     "w": "organize",
+     "s": 25.497,
+     "e": 25.977
+    },
+    {
+     "w": "themselves",
+     "s": 25.978,
+     "e": 26.554
+    },
+    {
+     "w": "into",
+     "s": 26.554,
+     "e": 26.842
+    },
+    {
+     "w": "tiny",
+     "s": 26.843,
+     "e": 27.131
+    },
+    {
+     "w": "three-dimensional",
+     "s": 27.131,
+     "e": 28.044
+    },
+    {
+     "w": "structures",
+     "s": 28.044,
+     "e": 28.621
+    },
+    {
+     "w": "called",
+     "s": 28.621,
+     "e": 29.005
+    },
+    {
+     "w": "brain",
+     "s": 29.005,
+     "e": 29.341
+    },
+    {
+     "w": "organoids.",
+     "s": 29.341,
+     "e": 29.87
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "text": "But scientists didn't stop there.",
+   "start": 30.71,
+   "end": 32.43,
+   "words": [
+    {
+     "w": "But",
+     "s": 30.75,
+     "e": 30.966
+    },
+    {
+     "w": "scientists",
+     "s": 30.966,
+     "e": 31.484
+    },
+    {
+     "w": "didn't",
+     "s": 31.484,
+     "e": 31.829
+    },
+    {
+     "w": "stop",
+     "s": 31.829,
+     "e": 32.088
+    },
+    {
+     "w": "there.",
+     "s": 32.088,
+     "e": 32.39
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "text": "They began connecting different brain organoids, allowing them to form neural circuits.",
+   "start": 32.78,
+   "end": 37.605,
+   "words": [
+    {
+     "w": "They",
+     "s": 32.82,
+     "e": 33.086
+    },
+    {
+     "w": "began",
+     "s": 33.086,
+     "e": 33.397
+    },
+    {
+     "w": "connecting",
+     "s": 33.397,
+     "e": 33.93
+    },
+    {
+     "w": "different",
+     "s": 33.93,
+     "e": 34.418
+    },
+    {
+     "w": "brain",
+     "s": 34.418,
+     "e": 34.729
+    },
+    {
+     "w": "organoids,",
+     "s": 34.729,
+     "e": 35.612
+    },
+    {
+     "w": "allowing",
+     "s": 35.612,
+     "e": 36.056
+    },
+    {
+     "w": "them",
+     "s": 36.056,
+     "e": 36.322
+    },
+    {
+     "w": "to",
+     "s": 36.322,
+     "e": 36.5
+    },
+    {
+     "w": "form",
+     "s": 36.5,
+     "e": 36.766
+    },
+    {
+     "w": "neural",
+     "s": 36.766,
+     "e": 37.121
+    },
+    {
+     "w": "circuits.",
+     "s": 37.121,
+     "e": 37.565
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "text": "These remarkable structures are called assembloids.",
+   "start": 38.055,
+   "end": 40.74,
+   "words": [
+    {
+     "w": "These",
+     "s": 38.095,
+     "e": 38.414
+    },
+    {
+     "w": "remarkable",
+     "s": 38.414,
+     "e": 38.962
+    },
+    {
+     "w": "structures",
+     "s": 38.962,
+     "e": 39.509
+    },
+    {
+     "w": "are",
+     "s": 39.509,
+     "e": 39.737
+    },
+    {
+     "w": "called",
+     "s": 39.737,
+     "e": 40.102
+    },
+    {
+     "w": "assembloids.",
+     "s": 40.102,
+     "e": 40.695
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "text": "Now researchers can investigate how human brain circuits develop, what goes wrong in certain brain disorders, and why conditions such as autism, epilepsy and schizophrenia affect the brain.",
+   "start": 41.54,
+   "end": 53.125,
+   "words": [
+    {
+     "w": "Now",
+     "s": 41.58,
+     "e": 41.817
+    },
+    {
+     "w": "researchers",
+     "s": 41.817,
+     "e": 42.433
+    },
+    {
+     "w": "can",
+     "s": 42.433,
+     "e": 42.67
+    },
+    {
+     "w": "investigate",
+     "s": 42.67,
+     "e": 43.287
+    },
+    {
+     "w": "how",
+     "s": 43.287,
+     "e": 43.524
+    },
+    {
+     "w": "human",
+     "s": 43.524,
+     "e": 43.856
+    },
+    {
+     "w": "brain",
+     "s": 43.856,
+     "e": 44.187
+    },
+    {
+     "w": "circuits",
+     "s": 44.187,
+     "e": 44.661
+    },
+    {
+     "w": "develop,",
+     "s": 44.661,
+     "e": 45.638
+    },
+    {
+     "w": "what",
+     "s": 45.638,
+     "e": 45.923
+    },
+    {
+     "w": "goes",
+     "s": 45.923,
+     "e": 46.207
+    },
+    {
+     "w": "wrong",
+     "s": 46.207,
+     "e": 46.539
+    },
+    {
+     "w": "in",
+     "s": 46.539,
+     "e": 46.728
+    },
+    {
+     "w": "certain",
+     "s": 46.728,
+     "e": 47.155
+    },
+    {
+     "w": "brain",
+     "s": 47.155,
+     "e": 47.487
+    },
+    {
+     "w": "disorders,",
+     "s": 47.487,
+     "e": 48.438
+    },
+    {
+     "w": "and",
+     "s": 48.438,
+     "e": 48.675
+    },
+    {
+     "w": "why",
+     "s": 48.675,
+     "e": 48.912
+    },
+    {
+     "w": "conditions",
+     "s": 48.912,
+     "e": 49.481
+    },
+    {
+     "w": "such",
+     "s": 49.481,
+     "e": 49.766
+    },
+    {
+     "w": "as",
+     "s": 49.766,
+     "e": 49.955
+    },
+    {
+     "w": "autism,",
+     "s": 49.955,
+     "e": 50.575
+    },
+    {
+     "w": "epilepsy",
+     "s": 50.575,
+     "e": 51.049
+    },
+    {
+     "w": "and",
+     "s": 51.049,
+     "e": 51.286
+    },
+    {
+     "w": "schizophrenia",
+     "s": 51.286,
+     "e": 51.997
+    },
+    {
+     "w": "affect",
+     "s": 51.997,
+     "e": 52.376
+    },
+    {
+     "w": "the",
+     "s": 52.376,
+     "e": 52.753
+    },
+    {
+     "w": "brain.",
+     "s": 52.753,
+     "e": 53.085
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "text": "This research could open new possibilities for understanding brain disorders and developing better treatments.",
+   "start": 53.925,
+   "end": 60.005,
+   "words": [
+    {
+     "w": "This",
+     "s": 53.965,
+     "e": 54.235
+    },
+    {
+     "w": "research",
+     "s": 54.235,
+     "e": 54.684
+    },
+    {
+     "w": "could",
+     "s": 54.684,
+     "e": 54.998
+    },
+    {
+     "w": "open",
+     "s": 54.998,
+     "e": 55.268
+    },
+    {
+     "w": "new",
+     "s": 55.268,
+     "e": 55.492
+    },
+    {
+     "w": "possibilities",
+     "s": 55.492,
+     "e": 56.166
+    },
+    {
+     "w": "for",
+     "s": 56.166,
+     "e": 56.391
+    },
+    {
+     "w": "understanding",
+     "s": 56.391,
+     "e": 57.064
+    },
+    {
+     "w": "brain",
+     "s": 57.064,
+     "e": 57.379
+    },
+    {
+     "w": "disorders",
+     "s": 57.379,
+     "e": 57.873
+    },
+    {
+     "w": "and",
+     "s": 57.873,
+     "e": 58.528
+    },
+    {
+     "w": "developing",
+     "s": 58.528,
+     "e": 59.067
+    },
+    {
+     "w": "better",
+     "s": 59.067,
+     "e": 59.426
+    },
+    {
+     "w": "treatments.",
+     "s": 59.426,
+     "e": 59.965
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "text": "We may finally be able to study parts of the human brain that were once almost impossible to investigate.",
+   "start": 60.505,
+   "end": 66.47,
+   "words": [
+    {
+     "w": "We",
+     "s": 60.545,
+     "e": 60.72
+    },
+    {
+     "w": "may",
+     "s": 60.72,
+     "e": 60.94
+    },
+    {
+     "w": "finally",
+     "s": 60.94,
+     "e": 61.335
+    },
+    {
+     "w": "be",
+     "s": 61.335,
+     "e": 61.51
+    },
+    {
+     "w": "able",
+     "s": 61.51,
+     "e": 61.773
+    },
+    {
+     "w": "to",
+     "s": 61.773,
+     "e": 61.949
+    },
+    {
+     "w": "study",
+     "s": 61.949,
+     "e": 62.256
+    },
+    {
+     "w": "parts",
+     "s": 62.256,
+     "e": 62.563
+    },
+    {
+     "w": "of",
+     "s": 62.563,
+     "e": 62.739
+    },
+    {
+     "w": "the",
+     "s": 62.739,
+     "e": 62.958
+    },
+    {
+     "w": "human",
+     "s": 62.958,
+     "e": 63.265
+    },
+    {
+     "w": "brain",
+     "s": 63.265,
+     "e": 64.017
+    },
+    {
+     "w": "that",
+     "s": 64.017,
+     "e": 64.28
+    },
+    {
+     "w": "were",
+     "s": 64.28,
+     "e": 64.544
+    },
+    {
+     "w": "once",
+     "s": 64.544,
+     "e": 64.807
+    },
+    {
+     "w": "almost",
+     "s": 64.807,
+     "e": 65.158
+    },
+    {
+     "w": "impossible",
+     "s": 65.158,
+     "e": 65.684
+    },
+    {
+     "w": "to",
+     "s": 65.684,
+     "e": 65.86
+    },
+    {
+     "w": "investigate.",
+     "s": 65.86,
+     "e": 66.43
+    }
+   ]
+  }
+ ]
+}

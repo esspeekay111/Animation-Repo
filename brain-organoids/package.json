@@ -1,0 +1,32 @@
+{
+  "name": "brain-organoids",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scientists Are Growing Miniature Human Brains in a Lab. A 70 s vertical 3D documentary short built in Remotion with react-three-fiber.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "preview": "remotion render src/index.ts BrainOrganoids out/preview.mp4 --scale=0.5",
+    "render": "remotion render src/index.ts BrainOrganoids out/brain_organoids.mp4",
+    "master": "python3 scripts/master.py out/brain_organoids.mp4 out/brain_organoids_final.mp4",
+    "voice": "python3 voice/process.py",
+    "stills": "node scripts/stills.mjs out/stills 0.5",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.18.0",
+    "@remotion/cli": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "postprocessing": "6.36.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.549",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@types/react": "18.3.12",
+    "@types/three": "0.170.0",
+    "typescript": "5.6.3"
+  }
+}

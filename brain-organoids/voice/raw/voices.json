@@ -1,0 +1,57 @@
+{
+ "s01": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "5b8cd01d-26bf-4c3c-87e5-72a6fe3d7bad"
+ },
+ "s02": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "34d28f98-d265-4396-aec5-7e7602377dcd"
+ },
+ "s03": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "ef583cf4-c614-46c3-b512-f0d8e712d6cd"
+ },
+ "s04": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "43c3dde7-d7cb-486f-b43c-5476524ab941"
+ },
+ "s05": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "084e6689-d9a1-44ae-8448-6fab8c95dca8"
+ },
+ "s06": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "4b592430-7d1d-44fd-b53a-7395e65b4e5a"
+ },
+ "s07": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "9407e1a4-cd91-4c12-86e7-a40361f4e865"
+ },
+ "s08": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "e1b15509-2ee2-446f-a3a5-fc0f84049eba"
+ },
+ "s09": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "3932ac88-a433-47f1-bb3b-98f6133356a4"
+ },
+ "s10": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "f80dc120-f053-4249-8e19-66d71c9b37cb"
+ },
+ "s11": {
+  "voice": "en-US-AdamHD",
+  "speed": 0.95,
+  "generationId": "56f6800b-1a9c-4f0b-af40-4590f7f7c5d8"
+ }
+}
