@@ -9,6 +9,7 @@ Measures integrated loudness, applies the gain needed and an oversampled peak li
 re-measures (up to 3 passes) and muxes it with the video converted to standard yuv420p.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -46,7 +47,7 @@ def main(src: str, dst: str, audio: str = "") -> None:
         # Remotion's JPEG frames arrive as full-range yuvj420p; convert to standard
         # limited-range yuv420p so every player shows the same colours.
         ["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-i", out, "-map", "0:v", "-map", "1:a",
-         "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "16", "-preset", "slow",
+         "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", os.environ.get("CRF", "18"), "-preset", "slow",
          "-profile:v", "high", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", dst],
         check=True,
