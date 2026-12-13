@@ -1,0 +1,188 @@
+1
+00:00:01,300 --> 00:00:02,209
+What if I told you
+
+2
+00:00:02,209 --> 00:00:03,496
+that scientists can grow
+
+3
+00:00:03,496 --> 00:00:04,579
+parts of a human brain
+
+4
+00:00:04,579 --> 00:00:05,834
+without taking a brain
+
+5
+00:00:05,834 --> 00:00:07,420
+out of someone's head?
+
+6
+00:00:07,870 --> 00:00:09,114
+It starts with something
+
+7
+00:00:09,114 --> 00:00:10,582
+surprisingly ordinary:
+
+8
+00:00:10,582 --> 00:00:11,328
+a tiny sample
+
+9
+00:00:11,328 --> 00:00:12,585
+of human skin.
+
+10
+00:00:12,740 --> 00:00:14,016
+Scientists can reprogram
+
+11
+00:00:14,016 --> 00:00:14,949
+those skin cells
+
+12
+00:00:14,949 --> 00:00:16,275
+into special cells
+
+13
+00:00:16,275 --> 00:00:17,740
+called stem cells.
+
+14
+00:00:18,190 --> 00:00:18,921
+With the right
+
+15
+00:00:18,921 --> 00:00:20,171
+biological signals,
+
+16
+00:00:20,171 --> 00:00:21,589
+these stem cells can develop
+
+17
+00:00:21,589 --> 00:00:22,859
+into different types
+
+18
+00:00:22,859 --> 00:00:24,095
+of brain cells.
+
+19
+00:00:24,245 --> 00:00:26,198
+Gradually, they organize themselves
+
+20
+00:00:26,198 --> 00:00:28,109
+into tiny three-dimensional structures
+
+21
+00:00:28,109 --> 00:00:29,945
+called brain organoids.
+
+22
+00:00:30,395 --> 00:00:31,082
+But scientists
+
+23
+00:00:31,082 --> 00:00:32,460
+didn't stop there.
+
+24
+00:00:32,560 --> 00:00:33,806
+They began connecting
+
+25
+00:00:33,806 --> 00:00:35,455
+different brain organoids,
+
+26
+00:00:35,455 --> 00:00:36,271
+allowing them
+
+27
+00:00:36,271 --> 00:00:38,375
+to form neural circuits.
+
+28
+00:00:38,557 --> 00:00:39,971
+These remarkable structures
+
+29
+00:00:39,971 --> 00:00:41,917
+are called assembloids.
+
+30
+00:00:42,367 --> 00:00:44,235
+Now researchers can investigate
+
+31
+00:00:44,235 --> 00:00:46,549
+how human brain circuits develop,
+
+32
+00:00:46,549 --> 00:00:47,469
+what goes wrong
+
+33
+00:00:47,469 --> 00:00:49,280
+in certain brain disorders,
+
+34
+00:00:49,280 --> 00:00:50,345
+and why conditions
+
+35
+00:00:50,345 --> 00:00:51,461
+such as autism,
+
+36
+00:00:51,461 --> 00:00:52,914
+epilepsy and schizophrenia
+
+37
+00:00:52,914 --> 00:00:54,697
+affect the brain.
+
+38
+00:00:55,147 --> 00:00:56,385
+This research could open
+
+39
+00:00:56,385 --> 00:00:57,253
+new possibilities
+
+40
+00:00:57,253 --> 00:00:59,377
+for understanding brain disorders
+
+41
+00:00:59,377 --> 00:01:01,627
+and developing better treatments.
+
+42
+00:01:01,995 --> 00:01:03,272
+We may finally be able
+
+43
+00:01:03,272 --> 00:01:04,106
+to study parts
+
+44
+00:01:04,106 --> 00:01:05,497
+of the human brain
+
+45
+00:01:05,497 --> 00:01:06,331
+that were once
+
+46
+00:01:06,331 --> 00:01:07,372
+almost impossible
+
+47
+00:01:07,372 --> 00:01:08,720
+to investigate.
+

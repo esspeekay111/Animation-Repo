@@ -45,6 +45,7 @@ TAIL = 3.6  # after the last word: pull-back to the sunrise glow and the end tit
 # s02, s04, s06, s09 and s10 open a new scene and get a longer breath
 MIN_GAP = [0.0, 0.8, 0.45, 0.8, 0.5, 0.8, 0.35, 0.45, 0.8, 0.8, 0.5]
 MAX_GAP = 1.6  # longer pauses in a recording are shortened to this
+START_REL = 17  # dB below the loud speech peaks where a sentence starts (breaths sit lower)
 TARGET_LUFS = -17.0
 
 
@@ -61,12 +62,12 @@ def envelope(x: np.ndarray, hop: int = 240) -> np.ndarray:
     return np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)
 
 
-def speech_mask(x: np.ndarray, hop: int = 240) -> np.ndarray:
+def speech_mask(x: np.ndarray, hop: int = 240, rel: float = 32) -> np.ndarray:
     e = envelope(x, hop)
     db = 20 * np.log10(e)
     floor = np.percentile(db, 8)
     peak = np.percentile(db, 98)
-    thr = max(floor + 10, peak - 32)
+    thr = max(floor + 10, peak - rel)
     return db > thr
 
 
@@ -84,16 +85,30 @@ def runs(mask: np.ndarray, value: bool):
 
 
 def trim_bounds(x: np.ndarray, pad: float = 0.04) -> tuple:
-    m = speech_mask(x)
-    idx = np.nonzero(m)[0]
-    if len(idx) == 0:
+    # stricter at the start (an in-breath before a sentence is not kept), lenient at the end
+    # (soft word endings decay slowly)
+    start = np.nonzero(speech_mask(x, rel=START_REL))[0]
+    end = np.nonzero(speech_mask(x))[0]
+    if len(start) == 0 or len(end) == 0:
         return 0, len(x)
-    return max(0, idx[0] * 240 - int(pad * SR)), min(len(x), (idx[-1] + 1) * 240 + int(pad * SR))
+    return max(0, start[0] * 240 - int(pad * SR)), min(len(x), (end[-1] + 1) * 240 + int(pad * SR))
 
 
 def trim(x: np.ndarray, pad: float = 0.04) -> np.ndarray:
     a, b = trim_bounds(x, pad)
     return x[a:b]
+
+
+def fade(x: np.ndarray, ms: float = 12.0) -> np.ndarray:
+    """Short raised-cosine fade in/out so sentence edges never click."""
+    n = min(len(x) // 4, int(ms / 1000 * SR))
+    if n < 2:
+        return x
+    y = x.copy()
+    ramp = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n))
+    y[:n] *= ramp
+    y[-n:] *= ramp[::-1]
+    return y
 
 
 def weight(text: str) -> float:
@@ -196,11 +211,11 @@ def main(paths: list) -> None:
         for a, b in ranges:
             ta, tb = trim_bounds(x[a:b])
             spans.append((a + ta, a + tb))
-        segs = [x[a:b] for a, b in spans]
+        segs = [fade(x[a:b]) for a, b in spans]
         # natural pause before each sentence in the recording (kept when longer than MIN_GAP)
         natural = [0.0] + [(spans[i][0] - spans[i - 1][1]) / SR for i in range(1, len(spans))]
     elif len(paths) == len(SENTENCES):
-        segs = [trim(decode(Path(p))) for p in paths]
+        segs = [fade(trim(decode(Path(p)))) for p in paths]
         natural = [0.0] * len(segs)
     else:
         raise SystemExit(f"Give one continuous file or {len(SENTENCES)} sentence files.")

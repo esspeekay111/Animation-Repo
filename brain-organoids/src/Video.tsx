@@ -11,6 +11,7 @@ import {Scene4} from './scenes/S4';
 import {Scene5} from './scenes/S5';
 import {Scene6} from './scenes/S6';
 import {clamp, CUT, DURATION, HEIGHT, SCENES, WIDTH} from './timeline';
+import SUBS from './data/subtitles.json';
 
 const useFonts = () => {
   const [ready, setReady] = useState(false);
@@ -113,6 +114,39 @@ const EndTitle: React.FC<{frame: number}> = ({frame}) => {
   );
 };
 
+// Burned-in subtitles: one phrase at a time, key terms in cyan. Placed in the lower third,
+// clear of the YouTube Shorts title area at the bottom and the buttons on the right.
+type Sub = {text: string; from: number; to: number};
+const Subtitles: React.FC<{frame: number}> = ({frame}) => {
+  const c = (SUBS as Sub[]).find((s) => frame >= s.from && frame < s.to);
+  if (!c) return null;
+  const a = clamp((frame - c.from + 1) / 4);
+  const parts = c.text.split(/(\{[^}]+\})/).filter(Boolean);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', top: 1250, left: 90, width: 820, textAlign: 'center', opacity: a, transform: `translateY(${(1 - a) * 10}px) scale(${0.97 + 0.03 * a})`}}>
+        <span
+          style={{
+            fontFamily: "Inter, 'Helvetica Neue', Arial, sans-serif",
+            fontWeight: 800,
+            fontSize: 58,
+            lineHeight: 1.32,
+            color: '#ffffff',
+            background: 'rgba(4, 10, 22, 0.52)',
+            padding: '6px 22px',
+            borderRadius: 16,
+            boxDecorationBreak: 'clone',
+            WebkitBoxDecorationBreak: 'clone',
+            textShadow: '0 2px 10px rgba(0,0,0,0.6)',
+          }}
+        >
+          {parts.map((p, i) => (p.startsWith('{') ? <span key={i} style={{color: '#7fe3ff'}}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>))}
+        </span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const BrainOrganoids: React.FC = () => {
   const frame = useCurrentFrame();
   const ready = useFonts();
@@ -125,6 +159,7 @@ export const BrainOrganoids: React.FC = () => {
         </ThreeCanvas>
       ) : null}
       <Transitions frame={frame} />
+      <Subtitles frame={frame} />
       <EndTitle frame={frame} />
       <AbsoluteFill style={{background: '#000', opacity: fadeOut}} />
       <Audio src={staticFile('narration.mp3')} />

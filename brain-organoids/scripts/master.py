@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Master the rendered short's audio to YouTube loudness (-14 LUFS, true peak < -1 dBTP).
 
-usage: python3 scripts/master.py out/hanks_last_question.mp4 out/hanks_last_question_final.mp4
+usage: python3 scripts/master.py out/video.mp4 out/final.mp4 [out/mix.wav]
+
+With a third argument, that audio file is mastered and used instead of the video's own audio.
 
 Measures integrated loudness, applies the gain needed and an oversampled peak limiter,
 re-measures (up to 3 passes) and muxes it with the video converted to standard yuv420p.
@@ -26,10 +28,10 @@ def loudness(path: str) -> dict:
     return {"I": float(d["input_i"]), "TP": float(d["input_tp"])}
 
 
-def main(src: str, dst: str) -> None:
+def main(src: str, dst: str, audio: str = "") -> None:
     tmp = Path(tempfile.mkdtemp())
     wav = str(tmp / "in.wav")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-vn", "-ac", "2", "-ar", "48000", wav], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", audio or src, "-vn", "-ac", "2", "-ar", "48000", wav], check=True)
     before = loudness(wav)
     gain = TARGET - before["I"]
     out = str(tmp / "out.wav")
@@ -53,4 +55,4 @@ def main(src: str, dst: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

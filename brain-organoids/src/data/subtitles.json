@@ -1,0 +1,331 @@
+[
+ {
+  "text": "What if I told you",
+  "start": 1.3,
+  "end": 2.209,
+  "from": 39,
+  "to": 66
+ },
+ {
+  "text": "that scientists can grow",
+  "start": 2.209,
+  "end": 3.496,
+  "from": 66,
+  "to": 105
+ },
+ {
+  "text": "parts of a human brain",
+  "start": 3.496,
+  "end": 4.579,
+  "from": 105,
+  "to": 137
+ },
+ {
+  "text": "without taking a brain",
+  "start": 4.579,
+  "end": 5.834,
+  "from": 137,
+  "to": 175
+ },
+ {
+  "text": "out of someone's head?",
+  "start": 5.834,
+  "end": 7.42,
+  "from": 175,
+  "to": 223
+ },
+ {
+  "text": "It starts with something",
+  "start": 7.87,
+  "end": 9.114,
+  "from": 236,
+  "to": 273
+ },
+ {
+  "text": "surprisingly ordinary:",
+  "start": 9.114,
+  "end": 10.582,
+  "from": 273,
+  "to": 317
+ },
+ {
+  "text": "a tiny sample",
+  "start": 10.582,
+  "end": 11.328,
+  "from": 317,
+  "to": 340
+ },
+ {
+  "text": "of human {skin.}",
+  "start": 11.328,
+  "end": 12.585,
+  "from": 340,
+  "to": 378
+ },
+ {
+  "text": "Scientists can reprogram",
+  "start": 12.74,
+  "end": 14.016,
+  "from": 382,
+  "to": 420
+ },
+ {
+  "text": "those skin cells",
+  "start": 14.016,
+  "end": 14.949,
+  "from": 420,
+  "to": 448
+ },
+ {
+  "text": "into special cells",
+  "start": 14.949,
+  "end": 16.275,
+  "from": 448,
+  "to": 488
+ },
+ {
+  "text": "called {stem cells.}",
+  "start": 16.275,
+  "end": 17.74,
+  "from": 488,
+  "to": 532
+ },
+ {
+  "text": "With the right",
+  "start": 18.19,
+  "end": 18.921,
+  "from": 546,
+  "to": 568
+ },
+ {
+  "text": "biological signals,",
+  "start": 18.921,
+  "end": 20.171,
+  "from": 568,
+  "to": 605
+ },
+ {
+  "text": "these stem cells can develop",
+  "start": 20.171,
+  "end": 21.589,
+  "from": 605,
+  "to": 648
+ },
+ {
+  "text": "into different types",
+  "start": 21.589,
+  "end": 22.859,
+  "from": 648,
+  "to": 686
+ },
+ {
+  "text": "of {brain cells.}",
+  "start": 22.859,
+  "end": 24.095,
+  "from": 686,
+  "to": 723
+ },
+ {
+  "text": "Gradually, they organize themselves",
+  "start": 24.245,
+  "end": 26.198,
+  "from": 727,
+  "to": 786
+ },
+ {
+  "text": "into tiny three-dimensional structures",
+  "start": 26.198,
+  "end": 28.109,
+  "from": 786,
+  "to": 843
+ },
+ {
+  "text": "called {brain organoids.}",
+  "start": 28.109,
+  "end": 29.945,
+  "from": 843,
+  "to": 898
+ },
+ {
+  "text": "But scientists",
+  "start": 30.395,
+  "end": 31.082,
+  "from": 912,
+  "to": 932
+ },
+ {
+  "text": "didn't stop there.",
+  "start": 31.082,
+  "end": 32.46,
+  "from": 932,
+  "to": 974
+ },
+ {
+  "text": "They began connecting",
+  "start": 32.56,
+  "end": 33.806,
+  "from": 977,
+  "to": 1014
+ },
+ {
+  "text": "different brain organoids,",
+  "start": 33.806,
+  "end": 35.455,
+  "from": 1014,
+  "to": 1064
+ },
+ {
+  "text": "allowing them",
+  "start": 35.455,
+  "end": 36.271,
+  "from": 1064,
+  "to": 1088
+ },
+ {
+  "text": "to form {neural circuits.}",
+  "start": 36.271,
+  "end": 38.375,
+  "from": 1088,
+  "to": 1151
+ },
+ {
+  "text": "These remarkable structures",
+  "start": 38.557,
+  "end": 39.971,
+  "from": 1157,
+  "to": 1199
+ },
+ {
+  "text": "are called {assembloids.}",
+  "start": 39.971,
+  "end": 41.917,
+  "from": 1199,
+  "to": 1258
+ },
+ {
+  "text": "Now researchers can investigate",
+  "start": 42.367,
+  "end": 44.235,
+  "from": 1271,
+  "to": 1327
+ },
+ {
+  "text": "how human brain circuits develop,",
+  "start": 44.235,
+  "end": 46.549,
+  "from": 1327,
+  "to": 1396
+ },
+ {
+  "text": "what goes wrong",
+  "start": 46.549,
+  "end": 47.469,
+  "from": 1396,
+  "to": 1424
+ },
+ {
+  "text": "in certain brain disorders,",
+  "start": 47.469,
+  "end": 49.28,
+  "from": 1424,
+  "to": 1478
+ },
+ {
+  "text": "and why conditions",
+  "start": 49.28,
+  "end": 50.345,
+  "from": 1478,
+  "to": 1510
+ },
+ {
+  "text": "such as autism,",
+  "start": 50.345,
+  "end": 51.461,
+  "from": 1510,
+  "to": 1544
+ },
+ {
+  "text": "epilepsy and schizophrenia",
+  "start": 51.461,
+  "end": 52.914,
+  "from": 1544,
+  "to": 1587
+ },
+ {
+  "text": "affect the brain.",
+  "start": 52.914,
+  "end": 54.697,
+  "from": 1587,
+  "to": 1641
+ },
+ {
+  "text": "This research could open",
+  "start": 55.147,
+  "end": 56.385,
+  "from": 1654,
+  "to": 1692
+ },
+ {
+  "text": "new possibilities",
+  "start": 56.385,
+  "end": 57.253,
+  "from": 1692,
+  "to": 1718
+ },
+ {
+  "text": "for understanding brain disorders",
+  "start": 57.253,
+  "end": 59.377,
+  "from": 1718,
+  "to": 1781
+ },
+ {
+  "text": "and developing better treatments.",
+  "start": 59.377,
+  "end": 61.627,
+  "from": 1781,
+  "to": 1849
+ },
+ {
+  "text": "We may finally be able",
+  "start": 61.995,
+  "end": 63.272,
+  "from": 1860,
+  "to": 1898
+ },
+ {
+  "text": "to study parts",
+  "start": 63.272,
+  "end": 64.106,
+  "from": 1898,
+  "to": 1923
+ },
+ {
+  "text": "of the human brain",
+  "start": 64.106,
+  "end": 65.497,
+  "from": 1923,
+  "to": 1965
+ },
+ {
+  "text": "that were once",
+  "start": 65.497,
+  "end": 66.331,
+  "from": 1965,
+  "to": 1990
+ },
+ {
+  "text": "almost impossible",
+  "start": 66.331,
+  "end": 67.372,
+  "from": 1990,
+  "to": 2021
+ },
+ {
+  "text": "to investigate.",
+  "start": 67.372,
+  "end": 68.72,
+  "from": 2021,
+  "to": 2062
+ }
+]

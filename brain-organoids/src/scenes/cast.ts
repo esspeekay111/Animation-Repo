@@ -102,7 +102,7 @@ export const POSE = {
   // hands working at a bench or hood (both forearms forward)
   bench: {shL: [-0.75, -0.2, 0.1], elL: -1.05, wrL: [0.4, 0, 0], shR: [-0.8, 0.2, -0.1], elR: -1.0, wrR: [0.3, 0, 0], fistL: 0.4, fistR: 0.6} as Partial<Pose>,
   // right hand raised to eye level, holding something up to look at it
-  holdUp: {shR: [-1.4, 0.3, -0.22], elR: -0.7, wrR: [0.35, 0, 0], fistR: 0.7} as Partial<Pose>,
+  holdUp: {shR: [-1.25, 0.15, -0.55], elR: -0.75, wrR: [0.35, 0, 0], fistR: 0.7} as Partial<Pose>,
   // both hands at the microscope focus knobs
   scope: {shL: [-0.55, -0.3, 0.25], elL: -1.25, wrL: [0.3, 0, 0], shR: [-0.55, 0.3, -0.25], elR: -1.25, wrR: [0.3, 0, 0], fistL: 0.5, fistR: 0.5} as Partial<Pose>,
   // placing something down in front (right hand low and forward)

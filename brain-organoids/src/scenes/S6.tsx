@@ -55,7 +55,7 @@ export const Scene6: React.FC<{frame: number}> = ({frame: f}) => {
     const face = sface(f, {...CURIOUS, lookY: 0.3, lookX: 0.35}, 2);
     const head = headOf(spot);
     // the dish is held in the right hand at eye level; aim the camera at it
-    const dishAt: V3 = [head[0] + 0.2, head[1] + 0.05, head[2] - 0.42];
+    const dishAt: V3 = [head[0] + 0.36, head[1] - 0.02, head[2] - 0.36];
     const cam: Cam = {
       pos: kfv(k, [[0, [head[0] + 0.85, head[1] + 0.05, head[2] - 1.35]], [1, [dishAt[0] + 0.12, dishAt[1] + 0.02, dishAt[2] - 0.38]]]),
       tgt: kfv(k, [[0, [head[0] + 0.1, head[1], head[2] - 0.22]], [1, dishAt]]),
@@ -169,10 +169,10 @@ export const Scene6: React.FC<{frame: number}> = ({frame: f}) => {
     const a = hopeCam(1);
     const e = (x: number) => 1 - Math.pow(1 - x, 2.2);
     cam = {
-      pos: kfv(k, [[0, a.pos], [0.3, [1.4, 1.6, 2.6]], [1, [0.3, 3.0, 8.2]]], e),
+      pos: kfv(k, [[0, a.pos], [0.3, [1.4, 1.6, 2.6]], [1, [0.35, 2.95, 6.05]]], e),
       tgt: kfv(k, [[0, a.tgt], [0.3, [0.4, 1.7, -0.6]], [1, [0, 1.8, -3.8]]], e),
-      fov: kf(k, [[0, 44], [1, 58]], e),
-      focus: kf(k, [[0, a.focus ?? 0.85], [0.3, 2.4], [1, 8]], e),
+      fov: kf(k, [[0, 44], [1, 64]], e),
+      focus: kf(k, [[0, a.focus ?? 0.85], [0.3, 2.4], [1, 7.2]], e),
       aperture: kf(k, [[0, 1.6], [1, 0.25]], e),
     };
   }

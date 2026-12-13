@@ -1,18 +1,24 @@
 # Scientists Are Growing Miniature Human Brains in a Lab
 
-A 70-second documentary YouTube Short (9:16, 1080×1920, 30 fps) about brain organoids and assembloids. It uses the same 3D look as *AI Isn't the Problem* and *Hank's Last Question*. It is built with Remotion, react-three-fiber and postprocessing; everything is generated in code.
+A 72-second documentary YouTube Short (9:16, 1080×1920, 30 fps) about brain organoids and assembloids. It uses the same 3D look as *AI Isn't the Problem* and *Hank's Last Question*. It is built with Remotion, react-three-fiber and postprocessing; everything is generated in code.
 
 - **Shot list (sentence by sentence, with audio timestamps):** [SHOTLIST.md](SHOTLIST.md)
 - **Storyboard:** [storyboard.jpg](storyboard.jpg)
+- **Final film:** `brain_organoids.mp4` (1080×1920, 30 fps, −14 LUFS) · **subtitles for upload:** [subtitles_en.srt](subtitles_en.srt) · [CREDITS.md](CREDITS.md)
 
 ## How it is timed
 
-The narration is the master clock. `voice/process.py` trims the eleven sentence takes, then joins them with short breathing gaps (longer at scene changes). It does not change their speed. It writes `public/narration.mp3` and `src/data/narration.json`, with sentence and estimated word times. `src/timeline.ts` places every scene and cut on those times (`S`, `E`, `W`, `GAP`, `CUT`), so a new recording re-times the whole film.
+The narration is the master clock. `voice/process.py` trims the narration (one continuous take or eleven sentence files), splits it into the sentences, drops the in-breaths before them and joins them with short breathing gaps (longer at scene changes). It does not change their speed. It writes `public/narration.mp3` and `src/data/narration.json`, with sentence and estimated word times. `src/timeline.ts` places every scene and cut on those times (`S`, `E`, `W`, `GAP`, `CUT`), so a new recording re-times the whole film.
+
+The narration is the creator's own recording (`voice/raw/myvoice.m4a`). It is cleaned first, then timed:
 
 ```bash
-python3 voice/extract.py <session transcript>   # pull the guide takes (FreeTTS, Adam HD)
-python3 voice/process.py voice/raw/s{01,02,03,04,05,06,07,08,09,10,11}.mp3
+sh voice/clean.sh voice/raw/myvoice.m4a voice/raw/myvoice_clean.wav   # mono, rumble filter, noise reduction, EQ, de-esser
+python3 voice/process.py voice/raw/myvoice_clean.wav                  # split into the 11 sentences, gaps, loudness, word times
+python3 voice/subs.py                                                  # phrase subtitles (burned in) + subtitles_en.srt
 ```
+
+(The first guide voice, FreeTTS Adam HD, is still in `voice/raw/s01…s11.mp3`.)
 
 ## Layout
 
@@ -27,11 +33,13 @@ python3 voice/process.py voice/raw/s{01,02,03,04,05,06,07,08,09,10,11}.mp3
 | `src/lib/shaders.ts` | Translucent tissue shader (fresnel, cell texture, colour drift), growing-neurite shader, hologram shader. |
 | `src/lib/bio.ts` | Procedural organoid shapes, neuron trees, the brain mesh, networks. |
 | `src/lib/labArt.ts` | Screen drawings: typical and altered circuits, activity traces, microscope view, city view. |
+| `scripts/score.py`, `scripts/mix.py` | The original score on the narration clock, and the voice-over-music mix. |
 
 ## Commands
 
 ```bash
 npm run studio                                 # preview in Remotion Studio
 node scripts/stills.mjs out/stills 0.5 48 882  # render a few frames
-npm run render                                 # full render (after storyboard approval)
+node scripts/render.mjs 270 1 up               # picture in resumable chunks (run up / down / mid workers in parallel)
+sh scripts/finish.sh                           # score -> mix (music ducked under the voice) -> master -> brain_organoids.mp4
 ```

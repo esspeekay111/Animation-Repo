@@ -41,11 +41,11 @@ export const Scene2: React.FC<{frame: number}> = ({frame: f}) => {
   // ---------------------------------------------------------------- 2A skin
   if (f < c.sample) {
     const k = (f - c.skin) / (c.sample - c.skin);
-    const cam: Cam = {pos: kfv(k, [[0, [0.0, 1.0, 2.1]], [1, [0.1, 0.62, 1.3]]], lin), tgt: kfv(k, [[0, [0.05, 0, -0.4]], [1, [0.12, 0, -0.45]]], lin), fov: 40, focus: kf(k, [[0, 2.15], [1, 1.45]]), aperture: 2.0};
+    const cam: Cam = {pos: kfv(k, [[0, [0.0, 1.15, 2.0]], [1, [0.1, 0.75, 1.3]]], lin), tgt: kfv(k, [[0, [0.05, 0, 0.15]], [1, [0.12, 0, 0.05]]], lin), fov: 40, focus: kf(k, [[0, 2.15], [1, 1.45]]), aperture: 2.0};
     return (
       <>
         <color attach="background" args={['#1a0c0a']} />
-        <fog attach="fog" args={['#3a1e18', 2.5, 7]} />
+        <fog attach="fog" args={['#6a3a2e', 4, 12]} />
         <SkinSurface rotation={[-Math.PI / 2, 0, 0.3]} size={16} />
         <ambientLight intensity={0.45} color="#ffd6c8" />
         <directionalLight position={[-5, 1.4, -3]} intensity={2.2} color="#ffe6d6" />
