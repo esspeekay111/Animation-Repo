@@ -1,0 +1,336 @@
+{
+ "fps": 24,
+ "duration": 63.0,
+ "scenes": [
+  {
+   "n": 1,
+   "name": "Hidden civilization reveal",
+   "start": 0.0,
+   "end": 8.6
+  },
+  {
+   "n": 2,
+   "name": "Sensor & Illumination",
+   "start": 8.6,
+   "end": 19.9
+  },
+  {
+   "n": 3,
+   "name": "Processing",
+   "start": 19.9,
+   "end": 30.7
+  },
+  {
+   "n": 4,
+   "name": "Click",
+   "start": 30.7,
+   "end": 43.3
+  },
+  {
+   "n": 5,
+   "name": "Communication",
+   "start": 43.3,
+   "end": 52.5
+  },
+  {
+   "n": 6,
+   "name": "Final chaos",
+   "start": 52.5,
+   "end": 63.0
+  }
+ ],
+ "lines": [
+  {
+   "id": "s1_volt_pa",
+   "scene": 1,
+   "speaker": "VOLT",
+   "text": "Hand on the mouse! All departments, positions!",
+   "voice": "en-US-GuyNeural",
+   "speed": 1.05,
+   "takes": [
+    "c8c6e152-132f-4dfd-b548-28264d145d5a"
+   ],
+   "fx": "pa",
+   "duration": 3.738,
+   "start": 2.35,
+   "end": 6.088,
+   "start_frame": 56,
+   "end_frame": 146
+  },
+  {
+   "id": "s1_workers_positions",
+   "scene": 1,
+   "speaker": "WORKERS",
+   "text": "Positions! Positions!",
+   "voice": "en-US-EmmaNeural+en-US-AndrewNeural",
+   "takes": [
+    "14de5763-a40f-478b-9f74-b9e5e632ec3a",
+    "8c2bb773-4376-4ca8-8d17-6fb3a44dcc0e"
+   ],
+   "fx": "chorus",
+   "duration": 1.489,
+   "start": 6.3,
+   "end": 7.789,
+   "start_frame": 151,
+   "end_frame": 187
+  },
+  {
+   "id": "s2_zippy_light",
+   "scene": 2,
+   "speaker": "ZIPPY",
+   "text": "Light on! Keep it low, so every bump on that desk throws a shadow!",
+   "voice": "en-US-AnaNeural",
+   "speed": 1.15,
+   "takes": [
+    "c061f505-3a84-45c8-9985-d7b34ace937c"
+   ],
+   "duration": 4.121,
+   "start": 9.0,
+   "end": 13.121,
+   "start_frame": 216,
+   "end_frame": 315
+  },
+  {
+   "id": "s2_lumo_camera",
+   "scene": 2,
+   "speaker": "LUMO",
+   "text": "Camera rolling: thousands of pictures every second! Wood grain… a crumb… next picture!",
+   "voice": "en-US-BrianNeural",
+   "speed": 1.12,
+   "takes": [
+    "8a993e2a-4bcf-449c-ab19-c84278661e1f"
+   ],
+   "duration": 4.157,
+   "start": 13.45,
+   "end": 17.607,
+   "start_frame": 323,
+   "end_frame": 423
+  },
+  {
+   "id": "s2_blue_pictures",
+   "scene": 2,
+   "speaker": "BLUE WORKER",
+   "text": "Pictures going to Processing!",
+   "voice": "en-US-EmmaNeural",
+   "takes": [
+    "53441bd6-f0d6-4acd-8787-db5e2f0a282a"
+   ],
+   "fx": "worker",
+   "duration": 1.607,
+   "start": 17.95,
+   "end": 19.557,
+   "start_frame": 431,
+   "end_frame": 469
+  },
+  {
+   "id": "s3_cortex_compare",
+   "scene": 3,
+   "speaker": "CORTEX",
+   "text": "Compare it with the last picture. Where did the pattern go?",
+   "voice": "en-US-ChristopherNeural",
+   "speed": 1.05,
+   "takes": [
+    "f25fb7a0-35c9-4c5d-a8fb-c5a99ed7d3e9"
+   ],
+   "duration": 3.508,
+   "start": 20.25,
+   "end": 23.758,
+   "start_frame": 486,
+   "end_frame": 570
+  },
+  {
+   "id": "s3_green_pixels",
+   "scene": 3,
+   "speaker": "GREEN WORKERS",
+   "text": "Three pixels left! One pixel up!",
+   "voice": "en-US-EmmaNeural+en-US-AndrewNeural",
+   "takes": [
+    "eaa76aa4-af52-4b3c-a1ac-c802fa7c28b1",
+    "d08bd409-c05f-444e-9099-f43df11dfdb7"
+   ],
+   "fx": "chorus",
+   "duration": 1.896,
+   "start": 24.05,
+   "end": 25.946,
+   "start_frame": 577,
+   "end_frame": 623
+  },
+  {
+   "id": "s3_cortex_move",
+   "scene": 3,
+   "speaker": "CORTEX",
+   "text": "Then that's how far we moved. Volt, move the cursor!",
+   "voice": "en-US-ChristopherNeural",
+   "speed": 1.08,
+   "takes": [
+    "d95bedd8-e6a9-4ae3-a359-a51e9b471f42"
+   ],
+   "duration": 3.747,
+   "start": 26.35,
+   "end": 30.097,
+   "start_frame": 632,
+   "end_frame": 722
+  },
+  {
+   "id": "s4_red_switch",
+   "scene": 4,
+   "speaker": "RED WORKER",
+   "text": "Switch closed!",
+   "voice": "en-US-AndrewNeural",
+   "takes": [
+    "cf86e666-1e22-45a8-95b9-5fabcadc7e99"
+   ],
+   "fx": "worker",
+   "duration": 0.616,
+   "start": 31.15,
+   "end": 31.766,
+   "start_frame": 748,
+   "end_frame": 762
+  },
+  {
+   "id": "s4_bloop_click",
+   "scene": 4,
+   "speaker": "BLOOP",
+   "text": "CLICK! Click confirmed! Wait, was that a double-click?! Somebody tell me!",
+   "voice": "en-US-EricNeural",
+   "speed": 1.2,
+   "takes": [
+    "621808c6-73b8-4e5f-813f-bc9da2121123"
+   ],
+   "duration": 5.511,
+   "start": 32.0,
+   "end": 37.511,
+   "start_frame": 768,
+   "end_frame": 900
+  },
+  {
+   "id": "s4_volt_notourjob",
+   "scene": 4,
+   "speaker": "VOLT",
+   "text": "Not our job, Bloop. The computer decides that.",
+   "voice": "en-US-GuyNeural",
+   "speed": 0.95,
+   "takes": [
+    "d11b4078-c59c-4050-a04d-58d4c9376574"
+   ],
+   "duration": 4.872,
+   "start": 38.1,
+   "end": 42.972,
+   "start_frame": 914,
+   "end_frame": 1031
+  },
+  {
+   "id": "s5_volt_report",
+   "scene": 5,
+   "speaker": "VOLT",
+   "text": "Movement, clicks, pack it all into one report and down the cable. Hundreds of times a second, people!",
+   "voice": "en-US-GuyNeural",
+   "speed": 1.08,
+   "takes": [
+    "0523734c-6245-442c-a6bf-0c0895abc7fb"
+   ],
+   "duration": 6.011,
+   "start": 43.6,
+   "end": 49.611,
+   "start_frame": 1046,
+   "end_frame": 1191
+  },
+  {
+   "id": "s5_orange_sent",
+   "scene": 5,
+   "speaker": "ORANGE WORKERS",
+   "text": "Report sent! Report sent! Report sent!",
+   "voice": "en-US-EmmaNeural+en-US-AndrewNeural",
+   "takes": [
+    "5fc0ff7a-1337-4881-be43-a32c6f4646fb",
+    "2908fb14-bae3-4d32-a213-f64d0fdde464"
+   ],
+   "fx": "chorus",
+   "duration": 2.401,
+   "start": 49.85,
+   "end": 52.251,
+   "start_frame": 1196,
+   "end_frame": 1254
+  },
+  {
+   "id": "s6_lumo_fast",
+   "scene": 6,
+   "speaker": "LUMO",
+   "text": "Pictures changing too fast!",
+   "voice": "en-US-BrianNeural",
+   "speed": 1.2,
+   "takes": [
+    "761d3d09-7fdd-4a3f-ab51-0210caec2905"
+   ],
+   "duration": 1.294,
+   "start": 52.85,
+   "end": 54.144,
+   "start_frame": 1268,
+   "end_frame": 1299
+  },
+  {
+   "id": "s6_zippy_hold",
+   "scene": 6,
+   "speaker": "ZIPPY",
+   "text": "Hold that light!",
+   "voice": "en-US-AnaNeural",
+   "speed": 1.2,
+   "takes": [
+    "e315d818-4741-4af4-b251-a762635646ad"
+   ],
+   "duration": 0.675,
+   "start": 54.05,
+   "end": 54.725,
+   "start_frame": 1297,
+   "end_frame": 1313
+  },
+  {
+   "id": "s6_cortex_recalc",
+   "scene": 6,
+   "speaker": "CORTEX",
+   "text": "Recalculating!",
+   "voice": "en-US-ChristopherNeural",
+   "speed": 1.15,
+   "takes": [
+    "27dcdcb4-76bc-4e4a-a6ba-602af64224a7"
+   ],
+   "duration": 0.741,
+   "start": 54.8,
+   "end": 55.541,
+   "start_frame": 1315,
+   "end_frame": 1333
+  },
+  {
+   "id": "s6_bloop_attack",
+   "scene": 6,
+   "speaker": "BLOOP",
+   "text": "Are we under attack?!",
+   "voice": "en-US-EricNeural",
+   "speed": 1.25,
+   "takes": [
+    "875b036f-dd6d-461f-8fbe-e7f475a34084"
+   ],
+   "duration": 1.652,
+   "start": 55.55,
+   "end": 57.202,
+   "start_frame": 1333,
+   "end_frame": 1373
+  },
+  {
+   "id": "s6_volt_relax",
+   "scene": 6,
+   "speaker": "VOLT",
+   "text": "Relax, everyone. He just lost the cursor again.",
+   "voice": "en-US-GuyNeural",
+   "speed": 0.92,
+   "takes": [
+    "2aa6fe22-e777-4309-ad72-ea1af0a84020"
+   ],
+   "duration": 4.846,
+   "start": 57.75,
+   "end": 62.596,
+   "start_frame": 1386,
+   "end_frame": 1502
+  }
+ ]
+}
