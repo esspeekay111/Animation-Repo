@@ -235,9 +235,16 @@ def events(W, t, shot):
     press = 0.0
     for tc in [30.95] + ([55.6 + k * 0.33 for k in range(6)] if t > 55 else []):
         if tc - 0.06 < t < tc + 0.35:
-            press = max(press, smooth((t - (tc - 0.06)) / 0.06) * (1 - smooth((t - tc - 0.15) / 0.2)))
+            press = max(press, smooth((t - (tc - 0.02)) / 0.04) * (1 - smooth((t - tc - 0.15) / 0.2)))
+    # the first click: the post winds up off the plunger, then slams down (accelerating) at 30.95
+    gap = 0.0
+    if 30.3 < t < 30.83:
+        gap = 1.8 * smooth((t - 30.3) / 0.4)
+    elif 30.83 <= t < 30.95:
+        u = (t - 30.83) / 0.12
+        gap = 1.8 * (1 - u * u)
     W['plungers'][0].location.z = Wd.SW_TOP + 0.6 - 0.45 * press
-    W['actuators'][0].location.z = Wd.SW_TOP + 1.3 + 7.0 - 0.45 * press
+    W['actuators'][0].location.z = Wd.SW_TOP + 1.3 + 7.0 - 0.45 * press + gap
     alarm = 1.0 if (30.95 < t < 37.6 and int(t * 4) % 2 == 0) or (t > 55.5 and int(t * 6) % 2 == 0) else 0.0
     W['alarm_mat'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.5 + 25 * alarm
     W['alarm_light'].data.energy = 600 * alarm
@@ -277,6 +284,12 @@ def camera(cam, t, shot, cast):
         k = 0.06 * sh
         loc += Vector((k * wobble(t, 1, 6), k * wobble(t, 2, 5.5), k * wobble(t, 3, 6.5)))
         tgt += Vector((k * 1.5 * wobble(t, 4, 7), 0, k * 1.5 * wobble(t, 5, 6.2)))
+    # impact jolt when the button slams the switch
+    if 30.95 < t < 31.7:
+        d = t - 30.95
+        j = math.exp(-d * 7) * math.cos(d * 48)
+        loc.z += 0.16 * j
+        tgt.z += 0.10 * j
     cam.location = loc
     Wd.look_at(cam, tgt)
     cam.data.lens = lens
