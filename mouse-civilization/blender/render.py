@@ -41,7 +41,7 @@ def finger(t):
     contact = Vector((-14.2, 34.2, 29.3))
     k = SH.smooth(t / 1.85)
     press = 0.5 * SH.smooth((t - 1.85) / 0.25)
-    W['finger'].location = contact + Vector((-6, 14, 55)) * (1 - k) - Vector((-0.28, 0.27, 0.92)) * press
+    W['finger'].location = contact + Vector((-3, 8, 24)) * (1 - k) - Vector((-0.28, 0.27, 0.92)) * press
     W['finger'].rotation_euler = (math.radians(35), 0, math.radians(-12))
 
 
