@@ -57,7 +57,7 @@ SHOTS = [
          fstop=2.8, focus=(-2, -6, 0.5), mode='run', note='Workers run to their stations: "Positions!"'),
     dict(id='2A', start=8.6, end=13.3, cam=[(0, (-3.4, -11.2, 3.0), (-4.8, -7.4, 2.6), 35), (1, (-3.8, -10.2, 2.9), (-4.8, -7.4, 2.6), 35)],
          fstop=1.4, focus='zippy', leaders=['zippy'], note='Zippy switches on the LED'),
-    dict(id='2B', start=13.3, end=17.8, cam=[(0, (-1.6, -9.6, 4.3), (1.4, -1.5, 4.6), 26), (1, (-1.2, -8.9, 4.2), (1.4, -1.5, 4.6), 26)],
+    dict(id='2B', start=13.3, end=17.8, cam=[(0, (-0.3, -6.4, 3.4), (0.6, -3.6, 3.3), 35), (1, (-1.6, -9.6, 4.3), (1.4, -1.5, 4.6), 26)],
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo films the desk: wood grain, a crumb'),
     dict(id='2C', start=17.8, end=19.9, cam=[(0, (-2.4, -2.2, 2.3), (-8, -1.6, 0.8), 28), (1, (-6.0, -2.4, 2.3), (-11.5, -2.3, 0.9), 28)],
          fstop=1.6, focus=(-5, -1.6, 0.8), note='Pictures ride the conveyor to Processing'),
