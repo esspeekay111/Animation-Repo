@@ -59,7 +59,7 @@ SHOTS = [
          fstop=1.4, focus='zippy', leaders=['zippy'], note='Zippy switches on the LED'),
     dict(id='2B', start=13.3, end=17.8, cam=[(0, (-1.6, -9.6, 4.3), (1.4, -1.5, 4.6), 26), (1, (-1.2, -8.9, 4.2), (1.4, -1.5, 4.6), 26)],
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo films the desk: wood grain, a crumb'),
-    dict(id='2C', start=17.8, end=19.9, cam=[(0, (-2.4, -2.8, 1.9), (-8, -1.6, 0.8), 28), (1, (-6.0, -2.9, 1.9), (-11.5, -2.3, 0.9), 28)],
+    dict(id='2C', start=17.8, end=19.9, cam=[(0, (-2.4, -2.2, 2.3), (-8, -1.6, 0.8), 28), (1, (-6.0, -2.4, 2.3), (-11.5, -2.3, 0.9), 28)],
          fstop=1.6, focus=(-5, -1.6, 0.8), note='Pictures ride the conveyor to Processing'),
     dict(id='3A', start=19.9, end=24.0, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-11.5, -19.5, 7.2), (-18, -7, 4.0), 28)],
          fstop=2.8, focus=(-18, -9, 3), leaders=['cortex'], note='Processing centre, Cortex compares pictures'),
