@@ -1,0 +1,82 @@
+"""Colour-coded subtitles (one colour per department) for the 1080x1920 master.
+
+Each line is split into short phrases at punctuation; phrase times are proportional to their
+length inside the line's audio span. Writes mouse.ass (burned in by the master) and mouse_en.srt.
+"""
+import json, os, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+dlg = json.load(open(os.path.join(HERE, '..', 'voice', 'dialogue.json')))
+# ASS colours are &HBBGGRR
+STYLE = {'VOLT': ('Volt', '&H0028A0FF'), 'LUMO': ('Lumo', '&H00FFA85A'), 'ZIPPY': ('Zippy', '&H0030DCFF'),
+         'CORTEX': ('Cortex', '&H0050DC6E'), 'BLOOP': ('Bloop', '&H005050FF'), 'BLUE WORKER': ('Lumo', '&H00FFC890'),
+         'GREEN WORKERS': ('Cortex', '&H0090F0A0'), 'RED WORKER': ('Bloop', '&H008080FF'), 'ORANGE WORKERS': ('Volt', '&H0070C0FF'),
+         'WORKERS': ('Workers', '&H00F0F0F0')}
+
+
+def phrases(text):
+    parts = [p.strip() for p in re.split(r'(?<=[!?.…:,])\s+', text) if p.strip()]
+    out, cur = [], ''
+    for p in parts:
+        if cur and len(cur) + len(p) + 1 > 34:
+            out.append(cur)
+            cur = p
+        else:
+            cur = (cur + ' ' + p).strip()
+    if cur:
+        out.append(cur)
+    return out
+
+
+def ts_ass(t):
+    return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
+
+
+def ts_srt(t):
+    ms = int(round(t * 1000))
+    return f'{ms // 3600000:02d}:{ms % 3600000 // 60000:02d}:{ms % 60000 // 1000:02d},{ms % 1000:03d}'
+
+
+events = []
+for ln in dlg['lines']:
+    ph = phrases(ln['text'])
+    span = ln['end'] - ln['start']
+    total = sum(len(p) for p in ph)
+    t = ln['start']
+    for p in ph:
+        d = span * len(p) / total
+        events.append((t, t + d, ln['speaker'], p))
+        t += d
+# never overlap two subtitles: trim each to the next start (scene 6 overlaps)
+events.sort()
+fixed = []
+for i, (a, b, sp, p) in enumerate(events):
+    if i + 1 < len(events):
+        b = min(b + 0.15, events[i + 1][0])
+    fixed.append((a, max(a + 0.35, b), sp, p))
+
+head = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Base,DejaVu Sans,62,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,70,70,520,1
+Style: Name,DejaVu Sans,40,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,1,0,1,4,1,2,70,70,600,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+lines = [head]
+srt = []
+for i, (a, b, sp, p) in enumerate(fixed):
+    name, col = STYLE.get(sp, ('', '&H00FFFFFF'))
+    label = sp.title()
+    lines.append(f'Dialogue: 0,{ts_ass(a)},{ts_ass(b)},Name,,0,0,0,,{{\\c{col}}}{label.upper()}\n')
+    lines.append(f'Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Base,,0,0,0,,{{\\c{col}}}{p}\n')
+    srt.append(f'{i + 1}\n{ts_srt(a)} --> {ts_srt(b)}\n{label}: {p}\n')
+open(os.path.join(HERE, 'mouse.ass'), 'w').write(''.join(lines))
+open(os.path.join(HERE, 'mouse_en.srt'), 'w').write('\n'.join(srt))
+print(len(fixed), 'subtitle events')

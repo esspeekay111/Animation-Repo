@@ -2,3 +2,5 @@ voice/tmp/
 blender/__pycache__/
 render/
 voice/dialogue_preview.wav
+audio/out/*.wav
+audio/out/*.npy

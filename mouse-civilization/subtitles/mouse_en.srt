@@ -1,0 +1,127 @@
+1
+00:00:02,350 --> 00:00:03,845
+Volt: Hand on the mouse!
+
+2
+00:00:03,845 --> 00:00:06,238
+Volt: All departments, positions!
+
+3
+00:00:06,300 --> 00:00:07,939
+Workers: Positions! Positions!
+
+4
+00:00:09,000 --> 00:00:10,395
+Zippy: Light on! Keep it low,
+
+5
+00:00:10,395 --> 00:00:13,271
+Zippy: so every bump on that desk throws a shadow!
+
+6
+00:00:13,450 --> 00:00:14,192
+Lumo: Camera rolling:
+
+7
+00:00:14,192 --> 00:00:15,924
+Lumo: thousands of pictures every second!
+
+8
+00:00:15,924 --> 00:00:17,757
+Lumo: Wood grain… a crumb… next picture!
+
+9
+00:00:17,950 --> 00:00:19,707
+Blue Worker: Pictures going to Processing!
+
+10
+00:00:20,250 --> 00:00:22,246
+Cortex: Compare it with the last picture.
+
+11
+00:00:22,246 --> 00:00:23,908
+Cortex: Where did the pattern go?
+
+12
+00:00:24,050 --> 00:00:26,096
+Green Workers: Three pixels left! One pixel up!
+
+13
+00:00:26,350 --> 00:00:28,481
+Cortex: Then that's how far we moved.
+
+14
+00:00:28,481 --> 00:00:30,247
+Cortex: Volt, move the cursor!
+
+15
+00:00:31,150 --> 00:00:31,916
+Red Worker: Switch closed!
+
+16
+00:00:32,000 --> 00:00:34,251
+Bloop: CLICK! Click confirmed! Wait,
+
+17
+00:00:34,251 --> 00:00:36,191
+Bloop: was that a double-click?!
+
+18
+00:00:36,191 --> 00:00:37,661
+Bloop: Somebody tell me!
+
+19
+00:00:38,100 --> 00:00:40,157
+Volt: Not our job, Bloop.
+
+20
+00:00:40,157 --> 00:00:43,122
+Volt: The computer decides that.
+
+21
+00:00:43,600 --> 00:00:44,643
+Volt: Movement, clicks,
+
+22
+00:00:44,643 --> 00:00:47,526
+Volt: pack it all into one report and down the cable.
+
+23
+00:00:47,526 --> 00:00:49,182
+Volt: Hundreds of times a second,
+
+24
+00:00:49,182 --> 00:00:49,761
+Volt: people!
+
+25
+00:00:49,850 --> 00:00:51,472
+Orange Workers: Report sent! Report sent!
+
+26
+00:00:51,472 --> 00:00:52,401
+Orange Workers: Report sent!
+
+27
+00:00:52,850 --> 00:00:54,050
+Lumo: Pictures changing too fast!
+
+28
+00:00:54,050 --> 00:00:54,800
+Zippy: Hold that light!
+
+29
+00:00:54,800 --> 00:00:55,550
+Cortex: Recalculating!
+
+30
+00:00:55,550 --> 00:00:57,352
+Bloop: Are we under attack?!
+
+31
+00:00:57,750 --> 00:00:59,436
+Volt: Relax, everyone.
+
+32
+00:00:59,436 --> 00:01:02,596
+Volt: He just lost the cursor again.

@@ -71,6 +71,48 @@ def noise_bump(m, scale=40.0, strength=0.15, dist=0.02, rough_var=0.0):
     return m
 
 
+def tread(m, scale=3.2, strength=0.3):
+    """Diamond tread-plate relief (two crossed wave bands, rotated 45 deg) + scuffed roughness."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Rotation'].default_value = (0, 0, math.radians(45))
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+    waves = []
+    for d in ('X', 'Y'):
+        w = nt.nodes.new('ShaderNodeTexWave')
+        w.wave_type = 'BANDS'
+        w.bands_direction = d
+        w.inputs['Scale'].default_value = scale
+        w.inputs['Distortion'].default_value = 0.0
+        nt.links.new(mp.outputs['Vector'], w.inputs['Vector'])
+        waves.append(w)
+    mul = nt.nodes.new('ShaderNodeMath')
+    mul.operation = 'MULTIPLY'
+    nt.links.new(waves[0].outputs['Fac'], mul.inputs[0])
+    nt.links.new(waves[1].outputs['Fac'], mul.inputs[1])
+    pw = nt.nodes.new('ShaderNodeMath')
+    pw.operation = 'POWER'
+    pw.inputs[1].default_value = 3.0
+    nt.links.new(mul.outputs['Value'], pw.inputs[0])
+    bump = nt.nodes.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = strength
+    bump.inputs['Distance'].default_value = 0.03
+    nt.links.new(pw.outputs['Value'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    n = nt.nodes.new('ShaderNodeTexNoise')
+    n.inputs['Scale'].default_value = 2.0
+    n.inputs['Detail'].default_value = 8
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['To Min'].default_value = 0.3
+    mr.inputs['To Max'].default_value = 0.6
+    nt.links.new(tc.outputs['Object'], n.inputs['Vector'])
+    nt.links.new(n.outputs['Fac'], mr.inputs['Value'])
+    nt.links.new(mr.outputs['Result'], b.inputs['Roughness'])
+    return m
+
+
 def image_mat(name, path, emit_k=0.0, rough=0.4, uv_obj=None, alpha=False):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -391,7 +433,7 @@ def build(exterior=True):
     M['dark'] = mat('Gunmetal', (0.1, 0.105, 0.12), metal=0.9, rough=0.35)
     M['white'] = mat('Connector', (0.92, 0.92, 0.9), rough=0.5)
     M['scaffold'] = noise_bump(mat('Scaffold', (0.55, 0.56, 0.6), metal=0.9, rough=0.4), scale=30, strength=0.05)
-    M['deck'] = noise_bump(mat('Deck plate', (0.2, 0.21, 0.23), metal=0.8, rough=0.45), scale=25, strength=0.08)
+    M['deck'] = tread(mat('Deck plate', (0.2, 0.21, 0.23), metal=0.8, rough=0.45))
 
     # board
     board = box((BW, BH, 1.6), (0, 0, -0.8), pcb, bevel=0.2, name='Board')
@@ -423,7 +465,7 @@ def build(exterior=True):
     frame.rotation_euler = (math.radians(-12), 0, 0)
     W['proj'] = []
     for i, (kind, n) in enumerate([('wood', 0), ('wood', 1), ('crumb', 2), ('crumb', 3), ('wood', 4), ('crumb', 5)]):
-        pm = image_mat(f'pic{i}', paint_picture(kind, n), emit_k=3.0, rough=0.6)
+        pm = image_mat(f'pic{i}', paint_picture(kind, n), emit_k=2.2, rough=0.6)
         pl = plane((5.0, 3.6), (0, -0.07, 0), pm, rot=(math.radians(90), 0, 0), name=f'ProjPic{i}', parent=frame)
         pl.hide_render = i != 0
         W['proj'].append(pl)
@@ -442,7 +484,7 @@ def build(exterior=True):
     W['belt'] = (c0 + Vector((0, 0, 0.85)), c1 + Vector((0, 0, 0.85)))
     W['tiles'] = []
     for k in range(9):
-        t = plane((0.7, 0.5), (0, 0, 0), image_mat(f'tile{k}', paint_picture('wood' if k % 3 else 'crumb', k % 6), emit_k=2.0), name=f'Tile{k}')
+        t = plane((0.7, 0.5), (0, 0, 0), image_mat(f'tile{k}', paint_picture('wood' if k % 3 else 'crumb', k % 6), emit_k=1.6), name=f'Tile{k}')
         W['tiles'].append(t)
 
     # ---------------- Illumination district
@@ -499,7 +541,7 @@ def build(exterior=True):
     def screen(loc, size, rot_z, kind, n, tilt=10):
         fr = box((size[0] + 0.12, 0.08, size[1] + 0.12), loc, M['dark'], bevel=0.02, name='ScreenFrame')
         fr.rotation_euler = (math.radians(-tilt), 0, rot_z)
-        pl = plane(size, (0, -0.045, 0), image_mat(f'scr{kind}{n}', paint_screen(kind, n), emit_k=2.2, rough=0.6), rot=(math.radians(90), 0, 0), name='Screen', parent=fr)
+        pl = plane(size, (0, -0.045, 0), image_mat(f'scr{kind}{n}', paint_screen(kind, n), emit_k=1.5, rough=0.6), rot=(math.radians(90), 0, 0), name='Screen', parent=fr)
         W['screens'].append(fr)
         return fr
     # desks with screens along the front edge of every level, workers face +Y (screens face the camera side)

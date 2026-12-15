@@ -1,0 +1,77 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Base,DejaVu Sans,62,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,70,70,520,1
+Style: Name,DejaVu Sans,40,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,1,0,1,4,1,2,70,70,600,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:02.35,0:00:03.85,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:02.35,0:00:03.85,Base,,0,0,0,,{\c&H0028A0FF}Hand on the mouse!
+Dialogue: 0,0:00:03.85,0:00:06.24,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:03.85,0:00:06.24,Base,,0,0,0,,{\c&H0028A0FF}All departments, positions!
+Dialogue: 0,0:00:06.30,0:00:07.94,Name,,0,0,0,,{\c&H00F0F0F0}WORKERS
+Dialogue: 1,0:00:06.30,0:00:07.94,Base,,0,0,0,,{\c&H00F0F0F0}Positions! Positions!
+Dialogue: 0,0:00:09.00,0:00:10.39,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
+Dialogue: 1,0:00:09.00,0:00:10.39,Base,,0,0,0,,{\c&H0030DCFF}Light on! Keep it low,
+Dialogue: 0,0:00:10.39,0:00:13.27,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
+Dialogue: 1,0:00:10.39,0:00:13.27,Base,,0,0,0,,{\c&H0030DCFF}so every bump on that desk throws a shadow!
+Dialogue: 0,0:00:13.45,0:00:14.19,Name,,0,0,0,,{\c&H00FFA85A}LUMO
+Dialogue: 1,0:00:13.45,0:00:14.19,Base,,0,0,0,,{\c&H00FFA85A}Camera rolling:
+Dialogue: 0,0:00:14.19,0:00:15.92,Name,,0,0,0,,{\c&H00FFA85A}LUMO
+Dialogue: 1,0:00:14.19,0:00:15.92,Base,,0,0,0,,{\c&H00FFA85A}thousands of pictures every second!
+Dialogue: 0,0:00:15.92,0:00:17.76,Name,,0,0,0,,{\c&H00FFA85A}LUMO
+Dialogue: 1,0:00:15.92,0:00:17.76,Base,,0,0,0,,{\c&H00FFA85A}Wood grain… a crumb… next picture!
+Dialogue: 0,0:00:17.95,0:00:19.71,Name,,0,0,0,,{\c&H00FFC890}BLUE WORKER
+Dialogue: 1,0:00:17.95,0:00:19.71,Base,,0,0,0,,{\c&H00FFC890}Pictures going to Processing!
+Dialogue: 0,0:00:20.25,0:00:22.25,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
+Dialogue: 1,0:00:20.25,0:00:22.25,Base,,0,0,0,,{\c&H0050DC6E}Compare it with the last picture.
+Dialogue: 0,0:00:22.25,0:00:23.91,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
+Dialogue: 1,0:00:22.25,0:00:23.91,Base,,0,0,0,,{\c&H0050DC6E}Where did the pattern go?
+Dialogue: 0,0:00:24.05,0:00:26.10,Name,,0,0,0,,{\c&H0090F0A0}GREEN WORKERS
+Dialogue: 1,0:00:24.05,0:00:26.10,Base,,0,0,0,,{\c&H0090F0A0}Three pixels left! One pixel up!
+Dialogue: 0,0:00:26.35,0:00:28.48,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
+Dialogue: 1,0:00:26.35,0:00:28.48,Base,,0,0,0,,{\c&H0050DC6E}Then that's how far we moved.
+Dialogue: 0,0:00:28.48,0:00:30.25,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
+Dialogue: 1,0:00:28.48,0:00:30.25,Base,,0,0,0,,{\c&H0050DC6E}Volt, move the cursor!
+Dialogue: 0,0:00:31.15,0:00:31.92,Name,,0,0,0,,{\c&H008080FF}RED WORKER
+Dialogue: 1,0:00:31.15,0:00:31.92,Base,,0,0,0,,{\c&H008080FF}Switch closed!
+Dialogue: 0,0:00:32.00,0:00:34.25,Name,,0,0,0,,{\c&H005050FF}BLOOP
+Dialogue: 1,0:00:32.00,0:00:34.25,Base,,0,0,0,,{\c&H005050FF}CLICK! Click confirmed! Wait,
+Dialogue: 0,0:00:34.25,0:00:36.19,Name,,0,0,0,,{\c&H005050FF}BLOOP
+Dialogue: 1,0:00:34.25,0:00:36.19,Base,,0,0,0,,{\c&H005050FF}was that a double-click?!
+Dialogue: 0,0:00:36.19,0:00:37.66,Name,,0,0,0,,{\c&H005050FF}BLOOP
+Dialogue: 1,0:00:36.19,0:00:37.66,Base,,0,0,0,,{\c&H005050FF}Somebody tell me!
+Dialogue: 0,0:00:38.10,0:00:40.16,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:38.10,0:00:40.16,Base,,0,0,0,,{\c&H0028A0FF}Not our job, Bloop.
+Dialogue: 0,0:00:40.16,0:00:43.12,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:40.16,0:00:43.12,Base,,0,0,0,,{\c&H0028A0FF}The computer decides that.
+Dialogue: 0,0:00:43.60,0:00:44.64,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:43.60,0:00:44.64,Base,,0,0,0,,{\c&H0028A0FF}Movement, clicks,
+Dialogue: 0,0:00:44.64,0:00:47.53,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:44.64,0:00:47.53,Base,,0,0,0,,{\c&H0028A0FF}pack it all into one report and down the cable.
+Dialogue: 0,0:00:47.53,0:00:49.18,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:47.53,0:00:49.18,Base,,0,0,0,,{\c&H0028A0FF}Hundreds of times a second,
+Dialogue: 0,0:00:49.18,0:00:49.76,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:49.18,0:00:49.76,Base,,0,0,0,,{\c&H0028A0FF}people!
+Dialogue: 0,0:00:49.85,0:00:51.47,Name,,0,0,0,,{\c&H0070C0FF}ORANGE WORKERS
+Dialogue: 1,0:00:49.85,0:00:51.47,Base,,0,0,0,,{\c&H0070C0FF}Report sent! Report sent!
+Dialogue: 0,0:00:51.47,0:00:52.40,Name,,0,0,0,,{\c&H0070C0FF}ORANGE WORKERS
+Dialogue: 1,0:00:51.47,0:00:52.40,Base,,0,0,0,,{\c&H0070C0FF}Report sent!
+Dialogue: 0,0:00:52.85,0:00:54.05,Name,,0,0,0,,{\c&H00FFA85A}LUMO
+Dialogue: 1,0:00:52.85,0:00:54.05,Base,,0,0,0,,{\c&H00FFA85A}Pictures changing too fast!
+Dialogue: 0,0:00:54.05,0:00:54.80,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
+Dialogue: 1,0:00:54.05,0:00:54.80,Base,,0,0,0,,{\c&H0030DCFF}Hold that light!
+Dialogue: 0,0:00:54.80,0:00:55.55,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
+Dialogue: 1,0:00:54.80,0:00:55.55,Base,,0,0,0,,{\c&H0050DC6E}Recalculating!
+Dialogue: 0,0:00:55.55,0:00:57.35,Name,,0,0,0,,{\c&H005050FF}BLOOP
+Dialogue: 1,0:00:55.55,0:00:57.35,Base,,0,0,0,,{\c&H005050FF}Are we under attack?!
+Dialogue: 0,0:00:57.75,0:00:59.44,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:57.75,0:00:59.44,Base,,0,0,0,,{\c&H0028A0FF}Relax, everyone.
+Dialogue: 0,0:00:59.44,0:01:02.60,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:59.44,0:01:02.60,Base,,0,0,0,,{\c&H0028A0FF}He just lost the cursor again.

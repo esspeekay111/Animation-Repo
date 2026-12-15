@@ -86,11 +86,29 @@ elif MODE == 'at':
         t1 = time.time()
         render_to(os.path.join(ROOT, 'test', f'at_{t:.2f}.png'))
         print(f'{s["id"]} t={t:.2f} {time.time() - t1:.0f}s', flush=True)
-else:
-    out = os.path.join(ROOT, 'frames')
+elif MODE == 'anim':
+    # motion preview: every 2nd frame, small and fast (pct/spp from the command line)
+    out = os.path.join(ROOT, 'anim')
     os.makedirs(out, exist_ok=True)
     for s in sel:
         f0, f1 = int(round(s['start'] * SH.FPS)), int(round(s['end'] * SH.FPS))
+        for f in range(f0, f1, 2):
+            p = os.path.join(out, f'{f:05d}.png')
+            if os.path.exists(p):
+                continue
+            setup(f / SH.FPS)
+            render_to(p)
+        print(f'{s["id"]} anim done', flush=True)
+else:
+    out = os.path.join(ROOT, 'frames')
+    os.makedirs(out, exist_ok=True)
+    hook = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checkpoint.sh')
+    for s in sel:
+        f0, f1 = int(round(s['start'] * SH.FPS)), int(round(s['end'] * SH.FPS))
+        seg = os.path.join(ROOT, '..', 'segments', f'{s["id"]}.mp4')
+        if os.path.exists(seg):
+            print(f'{s["id"]} already checkpointed', flush=True)
+            continue
         for f in range(f0, f1):
             p = os.path.join(out, f'{f:05d}.png')
             if os.path.exists(p):
@@ -99,3 +117,7 @@ else:
             t1 = time.time()
             render_to(p)
             print(f'{s["id"]} frame {f} {time.time() - t1:.0f}s', flush=True)
+        print(f'{s["id"]} shot done', flush=True)
+        if os.path.exists(hook):
+            import subprocess
+            subprocess.run(['bash', hook, s['id'], str(f0), str(f1)], check=False)
