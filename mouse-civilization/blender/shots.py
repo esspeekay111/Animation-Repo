@@ -50,7 +50,7 @@ def wobble(t, seed, f=1.0):
 # cam: list of keys (time_in_shot_fraction, location, target, lens); fstop; focus: point or leader name
 SHOTS = [
     dict(id='1A', start=0.0, end=2.4, ext=True, cam=[(0, (-78, 100, 26), (-10, 24, 12), 48), (1, (-70, 92, 24), (-11, 26, 14), 52)],
-         fstop=4.0, focus=(-12, 32, 22), note='Outside: a fingertip lands on the mouse'),
+         fstop=4.0, focus=(-12, 32, 22), key=2.05, note='Outside: a fingertip lands on the mouse'),
     dict(id='1B', start=2.4, end=6.2, cam=[(0, (-2, -24, 22), (-3, -2, 0), 16), (1, (-7, -19, 13), (-7, -4, 1), 18)],
          fstop=2.8, focus=(-5, -5, 0), mode='run', note='Inside: the whole civilization wakes up (Volt on the PA)'),
     dict(id='1C', start=6.2, end=8.6, cam=[(0, (-1, -17, 6.5), (-2, -4, 0.5), 24), (1, (2, -17, 6.0), (0, -4, 0.5), 24)],
@@ -59,7 +59,7 @@ SHOTS = [
          fstop=1.4, focus='zippy', leaders=['zippy'], note='Zippy switches on the LED'),
     dict(id='2B', start=13.3, end=17.8, cam=[(0, (-1.6, -9.6, 4.3), (1.4, -1.5, 4.6), 26), (1, (-1.2, -8.9, 4.2), (1.4, -1.5, 4.6), 26)],
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo films the desk: wood grain, a crumb'),
-    dict(id='2C', start=17.8, end=19.9, cam=[(0, (0.5, -3.4, 1.6), (-6, -1.6, 0.8), 28), (1, (-3.5, -3.9, 1.7), (-9, -2.2, 0.9), 28)],
+    dict(id='2C', start=17.8, end=19.9, cam=[(0, (-2.4, -2.8, 1.9), (-8, -1.6, 0.8), 28), (1, (-6.0, -2.9, 1.9), (-11.5, -2.3, 0.9), 28)],
          fstop=1.6, focus=(-5, -1.6, 0.8), note='Pictures ride the conveyor to Processing'),
     dict(id='3A', start=19.9, end=24.0, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-11.5, -19.5, 7.2), (-18, -7, 4.0), 28)],
          fstop=2.8, focus=(-18, -9, 3), leaders=['cortex'], note='Processing centre, Cortex compares pictures'),
@@ -75,8 +75,8 @@ SHOTS = [
          fstop=1.4, focus='volt', leaders=['volt'], note='Volt, calm: "Not our job, Bloop."'),
     dict(id='5A', start=43.3, end=49.7, cam=[(0, (24, -22, 7), (12, -11, 1.5), 22), (1, (21, -16, 5.0), (15.5, -9, 2.2), 26)],
          fstop=2.8, focus=(14, -11, 1), leaders=['volt'], note='Communication: packets packed and sent down the cable'),
-    dict(id='5B', start=49.7, end=52.5, cam=[(0, (17.5, -17.8, 2.2), (5, -28, 1.0), 22), (1, (17.0, -18.2, 2.0), (4, -30, 1.0), 22)],
-         fstop=2.0, focus=(10, -18, 1), mode='cheer_comms', note='"Report sent! Report sent!"'),
+    dict(id='5B', start=49.7, end=52.5, cam=[(0, (5.5, -27, 3.2), (9.5, -14, 1.2), 24), (1, (6.0, -25.5, 3.0), (9.5, -14, 1.4), 24)],
+         fstop=2.0, focus=(9, -17, 1), mode='cheer_comms', note='"Report sent! Report sent!"'),
     dict(id='6A', start=52.5, end=53.9, cam=[(0, (1.8, -6.6, 3.7), (0.9, -3.5, 3.5), 35), (1, (1.7, -6.3, 3.7), (0.9, -3.5, 3.5), 35)],
          fstop=1.4, focus='lumo', mode='panic', shake=1.0, leaders=['lumo'], note='Chaos: pictures changing too fast'),
     dict(id='6B', start=53.9, end=54.75, cam=[(0, (-3.9, -9.8, 2.6), (-4.7, -7.5, 2.5), 35), (1, (-3.9, -9.6, 2.6), (-4.7, -7.5, 2.5), 35)],
@@ -100,7 +100,7 @@ def shot_at(t):
 
 def key_time(s):
     """storyboard frame: a speaking moment near the middle of the shot."""
-    return s['start'] + (s['end'] - s['start']) * 0.55
+    return s.get('key', s['start'] + (s['end'] - s['start']) * 0.55)
 
 
 # ------------------------------------------------------------------ cast
