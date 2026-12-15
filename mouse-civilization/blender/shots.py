@@ -61,7 +61,7 @@ SHOTS = [
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo films the desk: wood grain, a crumb'),
     dict(id='2C', start=17.8, end=19.9, cam=[(0, (-2.4, -2.2, 2.3), (-8, -1.6, 0.8), 28), (1, (-6.0, -2.4, 2.3), (-11.5, -2.3, 0.9), 28)],
          fstop=1.6, focus=(-5, -1.6, 0.8), note='Pictures ride the conveyor to Processing'),
-    dict(id='3A', start=19.9, end=24.0, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-11.5, -19.5, 7.2), (-18, -7, 4.0), 28)],
+    dict(id='3A', start=19.9, end=24.0, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-13.0, -16.5, 6.6), (-18, -7.2, 4.6), 30)],
          fstop=2.8, focus=(-18, -9, 3), leaders=['cortex'], note='Processing centre, Cortex compares pictures'),
     dict(id='3B', start=24.0, end=26.3, cam=[(0, (-19.1, -16.3, 1.45), (-18, -13.2, 0.85), 32), (1, (-18.9, -15.9, 1.4), (-18, -13.2, 0.85), 32)],
          fstop=1.4, focus=(-18, -14.0, 0.7), note='Green workers: "Three pixels left! One pixel up!"'),
