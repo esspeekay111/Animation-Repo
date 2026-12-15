@@ -430,7 +430,7 @@ def build(exterior=True):
     for side in (-1, 1):
         cyl(0.08, 3.2, (sx + 0.3 + side * 2.5, sy + 3.7, SENSOR_TOP + 1.6), M['scaffold'], verts=8)
     # picture conveyor from the sensor to the processing centre
-    c0, c1 = Vector((sx - 4.0, sy - 3.8, 0.0)), Vector((MCU[0] + 5.5, MCU[1] + 1.5, 0.0))
+    c0, c1 = Vector((sx - 4.8, sy + 0.5, 0.0)), Vector((MCU[0] + 7.0, MCU[1] + 4.5, 0.0))
     d = c1 - c0
     L = d.length
     ang = math.atan2(d.y, d.x)
@@ -464,7 +464,7 @@ def build(exterior=True):
         cyl(0.07, 1.8, (lx + math.cos(a) * 2.45, ly + math.sin(a) * 2.45, 0.9), M['scaffold'], verts=8)
     W['mirrors'] = []
     mirror = mat('Mirror', (0.95, 0.95, 0.95), metal=1, rough=0.04)
-    for k, a in enumerate((0.5, 2.2, 3.9, 5.3)):
+    for k, a in enumerate((0.0, 3.4, 4.2, 5.4)):
         px, py = lx + math.cos(a) * 4.5, ly + math.sin(a) * 4.5
         cyl(0.07, 1.4, (px, py, 0.7), M['scaffold'], verts=8)
         m = box((1.6, 0.06, 1.2), (px, py, 1.9), mirror, bevel=0.03, name=f'Mirror{k}')
@@ -544,8 +544,8 @@ def build(exterior=True):
     piv.rotation_euler = (math.radians(90), math.radians(-50), 0)
     W['needle_pivot'] = piv
     W['alarm_mat'] = mat('Alarm', (0.9, 0.05, 0.03), rough=0.2, emit=(1, 0.06, 0.03), k=0.5)
-    sphere(0.45, (sx_ + 2.5, sy_ - 2.2, SW_TOP + 0.4), W['alarm_mat'], name='AlarmLamp')
-    bpy.ops.object.light_add(type='POINT', location=(sx_ + 2.5, sy_ - 2.2, SW_TOP + 1.2))
+    sphere(0.28, (sx_ + 5.5, sy_ - 2.3, SW_TOP + 0.28), W['alarm_mat'], name='AlarmLamp')
+    bpy.ops.object.light_add(type='POINT', location=(sx_ + 5.5, sy_ - 2.3, SW_TOP + 1.0))
     W['alarm_light'] = bpy.context.object
     W['alarm_light'].data.energy = 0
     W['alarm_light'].data.color = (1, 0.08, 0.04)

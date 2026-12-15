@@ -323,7 +323,7 @@ def layout(W):
     cx, cy = lx + 3.2, ly - 3.0
     add('illum', (cx - 0.9, cy - 0.9), 0.0, (cx, cy), 'crank')
     add('illum', (cx + 0.9, cy - 0.6), 0.0, (cx, cy), 'crank')
-    loop_l = [(x, y) for x, y in ring(lx, ly, 6.2, 10)]
+    loop_l = [(x, ly + (y - ly) * 0.65) for x, y in ring(lx, ly, 5.0, 10)]
     for k in range(6):
         add('illum', None, 0.0, None, 'walk', path=loop_l, s0=k * 6.5, speed=0.9)
     # --- Processing (36): two at every desk, walkers on the ground floor, watchers at the big screen
