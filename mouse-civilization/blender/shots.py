@@ -205,7 +205,7 @@ class Cast:
 # ------------------------------------------------------------------ world events
 def events(W, t, shot):
     # LED: off-ish until "Light on!", then bright; flickers in the chaos
-    on = 0.25 + 0.75 * smooth((t - 9.05) / 0.25)
+    on = 0.06 + 0.94 * smooth((t - 9.05) / 0.25)
     if t >= 52.5:
         on = 0.6 + 0.4 * abs(wobble(t, 3, 9))
     W['led_light'].data.energy = 2.5e3 * on * (1.0 if t > 9.05 else 0.6)
