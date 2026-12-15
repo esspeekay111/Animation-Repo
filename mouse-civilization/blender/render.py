@@ -2,6 +2,7 @@
 #   python3 render.py key  [pct] [spp] [shots]   -> render/board/<shot>.png (one frame per shot)
 #   python3 render.py all  [pct] [spp] [shots]   -> render/frames/<frame>.png (every frame, resumable)
 #   python3 render.py at   [pct] [spp] <t1,t2..> -> render/test/at_<t>.png
+# an optional 5th argument is a time budget in minutes: 'all' stops cleanly (resumable) once it is used up.
 # shots: comma list of shot ids, or 'all'.
 import math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +16,7 @@ MODE = sys.argv[1]
 PCT = int(sys.argv[2]) if len(sys.argv) > 2 else 50
 SPP = int(sys.argv[3]) if len(sys.argv) > 3 else 16
 SEL = sys.argv[4] if len(sys.argv) > 4 else 'all'
+BUDGET = float(sys.argv[5]) * 60 if len(sys.argv) > 5 else 0   # minutes of rendering before a clean exit (0 = no limit)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'render'))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -113,6 +115,9 @@ else:
             p = os.path.join(out, f'{f:05d}.png')
             if os.path.exists(p):
                 continue
+            if BUDGET and time.time() - t0 > BUDGET:
+                print('budget reached', flush=True)
+                sys.exit(0)
             setup(f / SH.FPS)
             t1 = time.time()
             render_to(p)
