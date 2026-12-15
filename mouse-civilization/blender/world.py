@@ -498,6 +498,7 @@ def build(exterior=True):
     W['led_light'].data.energy = 2.5e3
     W['led_light'].data.color = (1.0, 0.12, 0.06)
     W['led_light'].data.shadow_soft_size = 1.2
+    W['led_light'].visible_camera = False
     W['led_mat'] = M['led']
     torus(2.6, 0.08, (lx, ly, 1.8), M['scaffold'], name='LEDring')
     cyl(2.5, 0.1, (lx, ly, 1.75), M['deck'], name='LEDdeck', verts=48)
@@ -592,6 +593,7 @@ def build(exterior=True):
     W['alarm_light'].data.energy = 0
     W['alarm_light'].data.color = (1, 0.08, 0.04)
     W['alarm_light'].data.shadow_soft_size = 0.6
+    W['alarm_light'].visible_camera = False
 
     # ---------------- Scroll wheel
     ex, ey = ENC
@@ -710,6 +712,7 @@ def build(exterior=True):
         l.data.energy = energy
         l.data.color = color
         l.data.shadow_soft_size = size
+        l.visible_camera = False  # a lamp, not a glowing ball in the shot
         return l
     W['dept_lights']['sensor'] = point((SENSOR[0] - 1, SENSOR[1] - 6, 7), 6e3, (0.55, 0.75, 1.0), 2.0, 'SensorLamp')
     W['dept_lights']['processing'] = point((MCU[0] + 1, MCU[1] - 8, 8), 7.5e3, (0.6, 1.0, 0.65), 2.5, 'ProcLamp')
