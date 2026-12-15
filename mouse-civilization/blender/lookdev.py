@@ -231,7 +231,7 @@ clear = mat('Clear plastic', (0.95, 0.97, 1.0), rough=0.03, trans=1, ior=1.49)
 red_led = mat('LED epoxy', (1.0, 0.25, 0.2), rough=0.05, trans=0.9, ior=1.5, emit=(1.0, 0.08, 0.04), emit_k=6)
 sw_body = mat('Switch body', (0.03, 0.03, 0.035), rough=0.45)
 sw_plunger = mat('Switch plunger', (0.75, 0.08, 0.06), rough=0.35)
-white_plastic = mat('Shell interior', (0.78, 0.78, 0.8), rough=0.55, sss=0.15)
+white_plastic = mat('Shell interior', (0.32, 0.33, 0.35), rough=0.6, sss=0.1)
 rubber = mat('Rubber', (0.05, 0.05, 0.055), rough=0.8)
 res_body = mat('Resistor', (0.02, 0.02, 0.02), rough=0.4)
 cap_body = mat('Capacitor', (0.55, 0.42, 0.28), rough=0.45)
@@ -252,7 +252,7 @@ box((0.3 * MM, 0.3 * MM, 2.5 * MM), (lx - 0.8 * MM, ly, 0.0), tin)
 box((0.3 * MM, 0.3 * MM, 2.5 * MM), (lx + 0.8 * MM, ly, 0.0), tin)
 bpy.ops.object.light_add(type='POINT', location=(lx, ly, 2.2 * MM))
 led_light = bpy.context.object
-led_light.data.energy = 0.08
+led_light.data.energy = 0.04
 led_light.data.color = (1.0, 0.12, 0.06)
 led_light.data.shadow_soft_size = 1.2 * MM
 # microswitches (left/right buttons)
@@ -329,13 +329,13 @@ for k in range(24):
 # ------------------------------------------------------------------ light, camera, render
 bpy.ops.object.light_add(type='AREA', location=(4 * MM, 14 * MM, 30 * MM))
 key = bpy.context.object
-key.data.energy = 2.2
+key.data.energy = 0.22
 key.data.size = 14 * MM
 key.data.color = (1.0, 0.94, 0.86)
 key.rotation_euler = (math.radians(25), 0, 0)
 bpy.ops.object.light_add(type='AREA', location=(-18 * MM, -10 * MM, 12 * MM))
 rim = bpy.context.object
-rim.data.energy = 0.5
+rim.data.energy = 0.06
 rim.data.size = 10 * MM
 rim.data.color = (0.55, 0.75, 1.0)
 rim.rotation_euler = (math.radians(60), math.radians(-40), 0)
@@ -344,16 +344,16 @@ w.use_nodes = True
 w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.01, 0.012, 0.016, 1)
 sc.world = w
 
-bpy.ops.object.camera_add(location=(13 * MM, -19 * MM, 6.5 * MM))
+bpy.ops.object.camera_add(location=(9 * MM, -21 * MM, 4.2 * MM))
 cam = bpy.context.object
 sc.camera = cam
-target = Vector(((SENSOR[0] - 1) * MM, (SENSOR[1] + 1) * MM, 1.5 * MM))
+target = Vector(((SENSOR[0] - 0.5) * MM, (SENSOR[1] - 4.5) * MM, 1.6 * MM))
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
 cam.data.lens = 24
 cam.data.sensor_width = 36
 cam.data.dof.use_dof = True
 cam.data.dof.focus_distance = (target - cam.location).length
-cam.data.dof.aperture_fstop = 8.0
+cam.data.dof.aperture_fstop = 22.0
 cam.data.clip_start = 0.5 * MM
 
 sc.render.engine = 'CYCLES'
@@ -373,6 +373,7 @@ sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
 sc.render.resolution_percentage = PCT
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
+sc.view_settings.exposure = -0.3
 sc.render.filepath = OUT
 sc.render.image_settings.file_format = 'PNG'
 t1 = time.time()
