@@ -732,8 +732,8 @@ def build(exterior=True):
         fing.location = (-12, 120, 60)
         W['finger'] = fing
         # the room light: big warm softbox + cool window fill (exterior only, hidden from the interior by the shell)
-        W['room_lights'] = [area((-160, -120, 260), 220, 3.2e9, (1.0, 0.9, 0.78), (0, 0, 0), 'RoomKey'),
-                            area((240, 160, 140), 260, 9e8, (0.7, 0.8, 1.0), (0, 0, 0), 'RoomFill')]
+        W['room_lights'] = [area((-160, 60, 260), 220, 2.0e6, (1.0, 0.9, 0.78), (0, 0, 0), 'RoomKey'),
+                            area((240, 160, 140), 260, 6e5, (0.7, 0.8, 1.0), (0, 0, 0), 'RoomFill')]
     world = bpy.data.worlds.new('w')
     world.use_nodes = True
     world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.02, 0.022, 0.026, 1)

@@ -49,7 +49,7 @@ def wobble(t, seed, f=1.0):
 # ------------------------------------------------------------------ shots
 # cam: list of keys (time_in_shot_fraction, location, target, lens); fstop; focus: point or leader name
 SHOTS = [
-    dict(id='1A', start=0.0, end=2.4, ext=True, cam=[(0, (-62, 112, 2), (-12, 30, 18), 55), (1, (-56, 104, 3), (-12, 30, 20), 60)],
+    dict(id='1A', start=0.0, end=2.4, ext=True, cam=[(0, (-78, 100, 26), (-10, 24, 12), 48), (1, (-70, 92, 24), (-11, 26, 14), 52)],
          fstop=4.0, focus=(-12, 32, 22), note='Outside: a fingertip lands on the mouse'),
     dict(id='1B', start=2.4, end=6.2, cam=[(0, (-2, -24, 22), (-3, -2, 0), 16), (1, (-7, -19, 13), (-7, -4, 1), 18)],
          fstop=2.8, focus=(-5, -5, 0), mode='run', note='Inside: the whole civilization wakes up (Volt on the PA)'),
