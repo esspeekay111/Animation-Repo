@@ -112,7 +112,7 @@ SHOTS = [
     dict(id='2Z', start=w('n2_led', 'optical', 1), end=S_['d2_yellow_q'] - 0.1,
          cam=[(0, (2.4, -14.5, 4.0), (-3.0, -7.2, 1.4), 24), (1, (1.6, -13.6, 3.6), (-3.0, -7.0, 1.6), 25)], fstop=2.8, focus=(-2.4, -8.4, 1.2),
          note='Zippy\'s district on the real LED: yellow workers inspect the assembly, the meters light up'),
-    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', 1.35, -28, 0.25, 0.45, 35),
+    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', 1.35, 50, 0.3, 0.45, 40),
          fstop=1.4, focus='spk:YELLOW WORKER', note='Yellow worker: "Why does the human keep changing the lighting conditions?!"'),
     dict(id='2Z3', start=S_['d2_zippy_a'] - 0.1, end=SC[3][0],
          cam=[(0, (-3.4, -11.2, 3.0), (-4.8, -7.4, 2.6), 35), (1, (-3.6, -10.6, 2.95), (-4.8, -7.4, 2.6), 37)],
@@ -139,7 +139,7 @@ SHOTS = [
 
     # 4 · STEP 3: THE MOUSE CALCULATES MOVEMENT
     dict(id='4T', start=SC[4][0], end=w('n4_proc', 'compares'),
-         cam=[(0, (-0.6, -3.4, 3.6), (-8.0, -2.4, 0.1), 26), (1, (-2.2, -3.6, 3.2), (-10.5, -3.6, 0.1), 26)], fstop=2.8, focus=(-6.0, -2.1, 0.1),
+         cam=[(0, (-2.5, -0.2, 4.2), (-9.5, -3.9, 0.1), 28), (1, (-4.0, -0.4, 3.8), (-11.0, -4.6, 0.1), 28)], fstop=2.8, focus=(-7.5, -3.0, 0.1),
          note='"The mouse\'s processing circuitry...": image signals race along the trace to Processing'),
     dict(id='4W', start=w('n4_proc', 'compares'), end=w('n4_proc', 'tracking'),
          cam=[(0, (-18.0, -12.0, 6.4), (-18, -4.4, 7.4), 18), (1, (-18.0, -11.0, 6.8), (-18, -4.4, 7.4), 19)], fstop=4.0, focus=(-18, -4.6, 7.4),
@@ -153,7 +153,7 @@ SHOTS = [
     dict(id='4X', start=I.RIGHT_AT + 0.55, end=S_['d4_green_q'] - 0.1,
          cam=[(0, (-18.6, -9.8, 6.7), (-19.3, -4.4, 6.5), 30), (1, (-18.7, -9.4, 6.7), (-19.3, -4.4, 6.5), 31)], fstop=2.8, focus=(-19.3, -4.5, 6.5),
          note='"...the direction and distance the mouse has moved": X flips from -14 to +12'),
-    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', 1.35, -28, 0.3, 0.45, 35),
+    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', 1.6, -55, 0.9, 0.45, 38),
          fstop=1.4, focus='spk:GREEN WORKER', note='Green worker: "Can we calculate why the human keeps moving this thing in circles?"'),
     dict(id='4C', start=S_['d4_cortex_a'] - 0.1, end=SC[5][0],
          cam=[(0, (-17.1, -10.8, 5.5), (-18, -8, 5.3), 35), (1, (-17.15, -10.4, 5.5), (-18, -8, 5.3), 37)],
@@ -181,7 +181,7 @@ SHOTS = [
 
     # 6 · STEP 5: TO THE COMPUTER
     dict(id='C6a', start=SC[6][0], end=w('n6_usb', 'movement'), kind='cut',
-         cam=[(0, cv((30, 22, 26)), cv((-1, 48, 8.5)), 40), (1, cv((24, 28, 21)), cv((-1, 47, 8.5)), 42)], fstop=4.0, focus=cv((-1.5, 44, 8.6)),
+         cam=[(0, cv((30, 22, 26)), cv((-1, 46, 8.5)), 50), (1, cv((24, 28, 21)), cv((-1, 45, 8.5)), 54)], fstop=4.0, focus=cv((-1.5, 44, 8.6)),
          note='"Finally, the mouse controller processes..." the controller chip beside the cable'),
     dict(id='C6b', start=w('n6_usb', 'movement'), end=w('n6_usb', 'and', 1), kind='cut',
          cam=[(0, cv((11, 33, 14)), cv((-1.5, 42.5, 8.4)), 40), (1, cv((9.5, 35, 13)), cv((-1.5, 43.0, 8.4)), 44)], fstop=2.8, focus=cv((-1.5, 42.5, 8.5)),
