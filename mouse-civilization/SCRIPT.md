@@ -88,3 +88,41 @@ Every department now reacts to what the hand is doing, second by second (`blende
 | 1:01.15 | stops dead | everything settles within half a second; Volt sips |
 
 New exterior cutaways show the cause each time: the hand landing, starting to glide, pressing the button, shaking the mouse, and stopping. Dialogue lines no longer overlap, and every line has room to land. Running time: 67.6 s.
+
+---
+
+### Revision: cinematic hook, natural voice cast, audio upgrade
+
+**New opening (0:00–0:12.6)**
+*A real mouse on a desk; the camera drifts in until the black plastic fills the frame, then dives in past the scroll wheel to reveal a busy city at work.*
+
+**NARRATOR** *(warm documentary storyteller, opening only)*: What if your computer mouse… had a living civilization hidden inside it?
+
+*The "sky" lifts and slams down: the first click hits like an earthquake. The floor shakes, a third of the creatures tumble, the rest brace or grab on, dust flies, warning lamps flash, loose kit rattles, every antenna quivers.*
+
+**BLOOP** *(panicking)*: Incoming click! Everybody… hold on!
+*The button springs back up; the aftershock knocks a worker flat on his back.*
+**RED WORKER** *(staring up)*: Why is the sky falling?!
+**VOLT** *(supervisor)*: It's just the human! Get back to work!
+
+*…and the original story continues with Volt on the PA: "Hand on the mouse! All departments… positions!"*
+
+**New lines in the chaos**
+**VOLT** *(on the PA, heard through the shell as the hand whips the mouse around)*: Everybody, keep working!
+**ZIPPY**: Hold that light! Ugh… I preferred working in a stationary building!
+**CORTEX**: Comparing surface patterns… recalculating displacement!
+
+**Cast (one natural voice per character, no pitch shifting)**
+| Character | Voice |
+|---|---|
+| Narrator | Daniel HD (en-GB), warm, medium-low |
+| Volt | Adam HD (en-US), medium-low, authoritative |
+| Cortex | Echo HD (en-US), deep-medium, precise |
+| Lumo | Brian Multilingual (en-US), medium, calm, technical |
+| Bloop | Andrew Multilingual (en-US), medium-high, expressive |
+| Zippy | Nova HD (en-US), bright, energetic |
+| Red worker (sky) | Ana (en-US), small and young |
+| Red worker (switch) | Roger (en-US) |
+| Worker crowds | Emma + Andrew, layered as a group |
+
+**Audio**: cinematic electronic score (mysterious opening, boom on the first click, comic stings, driving beats, tape-stop on the dead stop); dialogue edited and levelled (-18 LUFS, narrator -17), music and effects ducked under every line; master -14 LUFS. Running time: 83 s.
