@@ -22,13 +22,16 @@ def phrases(text):
     parts = [p.strip() for p in re.split(r'(?<=[!?.…:,])\s+', text) if p.strip()]
     out, cur = [], ''
     for p in parts:
-        if cur and len(cur) + len(p) + 1 > 34:
+        if cur and len(cur) + len(p) + 1 > 34 and len(cur) >= 12:   # never flash a lone word ("Next,") on its own
             out.append(cur)
             cur = p
         else:
             cur = (cur + ' ' + p).strip()
     if cur:
-        out.append(cur)
+        if out and len(cur) < 12:
+            out[-1] += ' ' + cur
+        else:
+            out.append(cur)
     return out
 
 
@@ -82,8 +85,9 @@ for i, (a, b, sp, p) in enumerate(fixed):
         lines.append(f'Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Base,,0,0,0,,{{\\i1\\c&H00F4F4F4&}}{p}\n')
         srt.append(f'{i + 1}\n{ts_srt(a)} --> {ts_srt(b)}\n{p}\n')
         continue
-    lines.append(f'Dialogue: 0,{ts_ass(a)},{ts_ass(b)},Name,,0,0,0,,{{\\c{col}}}{label.upper()}\n')
-    lines.append(f'Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Base,,0,0,0,,{{\\c{col}}}{p}\n')
+    # the speaker's name sits in the same event, on its own small line above the text, so a line that
+    # wraps onto two or three rows pushes the name up instead of covering it
+    lines.append(f'Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Base,,0,0,0,,{{\\c{col}\\fs40\\fsp1\\bord4}}{label.upper()}\\N{{\\fs62\\fsp0\\bord5}}{p}\n')
     srt.append(f'{i + 1}\n{ts_srt(a)} --> {ts_srt(b)}\n{label}: {p}\n')
 open(os.path.join(HERE, 'mouse.ass'), 'w').write(''.join(lines))
 open(os.path.join(HERE, 'mouse_en.srt'), 'w').write('\n'.join(srt))

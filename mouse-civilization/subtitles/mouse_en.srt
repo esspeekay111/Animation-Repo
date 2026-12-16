@@ -47,121 +47,109 @@ Zippy: Because apparently,
 Zippy: we don't get weekends!
 
 13
-00:00:30,861 --> 00:00:31,211
-Next,
+00:00:30,861 --> 00:00:35,538
+Next, reflected light passes through the optical system to a tiny image sensor.
 
 14
-00:00:31,159 --> 00:00:35,510
-reflected light passes through the optical system to a tiny image sensor.
-
-15
-00:00:35,510 --> 00:00:39,891
+00:00:35,538 --> 00:00:39,891
 The sensor captures successive images of the surface beneath the mouse.
 
-16
+15
 00:00:40,441 --> 00:00:43,013
 Blue Worker: Why does the floor look different every second?
 
-17
+16
 00:00:43,163 --> 00:00:45,377
 Lumo: Because the human refuses to sit still!
 
-18
+17
 00:00:46,227 --> 00:00:50,098
 The mouse's processing circuitry compares these consecutive images.
 
-19
+18
 00:00:50,098 --> 00:00:52,583
 By tracking how the surface patterns shift,
 
-20
+19
 00:00:52,583 --> 00:00:56,257
 it calculates the direction and distance the mouse has moved.
 
-21
+20
 00:00:56,807 --> 00:01:00,093
 Green Worker: Can we calculate why the human keeps moving this thing in circles?
 
-22
+21
 00:01:00,243 --> 00:01:01,564
 Cortex: That's above our pay grade!
 
-23
+22
 00:01:02,414 --> 00:01:05,454
 But movement isn't the only thing a mouse detects.
 
-24
+23
 00:01:05,454 --> 00:01:07,277
 When you press a mouse button,
 
-25
+24
 00:01:07,277 --> 00:01:10,438
 its physical mechanism activates a tiny microswitch,
 
-26
+25
 00:01:10,438 --> 00:01:11,804
 registering a click.
 
-27
+26
 00:01:12,554 --> 00:01:14,054
 Red Worker: Another click incoming!
 
-28
+27
 00:01:14,154 --> 00:01:15,226
 Bloop: WHAT?! AGAIN?!
 
+28
+00:01:16,376 --> 00:01:24,009
+Finally, the mouse controller processes the movement and button information and sends it to your computer through the USB connection.
+
 29
-00:01:16,376 --> 00:01:16,837
-Finally,
-
-30
-00:01:16,837 --> 00:01:23,988
-the mouse controller processes the movement and button information and sends it to your computer through the USB connection.
-
-31
-00:01:23,988 --> 00:01:28,406
+00:01:24,009 --> 00:01:28,406
 That's how your cursor moves and your clicks are registered on the screen.
 
-32
+30
 00:01:29,156 --> 00:01:30,477
 Orange Worker: Transmission successful!
 
-33
-00:01:30,627 --> 00:01:31,318
-Volt: Excellent!
+31
+00:01:30,627 --> 00:01:33,127
+Volt: Excellent! Another satisfied human!
 
-34
-00:01:31,318 --> 00:01:33,127
-Volt: Another satisfied human!
-
-35
+32
 00:01:33,977 --> 00:01:36,479
 And all of this happens incredibly quickly,
 
-36
+33
 00:01:36,479 --> 00:01:38,224
 every time you use your mouse.
 
-37
+34
 00:01:38,224 --> 00:01:41,807
 But things get a little crazy when the human starts gaming!
 
-38
+35
 00:01:42,957 --> 00:01:44,339
 Volt: EVERYBODY KEEP WORKING!
 
-39
+36
 00:01:44,339 --> 00:01:46,171
 Volt: THE HUMAN IS PLAYING A GAME!
 
-40
+37
 00:01:46,321 --> 00:01:46,929
 Red Worker: I QUIT!
 
-41
+38
 00:01:46,979 --> 00:01:47,407
 Everyone: NOOOOO!
 
-42
+39
 00:01:50,607 --> 00:01:52,314
 Volt: And he still thinks this mouse costs too much!
