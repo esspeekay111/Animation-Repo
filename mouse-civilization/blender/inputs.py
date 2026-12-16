@@ -118,7 +118,7 @@ def wake(t):
 
 def activity(dept, t):
     """0..1: how hard each department is working right now, driven only by the hand."""
-    return max(_activity(dept, t), 0.55 * wake(t))
+    return max(_activity(dept, t), 0.8 * wake(t))
 
 
 def signal(t):
