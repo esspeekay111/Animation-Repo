@@ -57,8 +57,8 @@ def wobble(t, seed, f=1.0):
 # follow: (dept, n, offset, look) tracks the n-th runner of a department
 SHOTS = [
     # 1 · Hand on the mouse
-    dict(id='1A', start=0.0, end=2.4, ext=True, cam=[(0, (-78, 100, 26), (-10, 24, 12), 48), (1, (-70, 92, 24), (-11, 26, 14), 52)],
-         fstop=4.0, focus=(-12, 32, 22), key=2.05, note='Outside: a fingertip lands on the mouse'),
+    dict(id='1A', start=0.0, end=2.4, ext=True, cam=[(0, (-125, -100, 48), (-6, 24, 16), 46), (1, (-114, -90, 44), (-8, 26, 18), 50)],
+         fstop=4.0, focus=(-12, 30, 26), key=2.05, note='Outside: a fingertip lands on the mouse'),
     dict(id='1B', start=2.4, end=4.6, cam=[(0, (-2, -24, 22), (-3, -2, 0), 16), (1, (-5, -21, 16), (-6, -3, 1), 17)],
          fstop=2.8, focus=(-5, -5, 0), note='Inside: the whole city scrambles awake'),
     dict(id='1B2', start=4.6, end=6.2, cam=[(0, (13.0, -12.6, 4.7), (16.6, -6.9, 3.4), 40), (1, (13.4, -12.1, 4.5), (16.6, -6.9, 3.4), 44)],
@@ -70,13 +70,13 @@ SHOTS = [
          fstop=1.4, focus='zippy', leaders=['zippy'], note='Zippy throws the light switch'),
     dict(id='2A2', start=11.0, end=13.2, cam=[(0, (1.2, -12.0, 1.7), (-2.2, -8.2, 1.0), 28), (1, (0.6, -11.5, 1.6), (-2.2, -8.2, 1.0), 28)],
          fstop=2.0, focus=(-1.8, -8.5, 1.0), note='The mirror crew keeps the light low'),
-    dict(id='X1', start=13.2, end=14.4, ext=True, cam=[(0, (-150, -60, 22), (0, 10, 6), 35), (1, (-146, -62, 22), (0, 10, 6), 35)],
-         fstop=5.6, focus=(0, 10, 10), note='Outside: the hand starts gliding the mouse'),
+    dict(id='X1', start=13.2, end=14.4, ext=True, cam=[(0, (-125, -85, 60), (0, 22, 14), 40), (1, (-121, -83, 58), (0, 22, 14), 40)],
+         fstop=5.6, focus=(0, 15, 15), note='Outside: the hand starts gliding the mouse'),
     dict(id='2B', start=14.4, end=16.5, cam=[(0, (-0.3, -6.4, 3.4), (0.6, -3.6, 3.3), 35), (1, (-0.7, -7.2, 3.6), (0.7, -3.4, 3.4), 33)],
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo: "Camera rolling!"'),
     dict(id='2B2', start=16.5, end=18.9, cam=[(0, (1.6, -6.0, 4.4), (3.3, 2.2, 6.0), 24), (1, (1.8, -5.6, 4.5), (3.3, 2.2, 6.0), 25)],
          fstop=2.8, focus=(3.3, 2.0, 5.8), leaders=['lumo'], note='The projection: wood grain, a crumb, next picture'),
-    dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (-2.1, 2.0, 1.1), (0, 0, 0.35)), lens=28,
+    dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (-0.5, 2.2, 0.9), (0, 0, 0.3)), lens=28,
          fstop=2.0, note='A picture runner sprints along the conveyor to Processing'),
     # 3 · Processing
     dict(id='3A', start=21.0, end=25.1, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-13.0, -16.5, 6.6), (-18, -7.2, 4.6), 30)],
@@ -88,7 +88,7 @@ SHOTS = [
     dict(id='3D', start=31.2, end=32.2, cam=[(0, (12.9, -8.9, 2.3), (16.2, -12.2, 0.9), 26), (1, (13.1, -9.2, 2.2), (16.2, -12.2, 0.9), 27)],
          fstop=2.2, focus=(15.4, -11.0, 0.8), note='A result slip lands at the packing table; a report goes out'),
     # 4 · Click
-    dict(id='X2', start=32.2, end=32.85, ext=True, cam=[(0, (-80, 18, 48), (-12, 34, 27), 42), (1, (-78, 19, 47), (-12, 34, 27), 43)],
+    dict(id='X2', start=32.2, end=32.85, ext=True, cam=[(0, (-86, 14, 52), (-12, 34, 27), 35), (1, (-84, 15, 51), (-12, 34, 27), 36)],
          fstop=4.0, focus=(-14, 33, 29), note='Outside: the finger presses the button'),
     dict(id='4A', start=32.85, end=34.2, cam=[(0, (-6.0, 3.6, 9.4), (-12, 10.6, 7.2), 24), (1, (-6.3, 3.9, 9.2), (-12, 10.6, 7.2), 24)],
          fstop=2.4, focus=(-12, 10, 7), mode='brace_click', leaders=['bloop'], note='CLICK: the button slams the switch'),

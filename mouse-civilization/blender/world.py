@@ -766,6 +766,8 @@ def build(exterior=True):
         sb.inputs['Subsurface Scale'].default_value = 3.0
         sb.inputs['Roughness'].default_value = 0.48
         noise_bump(skin, scale=1.5, strength=0.25, dist=0.25)
+        nail_m = mat('Nail', (0.86, 0.66, 0.6), rough=0.22, coat=0.8, sss=0.2)
+
         def make_finger(name, length=80, r=8.0):
             fing = bpy.data.objects.new(name, None)
             bpy.context.collection.objects.link(fing)
@@ -774,17 +776,28 @@ def build(exterior=True):
             tip.scale = (r, r * 1.19, r)
             bpy.ops.object.transform_apply(scale=True)
             finish(tip, skin, name + 'Tip', parent=fing)
-            bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=length, location=(0, length / 2, 0), rotation=(math.pi / 2, 0, 0), vertices=64)
+            # slightly tapered shaft (thicker toward the knuckle)
+            bpy.ops.mesh.primitive_cone_add(radius1=r * 1.1, radius2=r * 0.98, depth=length, location=(0, length / 2, 0),
+                                            rotation=(math.pi / 2, 0, 0), vertices=64)
             shaft = bpy.context.object
             shaft.scale = (1.0, 1.0, 0.95)
             finish(shaft, skin, name + 'Shaft', parent=fing)
-            for k in (0.42, 0.72):  # knuckle creases
-                cr = torus(r * 0.98, 0.35, (0, length * k, 0), mat('Crease', (0.6, 0.4, 0.35), rough=0.6, sss=0.3), rot=(math.pi / 2, 0, 0), name=name + 'Crease', parent=fing)
-                cr.scale = (1.0, 1.0, 0.95)
-            # the nail sits on top near the free end (-y), flush with the skin
-            nail = sphere(1, (0, -r * 0.44, r * 0.9), mat('Nail', (0.86, 0.66, 0.6), rough=0.22, coat=0.8, sss=0.2),
-                          scale=(r * 0.7, r * 0.82, r * 0.11), name=name + 'Nail', parent=fing)
-            nail.rotation_euler = (math.radians(12), 0, 0)
+            # the nail: a sliver of a slightly larger fingertip, so it hugs the curve of the tip
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32)
+            nail = bpy.context.object
+            nail.scale = (r * 1.018, r * 1.19 * 1.012, r * 1.02)
+            bpy.ops.object.transform_apply(scale=True)
+            bpy.ops.mesh.primitive_cylinder_add(radius=1, depth=r * 2, location=(0, -r * 0.5, r), vertices=48)
+            cutter = bpy.context.object
+            cutter.scale = (r * 0.56, r * 0.55, 1)
+            bpy.ops.object.transform_apply(scale=True)
+            mod = nail.modifiers.new('cut', 'BOOLEAN')
+            mod.operation = 'INTERSECT'
+            mod.object = cutter
+            bpy.context.view_layer.objects.active = nail
+            bpy.ops.object.modifier_apply(modifier='cut')
+            bpy.data.objects.remove(cutter, do_unlink=True)
+            finish(nail, nail_m, name + 'Nail', parent=fing)
             return fing
         # the hand: an empty at the index fingertip; index + middle fingers on the buttons, palm over the back,
         # thumb on the left side
