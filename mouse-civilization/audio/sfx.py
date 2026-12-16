@@ -66,7 +66,7 @@ hum = hum * (1 + 0.1 * np.sin(2 * np.pi * 0.3 * tt))
 whine = np.sin(2 * np.pi * 9400 * tt) * 0.06
 air = lp(fit(brown(DUR)), 900) * 0.6
 bed = norm(hum * 0.5 + whine + air) * 0.05
-mono = room * ext_mask + bed * (1 - ext_mask) * np.clip((tt - 2.3) / 0.3, 0, 1)
+mono = room * ext_mask + bed * (1 - ext_mask)
 buf += np.stack([mono, mono], 1)
 
 # the glide: felt feet on wood, loudness and brightness following the hand's speed (sharp stop at 61.15)
@@ -81,7 +81,7 @@ buf += np.stack([gl, gl], 1)
 # the crowd: tiny metal feet everywhere; density follows how hard the whole city is working
 def density(x):
     a = np.mean([I.activity(d, x) for d in ('sensor', 'illum', 'proc', 'click', 'comms')])
-    return 0 if x < 2.4 or is_ext(x) else 6 + 90 * a
+    return 0 if is_ext(x) else 6 + 90 * a
 t = 2.4
 while t < DUR - 0.3:
     dn = density(t)
@@ -94,12 +94,41 @@ while t < DUR - 0.3:
         t += 0.05
 
 # ---------------- events, all from the hand
-# 1A: the fingertip touches the plastic (1.85) and settles
-add(buf, lp(clack(0.45, 1.0), 2500), 1.85, 0.35, -0.1)
-add(buf, thump(1.0, 90), 1.85, 0.25, 0)
-add(buf, whoosh(0.6, 1.0), 2.05, 0.22, 0.2)
-for f, at in ((880, 2.12), (660, 2.24)):  # PA chime before Volt
-    add(buf, bp(tone(f, 0.16, 1.0) + 0.3 * tone(f * 2, 0.16, 1.0), 300, 4000), at, 0.08, 0)
+# the hook: the camera drifts in on the mouse, dives in through the wheel, the city at work... then the sky falls
+add(buf, whoosh(1.2, 1.0), 1.75, 0.10, -0.2)                    # slow push-in
+add(buf, whoosh(0.6, 1.0), 2.75, 0.22, 0.2)                     # through the scroll wheel
+d = 0.42                                                         # the post lifting: a servo creak, rising
+tt = t_(d)
+cr = bp(np.sign(np.sin(2 * np.pi * np.cumsum(90 + 260 * tt / d) / SR)), 200, 2500) * np.sin(np.pi * tt / d) ** 0.5
+add(buf, cr * 0.5, I.QUAKE - 0.55, 0.12, -0.3)
+# THE CLICK: a microswitch the size of a building, the whole floor shaking
+for g, f in ((0.5, 0.3), (0.4, 0.45)):
+    add(buf, click(f, 1.0), I.QUAKE, g, 0)
+add(buf, clack(0.3, 1.0), I.QUAKE + 0.005, 0.45, 0)
+add(buf, thump(1.0, 40), I.QUAKE, 0.55, 0)
+d = 1.8
+tt = t_(d)
+add(buf, np.tanh(2 * np.sin(2 * np.pi * np.cumsum(28 + 30 * np.exp(-tt / 0.2)) / SR)) * np.exp(-tt / 0.6), I.QUAKE, 0.25, 0)
+add(buf, lp(noise(2.5), 900) * env_exp(2.5, 0.5), I.QUAKE, 0.3, 0)   # rumble of the floor
+for k in range(28):                                                 # loose metal rattling, settling
+    x = I.QUAKE + 0.05 + rng.exponential(0.45)
+    add(buf, clack(rng.uniform(0.8, 2.2), 1.0), x, (0.05 + 0.08 * rng.random()) * np.exp(-(x - I.QUAKE) / 1.2), rng.uniform(-0.9, 0.9))
+add(buf, hp(noise(1.6), 2500) * env_exp(1.6, 0.4), I.QUAKE + 0.03, 0.06, 0.4)   # dust hiss
+for k in range(16):                                                 # creatures hitting the floor
+    x = I.QUAKE + 0.08 + rng.uniform(0, 0.6)
+    add(buf, lp(thump(1.0, rng.uniform(160, 260)), 1500), x, 0.05 + 0.04 * rng.random(), rng.uniform(-0.8, 0.8))
+x = I.QUAKE + 0.06
+while x < I.QUAKE + 3.4:                                            # warning lamps: a beep on every flash
+    if int(x * 5) % 2 == 0:
+        add(buf, bp(tone(988, 0.16, 1.0, 'square'), 500, 3500), x, 0.025 * min(1, I.quake(x) * 2.5), 0.25)
+    x += 0.2
+# the release: the switch springs back, a smaller aftershock, one worker knocked flat
+add(buf, click(0.9, 1.0), I.RELEASE, 0.45, 0)
+add(buf, clack(0.6, 1.0), I.RELEASE + 0.01, 0.35, 0)
+add(buf, thump(1.0, 55), I.RELEASE, 0.45, 0)
+add(buf, lp(thump(1.0, 200), 1500), I.RELEASE + 0.08, 0.12, -0.2)
+for f, at in ((880, 12.55), (660, 12.67)):  # PA chime before Volt's "Hand on the mouse!"
+    add(buf, bp(tone(f, 0.16, 1.0) + 0.3 * tone(f * 2, 0.16, 1.0), 300, 4000), at, 0.06, 0)
 
 # the LED switches on: thump + rising electric buzz that settles
 add(buf, thump(1.0, 60), I.LED_ON, 0.3, -0.2)
@@ -130,16 +159,16 @@ mot = norm(mot) * 0.035 * sens * (1 - ext_mask)
 buf += np.stack([mot * 0.8, mot * 1.0], 1)
 
 # processing: tiny keyboards, as fast as the department is working; a data chirp per arriving picture
-t = 19.0
+t = 30.7
 while t < I.DURATION:
     a = I.activity('proc', t)
     if not is_ext(t) and a > 0.05:
         add(buf, click(2.2, 1.0), t, 0.008 + 0.01 * rng.random(), rng.uniform(-0.6, 0.6))
     t += rng.exponential(1 / (5 + 45 * a))
 for p in I.picture_times():
-    if p > 19 and not is_ext(p + 0.6) and rng.random() < 0.5:
+    if p > 30.7 and not is_ext(p + 0.6) and rng.random() < 0.5:
         add(buf, quindar(1.0, rng.choice([1800, 2400, 3100]))[: int(0.06 * SR)], p + 0.6, 0.03, rng.uniform(-0.5, 0.5))
-for at in (25.15, 26.3):  # three pixels left / one pixel up
+for at in (37.1, 38.2):  # three pixels left / one pixel up
     add(buf, quindar(1.0, 2800)[: int(0.12 * SR)], at, 0.06, 0)
 
 # clicks: a microswitch at the scale of a building, on every press of the finger
@@ -150,6 +179,8 @@ def alarm_beeps(c, until):
         add(buf, bp(tone(740, 0.11, 1.0, 'square'), 400, 3000), x, 0.03, 0.3)
         x += 0.25
 for i, c in enumerate(I.CLICKS):
+    if c in (I.QUAKE, I.RELEASE):
+        continue
     big = c in (I.CLICK_1, I.CLICK_2)
     add(buf, click(0.35, 1.0), c, 0.55 if big else 0.4, 0)
     add(buf, clack(0.4, 1.0), c + 0.01, 0.4 if big else 0.3, 0)
@@ -161,7 +192,7 @@ for i, c in enumerate(I.CLICKS):
     nxt = [x for x in I.CLICKS if x > c]
     alarm_beeps(c + 0.06, min(c + 1.6, nxt[0] if nxt else c + 1.6))
 # the button springs back up between clicks
-for c in I.CLICKS:
+for c in I.CLICKS[2:]:
     add(buf, click(1.1, 1.0), c + 0.25, 0.08, 0)
 
 # reports: a ping as each report leaves, a zip as it races down the cable
@@ -171,7 +202,7 @@ for r in I.report_times():
     add(buf, quindar(1.0, 2100)[: int(0.05 * SR)], r, 0.022, 0.2)
     if rng.random() < 0.6:
         add(buf, whoosh(0.18, 1.0), r + 0.04, 0.02, -0.3)
-for i, at in enumerate((51.5, 52.35, 53.17)):  # "Report sent!"
+for i, at in enumerate((61.4, 62.25, 63.07)):  # "Report sent!"
     add(buf, ding(1.0), at, 0.035, 0.1)
 
 # the hand goes wild: the shell rattles on the desk, the LED crackles, then the hard stop
@@ -199,9 +230,9 @@ def sip(at):
     tt = t_(d)
     x = bp(noise(d), 900, 5000) * (0.5 + 0.5 * np.sin(2 * np.pi * 18 * tt)) ** 2 * np.sin(np.pi * tt / d)
     add(buf, norm(x), at, 0.08, 0.15)
-sip(61.72)
-sip(66.97)
-add(buf, ding(1.0)[: int(0.5 * SR)], 67.35, 0.02, 0.15)
+sip(77.02)
+sip(81.42)
+add(buf, ding(1.0)[: int(0.5 * SR)], 81.8, 0.02, 0.15)
 
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 peak = np.abs(buf).max()

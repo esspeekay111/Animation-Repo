@@ -1,160 +1,314 @@
-# Original score for "The Civilization Inside Your Mouse": sampled chamber orchestra + tuned percussion
-# (VSCO 2 CE / VCSL / FreePats, all CC0), placed on the film's shot clock (blender/shots.py).
-#   0-2.4   outside: quiet music-box/glock motif over a soft pad
-#   2.4     the touch: timpani + pizz chord + harp sweep, the city wakes up
-#   2.4-8.6 "positions!": pizzicato ostinato and snare taps build (126 bpm)
-#   8.6-32.2 sensor / light / processing: light marimba groove, F - C - Dm - Bb, sparkles on cues
-#   32.95   CLICK: brass + timpani stab (and a smaller one on the double-click), panic strings under Bloop
-#   39.8    Volt is unimpressed: lazy walking bass + soft vibes
-#   45.0    communication march: trumpet staccato motif, snare, claps on "Report sent!"
-#   54.2    the hand goes wild: double-time spiccato, xylophone runs, timpani rolls
-#   61.15   the hand stops dead - so does the music; near silence for Volt, a pizz + glock button on the sip
-# Cue times come from blender/inputs.py (what the hand does) and voice/dialogue.json.
+# Original score for "The Civilization Inside Your Mouse": cinematic electronic (synthesised here, numpy)
+# with a few sampled orchestral hits (VSCO 2 CE timpani / clash / glockenspiel, CC0) for weight. Every cue
+# sits on the film's clock (blender/inputs.py + voice/dialogue.json):
+#   0-5.4    mysterious: low drone, filtered arpeggio opening up as the camera nears the mouse, riser
+#   5.4      the first click: sub boom and stab; comic stings under the panic, the fall, Volt
+#   12.6     "Positions!": four-on-the-floor, driving arp and bass
+#   17.9     sensor / light / processing: lighter groove, sparkles on the cues (light on, glide, pictures, pixels)
+#   44.85    CLICK: synth stab + timpani, tense ostinato under Bloop; a smaller stab on the double-click
+#   51       Volt is unimpressed: half-time, lazy gliding bass
+#   55.3     communication: driving groove, claps on "Report sent!"
+#   64       the hand goes wild: double-time, rising; rapid-click stutter
+#   76.45    the hand stops dead: tape-stop, near silence for Volt; a soft button on the last sip
+# (The first orchestral score is kept in score_orchestral_v1.py.)
 # Writes audio/out/score.wav. usage: /root/lemo-opuscar/.venv/bin/python audio/score.py
 import json, os, sys
 import numpy as np, soundfile as sf
+from scipy.signal import butter, sosfilt, fftconvolve
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.environ.get('LIB', '/root/lemo-opuscar')
 sys.path.insert(0, LIB)
+sys.path.insert(0, os.path.join(HERE, '..', 'blender'))
 from core.audio import sampler as S  # noqa: E402
-from core.audio.sfx import SR  # noqa: E402
+import inputs as I  # noqa: E402
 
-DUR = 67.6
-BPM = 126
+SR = 48000
+DUR = I.DURATION + 0.6
+N = int(DUR * SR)
+BPM = 120
 B = 60 / BPM
-S.seed(7)
-rng = np.random.default_rng(7)
-ev = []
+rng = np.random.default_rng(11)
+L = np.zeros(N)
+R = np.zeros(N)
+NAMES = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8,
+         'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
 
 
-def n(t, inst, p, d, v, pan=0.0, g=1.0, **k):
-    if t < DUR:
-        ev.append(dict(t=t, inst=inst, pitch=p, dur=d, vel=v, pan=pan, gain=g, **k))
+def hz(note):
+    n, o = note[:-1], int(note[-1])
+    return 440.0 * 2 ** ((NAMES[n] + 12 * (o + 1) - 69) / 12)
 
 
-def pad(t0, t1, chord, inst='cellos', v=0.3, pan=0.0, att=0.8, g=1.0):
-    for i, p in enumerate(chord):
-        n(t0, inst, p, max(0.3, t1 - t0), v, pan + (i - len(chord) / 2) * 0.12, g, attack=att)
+def up(note, octaves=1):
+    return note[:-1] + str(int(note[-1]) + octaves)
 
 
-CH = {'F': ['F2', 'C3', 'A3', 'F4', 'A4', 'C5'], 'C': ['C2', 'G2', 'E3', 'C4', 'E4', 'G4'],
-      'Dm': ['D2', 'A2', 'F3', 'D4', 'F4', 'A4'], 'Bb': ['Bb1', 'F2', 'D3', 'Bb3', 'D4', 'F4'],
-      'Gm': ['G1', 'D2', 'Bb2', 'G3', 'Bb3', 'D4'], 'A': ['A1', 'E2', 'C#3', 'A3', 'C#4', 'E4']}
-PROG = ['F', 'C', 'Dm', 'Bb']
+def lp(x, f, o=2):
+    return sosfilt(butter(o, min(f, SR / 2.2), 'low', fs=SR, output='sos'), x)
 
 
-def groove(t0, t1, level=1.0, marimba=True, pizz=True, snare=False, glock_every=0):
-    """bars of 4 beats, chord changes every 2 bars."""
+def hp(x, f, o=2):
+    return sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x)
+
+
+def bp(x, lo, hi, o=2):
+    return sosfilt(butter(o, [lo, min(hi, SR / 2.2)], 'band', fs=SR, output='sos'), x)
+
+
+def put(x, t, g=1.0, pan=0.0):
+    i = int(t * SR)
+    if i >= N or i + len(x) <= 0:
+        return
+    if i < 0:
+        x, i = x[-i:], 0
+    x = x[: N - i]
+    L[i:i + len(x)] += x * g * np.sqrt(0.5 * (1 - pan))
+    R[i:i + len(x)] += x * g * np.sqrt(0.5 * (1 + pan))
+
+
+def adsr(n, a=0.005, d=0.1, s=0.6, r=0.1):
+    t = np.arange(n) / SR
+    dur = n / SR
+    e = np.where(t < a, t / max(a, 1e-4), s + (1 - s) * np.exp(-(t - a) / max(d, 1e-4)))
+    return e * np.clip((dur - t) / max(r, 1e-4), 0, 1)
+
+
+def saw(f, dur, detune=0.0):
+    t = np.arange(int(dur * SR)) / SR
+    return 2 * ((t * f * (1 + detune)) % 1.0) - 1
+
+
+def square(f, dur):
+    t = np.arange(int(dur * SR)) / SR
+    return np.sign(np.sin(2 * np.pi * f * t))
+
+
+def sine(f, dur):
+    t = np.arange(int(dur * SR)) / SR
+    return np.sin(2 * np.pi * f * t)
+
+
+def decay(n, tau):
+    return np.exp(-np.arange(n) / SR / tau)
+
+
+# ------------------------------------------------------------------ instruments
+def pad(t0, t1, notes, g=0.1, cutoff=900, att=0.8, pan=0.0):
+    d = t1 - t0
+    for k, n in enumerate(notes):
+        x = sum(saw(hz(n), d, dt) for dt in (-0.004, 0.0, 0.005)) / 3
+        x = lp(x, cutoff, 2) * adsr(len(x), att, 0.5, 0.9, min(1.0, d / 3))
+        put(x, t0, g, pan + (k - len(notes) / 2) * 0.15)
+
+
+def pluck(t, n, g=0.12, cutoff=2600, dur=0.25, pan=0.0, sq=False):
+    f = hz(n)
+    x = (square(f, dur) * 0.6 + saw(f, dur, 0.003) * 0.4) if sq else saw(f, dur)
+    put(lp(x, cutoff, 2) * decay(len(x), dur * 0.35), t, g, pan)
+
+
+def bass(t, n, dur, g=0.22, cutoff=500, glide_from=None):
+    f = hz(n)
+    m = int(dur * SR)
+    fr = np.full(m, f) if not glide_from else hz(glide_from) + (f - hz(glide_from)) * np.clip(np.arange(m) / SR / 0.08, 0, 1)
+    ph = np.cumsum(fr) / SR
+    x = 0.7 * np.sin(2 * np.pi * ph) + 0.3 * (2 * (ph % 1.0) - 1)
+    put(np.tanh(lp(x, cutoff, 2) * adsr(m, 0.004, 0.15, 0.7, 0.05) * 1.4), t, g, 0.0)
+
+
+def kick(t, g=0.5):
+    tt = np.arange(int(0.45 * SR)) / SR
+    f = 45 + 110 * np.exp(-tt / 0.035)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.16)
+    x[:200] += rng.standard_normal(200) * 0.3 * np.linspace(1, 0, 200)
+    put(np.tanh(x * 1.6), t, g)
+
+
+def snare(t, g=0.22, pan=0.05):
+    tt = np.arange(int(0.25 * SR)) / SR
+    x = bp(rng.standard_normal(len(tt)), 1200, 7000) * np.exp(-tt / 0.06) + 0.5 * np.sin(2 * np.pi * 185 * tt) * np.exp(-tt / 0.05)
+    put(x, t, g, pan)
+
+
+def hat(t, g=0.07, open_=False, pan=0.3):
+    tt = np.arange(int((0.25 if open_ else 0.05) * SR)) / SR
+    put(hp(rng.standard_normal(len(tt)), 7500) * np.exp(-tt / (0.08 if open_ else 0.015)), t, g, pan)
+
+
+def clap(t, g=0.25):
+    for k, dt in enumerate((0.0, 0.011, 0.023)):
+        tt = np.arange(int(0.12 * SR)) / SR
+        put(bp(rng.standard_normal(len(tt)), 900, 3500) * np.exp(-tt / (0.03 if k < 2 else 0.08)), t + dt, g * (0.7 if k < 2 else 1.0))
+
+
+def boom(t, g=0.8):
+    tt = np.arange(int(2.2 * SR)) / SR
+    f = 30 + 40 * np.exp(-tt / 0.25)
+    x = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-tt / 0.7)
+    x += lp(rng.standard_normal(len(tt)), 400) * np.exp(-tt / 0.15) * 0.6
+    put(x, t, g)
+
+
+def riser(t0, t1, g=0.12):
+    n = int((t1 - t0) * SR)
+    noise = rng.standard_normal(n)
+    out = np.zeros(n)
+    blk = 2400
+    for i in range(0, n, blk):
+        lo = 300 + 4000 * (i / n) ** 2
+        seg = bp(noise[i:i + blk], lo, lo * 1.8)
+        out[i:i + len(seg)] = seg
+    put(out * np.linspace(0, 1, n) ** 2, t0, g, 0.0)
+
+
+def bwomp(t, g=0.2, f0=220, f1=55, d=0.45):
+    """comic descending wobble (a creature falling over)."""
+    tt = np.arange(int(d * SR)) / SR
+    f = (f1 + (f0 - f1) * np.exp(-tt / (d * 0.4))) * (1 + 0.06 * np.sin(2 * np.pi * 9 * tt))
+    put(lp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 1400) * np.exp(-tt / (d * 0.6)), t, g, -0.1)
+
+
+def stab(t, chord, g=0.3):
+    for n in chord:
+        x = sum(saw(hz(n), 0.6, dt) for dt in (-0.006, 0.0, 0.007)) / 3
+        put(lp(x, 3000) * decay(len(x), 0.18), t, g / len(chord) * 2, 0.0)
+
+
+CH = {'Dm': ['D3', 'F3', 'A3', 'D4'], 'Bb': ['Bb2', 'D3', 'F3', 'Bb3'], 'F': ['F2', 'A2', 'C3', 'F3'], 'C': ['C3', 'E3', 'G3', 'C4'],
+      'Gm': ['G2', 'Bb2', 'D3', 'G3'], 'A': ['A2', 'C#3', 'E3', 'A3']}
+ROOT = {'Dm': 'D2', 'Bb': 'Bb1', 'F': 'F2', 'C': 'C2', 'Gm': 'G1', 'A': 'A1'}
+PROG = ['Dm', 'Bb', 'F', 'C']
+
+
+def groove(t0, t1, level=1.0, kick_on=True, snare_on=False, hats=1, arp=True, bass_on=True, double=False, pads=True, prog=PROG):
+    """bars of 4 beats, a chord per bar."""
     t, beat = t0, 0
     while t < t1 - 1e-3:
-        ch = CH[PROG[(beat // 8) % 4]]
-        if pizz and beat % 2 == 0:
-            n(t, 'cellos_pizz', ch[0] if beat % 4 == 0 else ch[1], 0.4, 0.42 * level, -0.2, 0.9)
-        if pizz and beat % 2 == 1:
-            n(t, 'violins_pizz', ch[3 + (beat // 2) % 3], 0.3, 0.32 * level, 0.25, 0.7)
-        if marimba:
-            for k in range(2):  # eighths
-                p = ch[3 + (beat * 2 + k) % 3]
-                n(t + k * B / 2, 'marimba', p, 0.3, (0.3 if k else 0.38) * level, 0.15, 0.7)
-        if snare and beat % 2 == 1:
-            n(t, 'snare2', 'off', 0.2, 0.25 * level, 0.1, 0.5)
-        if glock_every and beat % glock_every == 0:
-            n(t, 'glockenspiel', ch[5][:-1] + '6', 0.8, 0.22 * level, 0.3, 0.45)
+        ch = prog[(beat // 4) % len(prog)]
+        if beat % 4 == 0 and pads:
+            pad(t, min(t1, t + 4 * B), CH[ch][1:], 0.05 * level, 1100)
+        if kick_on:
+            kick(t, 0.42 * level)
+        if snare_on and beat % 2 == 1:
+            snare(t, 0.2 * level)
+        steps = 4 if double else 2
+        for k in range(steps):
+            sub = t + k * B / steps
+            if hats and sub < t1:
+                hat(sub, (0.05 if k % 2 else 0.075) * level, open_=(k == 1 and not double and hats > 1))
+        if bass_on:
+            for k in range(2):
+                bass(t + k * B / 2, ROOT[ch] if k == 0 else up(ROOT[ch]), B / 2 * 0.9, 0.2 * level)
+        if arp:
+            notes = CH[ch] + [up(CH[ch][1])]
+            for k in range(4):
+                pluck(t + k * B / 4, up(notes[(beat * 4 + k) % len(notes)]), 0.06 * level, 2200 + 800 * level, pan=0.25 if k % 2 else -0.25)
         t += B
         beat += 1
 
 
-# --- outside (0 - 2.4): quiet and curious
-pad(0.0, 2.6, ['F3', 'C4', 'A4'], 'violins', 0.12, 0.0, 1.0, 0.5)
-for t0, p in [(0.2, 'C6'), (0.55, 'F6'), (0.9, 'A6'), (1.25, 'G6'), (1.6, 'E6')]:
-    n(t0, 'glockenspiel', p, 1.0, 0.22, 0.2, 0.5)
-n(1.82, 'harp', 'C4', 1.0, 0.25, 0, 0.6)  # the touch
-# --- wake up (2.4)
-n(2.38, 'timpani', 'F2', 1.4, 0.55, 0, 0.8)
-for p in ['F3', 'C4', 'A4', 'F5']:
-    n(2.4, 'violins_pizz' if p[-1] in '45' else 'cellos_pizz', p, 0.6, 0.55, 0.0, 0.8)
-for i, p in enumerate(['F4', 'A4', 'C5', 'F5', 'A5', 'C6', 'F6']):
-    n(2.4 + i * 0.045, 'harp', p, 1.0, 0.32, 0.25, 0.6)
-# --- positions! (2.4 - 8.6): build
-groove(2.9, 8.5, level=0.8, marimba=False, snare=True)
-groove(5.3, 8.5, level=0.7, pizz=False)
-for i in range(8):  # snare build into scene 2
-    n(7.9 + i * B / 4, 'snare2', 'off', 0.15, 0.15 + 0.03 * i, 0.1, 0.5)
-# --- scenes 2-3 (8.6 - 30.7): light groove under the dialogue
-groove(8.6, 32.1, level=0.55, snare=False, glock_every=8)
-for i, p in enumerate(['F5', 'A5', 'C6', 'F6']):  # the hand starts to move
-    n(13.3 + i * 0.07, 'marimba', p, 0.3, 0.3, 0.2, 0.6)
-n(9.05, 'glockenspiel', 'C7', 1.4, 0.32, 0.3, 0.6)  # "Light on!"
-n(9.05, 'vibraphone', 'F5', 1.6, 0.3, -0.2, 0.5)
-for t0, p in [(16.66, 'A6'), (17.40, 'C7'), (18.07, 'F7')]:  # wood grain / crumb / next picture
-    n(t0, 'glockenspiel', p, 0.8, 0.26, 0.3, 0.5)
-for t0 in (25.15, 26.3):  # three pixels left / one pixel up
-    n(t0, 'xylophone', 'C6', 0.3, 0.32, 0.2, 0.55)
-    n(t0 + 0.09, 'xylophone', 'A5' if t0 < 26 else 'F6', 0.3, 0.3, 0.2, 0.55)
-n(30.4, 'vibraphone', 'C5', 1.2, 0.3, 0, 0.55)  # cursor moves
-n(30.4, 'vibraphone', 'F5', 1.2, 0.3, 0, 0.55)
-# --- CLICK (30.95) + panic (to 37.6)
-n(32.95, 'timpani', 'D2', 1.2, 0.7, 0, 0.9)
-for p in ['D3', 'A3', 'F4']:
-    n(32.95, 'trombone_stac', p, 0.3, 0.6, -0.1, 0.7)
-    n(32.95, 'trumpet_stac', p[:-1] + '5', 0.3, 0.55, 0.1, 0.6)
-    n(36.12, 'trumpet_stac', p[:-1] + '5', 0.25, 0.4, 0.1, 0.55)  # ...and again: double-click
-n(32.95, 'clash', 'short', 0.6, 0.4, 0, 0.4)
-n(36.12, 'timpani', 'D2', 0.8, 0.5, 0, 0.8)
-pad(33.2, 39.8, ['D4', 'F4', 'A4'], 'violins_trem', 0.2, 0.2, 0.3, 0.55)
-pad(33.2, 39.8, ['D2'], 'contrabass', 0.25, 0, 0.3, 0.7)
-t = 33.3
-while t < 39.6:  # nervous bassoon staccato
-    n(t, 'bassoon_stac', ['D3', 'F3', 'E3', 'C#3'][int((t - 33.3) / (B / 2)) % 4], 0.2, 0.3, -0.3, 0.6)
-    t += B / 2
-# --- Volt, unimpressed (37.6 - 43.3)
-walk = ['F2', 'A2', 'C3', 'D3', 'Bb1', 'D2', 'F2', 'G2', 'C2', 'E2', 'G2', 'Bb2', 'F2', 'C2', 'F2', 'A2']
-for i in range(int((44.9 - 40.1) / (B * 1.3))):
-    n(40.1 + i * B * 1.3, 'jazz_bass', walk[i % len(walk)], B * 1.2, 0.45, -0.1, 0.9)
-for t0, ch in [(40.2, ['A4', 'C5', 'E5']), (42.8, ['Bb4', 'D5', 'F5'])]:
-    for p in ch:
-        n(t0, 'vibraphone', p, 2.4, 0.18, 0.2, 0.45)
-# --- communication march (43.3 - 52.5)
-groove(45.1, 54.1, level=0.6, snare=True)
-motif = [(0, 'C5', 0.5), (0.5, 'C5', 0.25), (0.75, 'D5', 0.25), (1.0, 'F5', 0.5), (1.5, 'E5', 0.5), (2.0, 'C5', 1.0)]
-for bar in (45.7, 47.7, 49.7):
-    for d0, p, d in motif:
-        n(bar + d0 * B * 2, 'trumpet_stac', p, d * B * 2, 0.3, 0.1, 0.45)
-for i, t0 in enumerate((51.5, 52.35, 53.17)):  # "Report sent!" x3
-    n(t0, 'claps', 'group', 0.4, 0.4 + 0.1 * i, 0.0, 0.5)
-    n(t0, 'trumpet_stac', 'F5', 0.25, 0.45, 0.1, 0.55)
-    n(t0, 'timpani', 'F2', 0.6, 0.4, 0, 0.6)
-# --- chaos (52.5 - 57.4)
-n(54.2, 'clash', 'crash', 1.5, 0.5, 0, 0.5)
-t, k = 54.2, 0
-while t < 61.1:
-    ch = CH[['Dm', 'Bb', 'Gm', 'A'][int((t - 54.2) / (B * 2)) % 4]]
-    n(t, 'violins_spic', ch[3 + k % 3], 0.12, 0.42, 0.25, 0.6)
-    if k % 2 == 0:
-        n(t, 'cellos_spic', ch[1 + (k // 2) % 2], 0.15, 0.45, -0.25, 0.7)
-    if k % 8 == 0:
-        for j, p in enumerate(['D5', 'F5', 'A5', 'D6', 'F6', 'A6']):
-            n(t + j * 0.04, 'xylophone', p, 0.2, 0.3, 0.3, 0.5)
-    t += B / 4
+# ------------------------------------------------------------------ the cues
+Q = I.QUAKE
+# hook (0 - 5.4): mysterious, curious
+pad(0.0, Q + 0.05, ['D2', 'A2'], 0.11, 500, att=1.2)
+pad(1.2, Q + 0.05, ['F3', 'A3', 'D4'], 0.05, 1400, att=1.5)
+t, k = 0.4, 0
+while t < Q - 0.05:   # filtered arp that opens up as the camera nears the mouse
+    u = t / Q
+    pluck(t, ['D4', 'F4', 'A4', 'E4', 'D5', 'A4'][k % 6], 0.05 + 0.04 * u, 700 + 3400 * u ** 2, 0.3, pan=0.3 if k % 2 else -0.3, sq=True)
+    t += B / 2 if t < 2.9 else B / 4
     k += 1
-for i in range(30):  # timpani roll swelling into the stop
-    n(59.6 + i * 0.05, 'timpani', 'A2', 0.2, 0.2 + 0.4 * i / 29, 0, 0.6)
-n(61.15, 'timpani', 'D2', 0.8, 0.8, 0, 0.9)
-n(61.15, 'clash', 'short', 0.4, 0.5, 0, 0.45)
-# --- Volt's line in near silence; the button on the sip
-pad(61.6, 66.8, ['D3', 'A3'], 'cellos', 0.08, 0, 1.0, 0.35)
-n(66.97, 'cellos_pizz', 'F2', 0.6, 0.5, 0, 0.8)
-n(66.97, 'violins_pizz', 'C5', 0.4, 0.4, 0.2, 0.6)
-n(67.03, 'glockenspiel', 'F6', 1.0, 0.3, 0.3, 0.55)
+for t0, n in ((0.6, 'A6'), (1.9, 'D7'), (3.1, 'F6')):   # shimmer
+    m = int(1.6 * SR)
+    put(sine(hz(n), 1.6) * decay(m, 0.6) * 0.5 + sine(hz(n) * 2.01, 1.6) * decay(m, 0.3) * 0.2, t0, 0.07, 0.4)
+riser(3.6, Q - 0.02, 0.1)
+# the first click: sub boom and stab; comic stings under the panic
+boom(Q, 0.9)
+stab(Q, ['D3', 'A3', 'D4'], 0.35)
+bwomp(I.RELEASE + 0.05, 0.22, 260, 60, 0.55)                 # the worker goes down
+for t0, n in ((10.45, 'D3'), (11.35, 'D3'), (12.15, 'A2')):  # Volt: "It's just the human! / Get back to work!"
+    stab(t0, [n, up(n)], 0.16)
+# positions! (12.6 - 17.9)
+riser(11.9, 12.6, 0.06)
+groove(12.6, 17.85, level=0.9, snare_on=True)
+# sensor / light / processing (17.9 - 44.1): lighter groove
+groove(17.9, 44.0, level=0.55)
+for t0, n in ((I.LED_ON, 'D6'), (I.LED_ON + 0.08, 'A6')):
+    pluck(t0, n, 0.12, 5000, 0.8)
+for k in range(6):                                          # the hand starts gliding: rising arp
+    pluck(I.MOVE_START + k * 0.08, ['D5', 'F5', 'A5', 'D6', 'F6', 'A6'][k], 0.08, 4000, 0.3)
+for t0 in I.LUMO_WORDS:                                     # wood grain / a crumb / next picture
+    pluck(t0, 'A6', 0.09, 6000, 0.5)
+for t0 in (37.1, 38.2):                                     # three pixels left / one pixel up
+    pluck(t0, 'C6', 0.09, 5000, 0.2)
+    pluck(t0 + 0.09, 'A5' if t0 < 38 else 'F6', 0.09, 5000, 0.2)
+pad(41.2, 43.8, ['F4', 'A4', 'C5'], 0.06, 2500, att=0.3)      # cursor moves
+# CLICK + panic (to 51)
+stab(I.CLICK_1, ['D3', 'F3', 'A3', 'D4'], 0.4)
+boom(I.CLICK_1, 0.45)
+stab(I.CLICK_2, ['D4', 'F4', 'A4'], 0.25)
+t = I.CLICK_1 + 0.3
+while t < 50.9:
+    bass(t, ['D2', 'F2', 'E2', 'C#2'][int((t - I.CLICK_1) / (B / 2)) % 4], B / 2 * 0.8, 0.18)
+    hat(t, 0.05)
+    t += B / 2
+pad(45.2, 51.0, ['D4', 'F4', 'A4'], 0.04, 3000, att=0.4)
+# Volt, unimpressed (51 - 55.3): half-time, lazy gliding bass
+prev = None
+walk = ['F2', 'A2', 'C3', 'D3', 'Bb1', 'D2', 'F2', 'G2']
+for i in range(int((55.2 - 51.1) / (B * 1.3))):
+    n = walk[i % len(walk)]
+    bass(51.1 + i * B * 1.3, n, B * 1.2, 0.2, 700, glide_from=prev)
+    prev = n
+for t0 in np.arange(51.1, 55.2, 2 * B):
+    kick(t0, 0.25)
+    snare(t0 + B, 0.12)
+# communication (55.3 - 64): driving, claps on "Report sent!"
+groove(55.3, 63.95, level=0.75, snare_on=True, hats=2)
+for t0 in (61.4, 62.25, 63.07):
+    clap(t0, 0.28)
+    stab(t0, ['F4', 'A4', 'C5'], 0.12)
+# the hand goes wild (64 - 76.45): double-time, rising
+groove(64.0, I.STOP, level=0.85, snare_on=True, double=True, prog=['Dm', 'Bb', 'Gm', 'A'])
+riser(72.0, I.STOP, 0.08)
+for c in I.RAPID_CLICKS:   # stutter on every rapid click
+    stab(c, ['D4', 'A4'], 0.12)
+# hard stop: tape-stop the last beat, then silence
+mix = np.stack([L, R], 1)
+i0, i1 = int((I.STOP - 0.35) * SR), int(I.STOP * SR)
+seg = mix[i0:i1].copy()
+n = i1 - i0
+pos = np.clip(np.cumsum(np.linspace(1.0, 0.0, n)), 0, n - 1)
+mix[i0:i1] = np.stack([np.interp(pos, np.arange(n), seg[:, 0]), np.interp(pos, np.arange(n), seg[:, 1])], 1) * np.linspace(1, 0.3, n)[:, None]
+mix[i1:] = 0.0
+L, R = mix[:, 0].copy(), mix[:, 1].copy()
+# near silence for Volt; a soft button on the last sip
+pad(I.STOP + 0.7, 81.2, ['D3', 'A3'], 0.035, 700, att=1.2)
+for t0, n in ((81.55, 'F4'), (81.62, 'C5'), (81.7, 'F5')):
+    pluck(t0, n, 0.1, 3500, 0.9)
+synth = np.stack([L, R], 1)
 
-music = S.render([e for e in ev], dur=DUR + 2.0)
-music = S.room(music, size=0.4, mix=0.2)
-tt = np.arange(len(music)) / SR
-music *= np.clip((DUR + 0.6 - tt) / 0.6, 0, 1)[:, None]
-music = music[: int((DUR + 0.6) * SR)]
+# sampled weight: timpani and clash on the big clicks, glockenspiel button at the end
+ev = [dict(t=Q, inst='timpani', pitch='D2', dur=1.4, vel=0.8, pan=0, gain=0.9),
+      dict(t=Q, inst='clash', pitch='crash', dur=1.5, vel=0.5, pan=0, gain=0.4),
+      dict(t=I.CLICK_1, inst='timpani', pitch='D2', dur=1.0, vel=0.6, pan=0, gain=0.8),
+      dict(t=I.STOP, inst='timpani', pitch='D2', dur=0.8, vel=0.7, pan=0, gain=0.8),
+      dict(t=81.72, inst='glockenspiel', pitch='F6', dur=1.0, vel=0.3, pan=0.3, gain=0.5)]
+S.seed(7)
+samp = S.render(ev, dur=DUR)
+samp = np.pad(samp, ((0, max(0, N - len(samp))), (0, 0)))[:N]
+
+# space: a short plate-like reverb on the synths
+tt = np.arange(int(1.6 * SR)) / SR
+ir = rng.standard_normal((len(tt), 2)) * np.exp(-tt / 0.45)[:, None]
+ir = np.stack([lp(ir[:, 0], 6000), lp(ir[:, 1], 6000)], 1)
+wet = np.stack([fftconvolve(synth[:, 0], ir[:, 0])[:N], fftconvolve(synth[:, 1], ir[:, 1])[:N]], 1)
+wet = wet / (np.abs(wet).max() + 1e-9) * np.abs(synth).max()
+music = synth + 0.18 * wet + samp
+music = music / (np.abs(music).max() + 1e-9) * 0.9
+music *= np.clip((DUR - np.arange(N) / SR) / 0.6, 0, 1)[:, None]
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 sf.write(os.path.join(HERE, 'out', 'score.wav'), music.astype(np.float32), SR)
-used = sorted({e['inst'] for e in ev})
-json.dump(used, open(os.path.join(HERE, 'out', 'instruments.json'), 'w'))
-print('score', round(len(music) / SR, 2), 's;', len(ev), 'notes;', used)
+json.dump(['synth (original)', 'timpani', 'clash', 'glockenspiel'], open(os.path.join(HERE, 'out', 'instruments.json'), 'w'))
+print('score', round(N / SR, 2), 's')

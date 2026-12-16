@@ -13,7 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'audio' / 'out'
 SR = 48000
-DUR = 67.6
+DUR = 83.0  # = blender/inputs.py DURATION
 FF = '/usr/local/bin/ffmpeg'
 
 
