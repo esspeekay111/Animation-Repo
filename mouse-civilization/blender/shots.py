@@ -70,7 +70,7 @@ _game = RP.screen_point(1920, 980, 0)
 # ------------------------------------------------------------------ shots
 # kind: 'in' (inside the mouse), 'ext' (outside; the hand is there), 'cut' (the cutaway mouse), 'die', 'screen'
 # cam: keys (fraction of shot, location, target, lens); fstop; focus: point, leader name or 'spk:<SPEAKER>'
-# spk: (SPEAKER, offset from the worker, look offset, lens): a close-up on a speaking worker
+# spk: (SPEAKER, distance, degrees off the speaker-to-leader line, camera height, look height, lens): a close-up on a speaking worker
 SHOTS = [
     # 1 · THE HOOK
     dict(id='H1', start=0.0, end=w('n1_hook', 'entire'), kind='ext', nohand=True,
@@ -112,7 +112,7 @@ SHOTS = [
     dict(id='2Z', start=w('n2_led', 'optical', 1), end=S_['d2_yellow_q'] - 0.1,
          cam=[(0, (2.4, -14.5, 4.0), (-3.0, -7.2, 1.4), 24), (1, (1.6, -13.6, 3.6), (-3.0, -7.0, 1.6), 25)], fstop=2.8, focus=(-2.4, -8.4, 1.2),
          note='Zippy\'s district on the real LED: yellow workers inspect the assembly, the meters light up'),
-    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', (-1.0, -0.4, 0.22), (0, 0, 0.42), 35),
+    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', 1.35, -28, 0.25, 0.45, 35),
          fstop=1.4, focus='spk:YELLOW WORKER', note='Yellow worker: "Why does the human keep changing the lighting conditions?!"'),
     dict(id='2Z3', start=S_['d2_zippy_a'] - 0.1, end=SC[3][0],
          cam=[(0, (-3.4, -11.2, 3.0), (-4.8, -7.4, 2.6), 35), (1, (-3.6, -10.6, 2.95), (-4.8, -7.4, 2.6), 37)],
@@ -131,7 +131,7 @@ SHOTS = [
     dict(id='3L', start=w('n3_sensor', 'of'), end=S_['d3_blue_q'] - 0.1,
          cam=[(0, (1.6, -8.0, 4.0), (2.4, 1.0, 5.0), 24), (1, (1.7, -7.5, 4.1), (2.4, 1.0, 5.0), 25)], fstop=2.8, focus=(3.3, 2.0, 5.8),
          note='Lumo\'s district: blue workers watch the images arrive on the displays'),
-    dict(id='3L2', start=S_['d3_blue_q'] - 0.1, end=S_['d3_lumo_a'] - 0.1, spk=('BLUE WORKER', (-0.8, -0.05, 0.35), (0, 0, 0.42), 30),
+    dict(id='3L2', start=S_['d3_blue_q'] - 0.1, end=S_['d3_lumo_a'] - 0.1, spk=('BLUE WORKER', 1.35, 28, 0.3, 0.45, 35),
          fstop=1.4, focus='spk:BLUE WORKER', note='Blue worker: "Why does the floor look different every second?"'),
     dict(id='3L3', start=S_['d3_lumo_a'] - 0.1, end=SC[4][0],
          cam=[(0, (1.5, -6.7, 3.7), (0.5, -3.75, 3.3), 35), (1, (1.4, -6.4, 3.7), (0.5, -3.75, 3.3), 37)],
@@ -139,7 +139,7 @@ SHOTS = [
 
     # 4 · STEP 3: THE MOUSE CALCULATES MOVEMENT
     dict(id='4T', start=SC[4][0], end=w('n4_proc', 'compares'),
-         cam=[(0, (-3.0, -4.6, 1.7), (-10.0, -2.4, 0.1), 26), (1, (-4.0, -4.8, 1.6), (-11.5, -3.2, 0.1), 26)], fstop=2.0, focus=(-7.0, -1.2, 0.2),
+         cam=[(0, (-0.6, -3.4, 3.6), (-8.0, -2.4, 0.1), 26), (1, (-2.2, -3.6, 3.2), (-10.5, -3.6, 0.1), 26)], fstop=2.8, focus=(-6.0, -2.1, 0.1),
          note='"The mouse\'s processing circuitry...": image signals race along the trace to Processing'),
     dict(id='4W', start=w('n4_proc', 'compares'), end=w('n4_proc', 'tracking'),
          cam=[(0, (-18.0, -12.0, 6.4), (-18, -4.4, 7.4), 18), (1, (-18.0, -11.0, 6.8), (-18, -4.4, 7.4), 19)], fstop=4.0, focus=(-18, -4.6, 7.4),
@@ -153,7 +153,7 @@ SHOTS = [
     dict(id='4X', start=I.RIGHT_AT + 0.55, end=S_['d4_green_q'] - 0.1,
          cam=[(0, (-18.6, -9.8, 6.7), (-19.3, -4.4, 6.5), 30), (1, (-18.7, -9.4, 6.7), (-19.3, -4.4, 6.5), 31)], fstop=2.8, focus=(-19.3, -4.5, 6.5),
          note='"...the direction and distance the mouse has moved": X flips from -14 to +12'),
-    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', (0.45, -1.15, 0.2), (0, 0, 0.42), 35),
+    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', 1.35, -28, 0.3, 0.45, 35),
          fstop=1.4, focus='spk:GREEN WORKER', note='Green worker: "Can we calculate why the human keeps moving this thing in circles?"'),
     dict(id='4C', start=S_['d4_cortex_a'] - 0.1, end=SC[5][0],
          cam=[(0, (-17.1, -10.8, 5.5), (-18, -8, 5.3), 35), (1, (-17.15, -10.4, 5.5), (-18, -8, 5.3), 37)],
@@ -173,7 +173,7 @@ SHOTS = [
          cam=[(0, (-6.0, 3.6, 9.4), (-12, 10.6, 7.2), 24), (1, (-6.3, 3.9, 9.2), (-12, 10.6, 7.2), 24)], fstop=2.4, focus=(-12, 10, 7),
          mode='brace_click', note='"...registering a click": the whole click department lights up'),
     dict(id='5R', start=S_['d5_red_warn'] - 0.1, end=S_['d5_bloop_again'] - 0.1,
-         cam=[(0, (-6.6, 8.9, 7.0), (-8.0, 10.5, 7.0), 32), (1, (-6.7, 9.0, 7.0), (-8.0, 10.5, 7.05), 33)], fstop=2.0, focus='spk:RED WORKER',
+         spk=('RED WORKER', 1.6, 30, 0.2, 0.6, 32), fstop=2.0, focus='spk:RED WORKER',
          note='Little red worker, pointing up: "Another click incoming!"'),
     dict(id='5BL', start=S_['d5_bloop_again'] - 0.1, end=SC[6][0],
          cam=[(0, (-7.4, 6.6, 7.6), (-9.4, 9.2, 7.25), 40), (1, (-7.6, 6.9, 7.55), (-9.4, 9.2, 7.25), 42)],
@@ -181,10 +181,10 @@ SHOTS = [
 
     # 6 · STEP 5: TO THE COMPUTER
     dict(id='C6a', start=SC[6][0], end=w('n6_usb', 'movement'), kind='cut',
-         cam=[(0, cv((30, 64, 20)), cv((0, 46, 8.5)), 40), (1, cv((24, 60, 17)), cv((0, 45, 8.5)), 42)], fstop=4.0, focus=cv((0, 45, 8.6)),
+         cam=[(0, cv((30, 22, 26)), cv((-1, 48, 8.5)), 40), (1, cv((24, 28, 21)), cv((-1, 47, 8.5)), 42)], fstop=4.0, focus=cv((-1.5, 44, 8.6)),
          note='"Finally, the mouse controller processes..." the controller chip beside the cable'),
     dict(id='C6b', start=w('n6_usb', 'movement'), end=w('n6_usb', 'and', 1), kind='cut',
-         cam=[(0, cv((12, 56, 15)), cv((0, 44, 8.3)), 40), (1, cv((10, 54, 14)), cv((0, 43, 8.2)), 42)], fstop=2.8, focus=cv((0, 44, 8.3)),
+         cam=[(0, cv((11, 33, 14)), cv((-1.5, 42.5, 8.4)), 40), (1, cv((9.5, 35, 13)), cv((-1.5, 43.0, 8.4)), 44)], fstop=2.8, focus=cv((-1.5, 42.5, 8.5)),
          note='"...the movement and button information": pulses from the sensor and the switch meet at the controller'),
     dict(id='6V', start=w('n6_usb', 'and', 1), end=w('n6_usb', 'through'),
          cam=[(0, (10, -5, 7), (4, -12.5, 0.6), 24), (1, (9, -6, 6), (4, -12.5, 0.6), 25)], fstop=2.8, focus=(4, -12.6, 0.7),
@@ -195,7 +195,7 @@ SHOTS = [
     dict(id='SC6', start=w('n6_usb', "that's"), end=S_['d6_orange_ok'] - 0.1, kind='screen',
          cam=[(0, tuple(_icon + Vector((0, 300, 8))), tuple(_icon), 50), (1, tuple(_icon + Vector((0, 270, 6))), tuple(_icon), 50)],
          fstop=8.0, focus=tuple(_icon), note='"That\'s how your cursor moves and your clicks are registered on the screen"'),
-    dict(id='6O', start=S_['d6_orange_ok'] - 0.1, end=S_['d6_volt_sat'] - 0.1, spk=('ORANGE WORKER', (-0.1, -1.2, 0.9), (0.25, 0.1, 0.4), 32),
+    dict(id='6O', start=S_['d6_orange_ok'] - 0.1, end=S_['d6_volt_sat'] - 0.1, spk=('ORANGE WORKER', 1.35, 28, 0.35, 0.45, 35),
          fstop=1.6, focus='spk:ORANGE WORKER', note='Orange worker: "Transmission successful!"'),
     dict(id='6VS', start=S_['d6_volt_sat'] - 0.1, end=SC[7][0],
          cam=[(0, (15.6, -9.9, 3.7), (16.8, -6.7, 3.4), 40), (1, (15.8, -9.4, 3.6), (16.8, -6.7, 3.4), 40)],
@@ -224,7 +224,7 @@ SHOTS = [
          cam=[(0, (15.6, -9.9, 3.7), (16.8, -6.7, 3.4), 36), (1, (15.7, -9.6, 3.65), (16.8, -6.7, 3.4), 38)],
          fstop=1.4, focus='volt', shake=1.0, note='Volt: "EVERYBODY KEEP WORKING! THE HUMAN IS PLAYING A GAME!"'),
     dict(id='7Q', start=S_['d7_red_quit'] - 0.1, end=S_['d7_all_no'] - 0.08,
-         cam=[(0, (-6.6, 8.6, 7.4), (-7.8, 10.3, 7.0), 30), (1, (-6.6, 8.6, 7.4), (-7.4, 10.1, 7.0), 30)], fstop=2.0, focus='spk:RED WORKER',
+         spk=('RED WORKER', 1.5, 35, 0.3, 0.45, 32), fstop=2.0, focus='spk:RED WORKER',
          shake=0.6, note='The little red worker: "I QUIT!" and stomps off'),
     dict(id='7N', start=S_['d7_all_no'] - 0.08, end=I.GAME_SCREEN,
          cam=[(0, (-6.2, 5.2, 8.4), (-9.4, 9.6, 7.0), 26), (1, (-6.3, 5.4, 8.35), (-9.4, 9.6, 7.0), 26)], fstop=2.8, focus='bloop',
@@ -598,12 +598,17 @@ def camera(cam, t, shot, cast):
     u = smooth((t - s0) / (s1 - s0))
     fp = None
     if 'spk' in shot:
-        name, off, look, lens = shot['spk']
+        # in front of the speaker's face: they turn to the leader they are talking to, so the camera sits
+        # on that side, swung `side` degrees off the line between them, and pushes in slowly
+        import crowd
+        name, dist, side, height, look_z, lens = shot['spk']
         w_ = speaker_worker(name)
         p = Vector(w_['root'].location) if w_.get('pos') is None else Vector((w_['pos'][0], w_['pos'][1], w_['z']))
-        drift = Vector((0.04, 0.05, 0.0)) * u      # a slow push
-        loc = p + Vector(off) - drift
-        tgt = p + Vector(look)
+        lx, ly, _ = crowd.LISTENER[name]
+        a = math.atan2(ly - p.y, lx - p.x) + math.radians(side)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        loc = p + d * (dist - 0.12 * u) + Vector((0, 0, height))
+        tgt = p + Vector((0, 0, look_z))
         fp = p + Vector((0, 0, 0.45))
     elif 'follow' in shot:
         dept, which, off, look = shot['follow']

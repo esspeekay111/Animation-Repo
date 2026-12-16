@@ -510,21 +510,21 @@ def build(W):
     act.matrix_parent_inverse = hinge.matrix_world.inverted()
     # controller chip near the cable, and the cable itself leaving through the strain relief
     keep(section(box((7, 7, 1.0), C + Vector((0, 44.0, 8.1)), ic, bevel=0.15, name='CutController'), cut_dark))
-    mk = os.path.join(TEX, 'ctrl_mark_v3.png')
-    if not os.path.exists(mk):
-        im = Image.new('RGB', (256, 256), (14, 14, 16))
+    mk = os.path.join(TEX, 'ctrl_mark_v4.png')
+    if not os.path.exists(mk):     # laser-etched top marking, reading along +Y (the cut half of the chip)
+        im = Image.new('RGB', (660, 340), (14, 14, 16))
         d = ImageDraw.Draw(im)
-        d.text((40, 80), 'USB', fill=(150, 150, 155), font=_font(56, True))
-        d.text((40, 150), 'CTRL  3V', fill=(120, 120, 125), font=_font(30))
-        d.ellipse((24, 24, 44, 44), fill=(60, 60, 64))
+        d.text((60, 70), 'USB', fill=(170, 170, 176), font=_font(120, True))
+        d.text((64, 220), 'CONTROLLER', fill=(130, 130, 136), font=_font(52))
+        d.ellipse((24, 24, 52, 52), fill=(60, 60, 64))
         im.save(mk)
-    keep(plane((3.4, 6.6), C + Vector((-1.75, 44.0, 8.62)), image_mat('Ctrl mark', mk, rough=0.5)))
+    keep(plane((6.6, 3.4), C + Vector((-1.75, 44.0, 8.62)), image_mat('Ctrl mark', mk, rough=0.5), rot=(0, 0, math.pi / 2)))
     keep(section(cyl(3.0, 10, C + Vector((0, 59.0, 9.0)), M['rubber'], rot=(math.pi / 2, 0, 0), name='CutStrain'), cut_dark))
     ccp = [tuple(C + Vector((0, 63.0, 9.0))), tuple(C + Vector((0, 80.0, 5.0))), tuple(C + Vector((-6, 110.0, 2.0))), tuple(C + Vector((-20, 170.0, 2.0)))]
     tube(ccp, 2.0, cable_m, 'CutCable', res=10)
     R['cut_cable'] = ccp
-    pulse_m = mat('Cut pulse', (1.0, 0.6, 0.2), emit=(1.0, 0.55, 0.15), k=30)
-    R['cut_pulses'] = [sphere(0.45, (0, 0, -300), pulse_m, scale=(1, 2.4, 0.6), seg=16, name=f'CutPulse{k}') for k in range(24)]
+    pulse_m = mat('Cut pulse', (1.0, 0.6, 0.2), emit=(1.0, 0.55, 0.15), k=45)
+    R['cut_pulses'] = [sphere(0.7, (0, 0, -300), pulse_m, scale=(1, 2.4, 0.6), seg=16, name=f'CutPulse{k}') for k in range(24)]
     R['cut_cable_pulses'] = [torus(2.4, 0.5, (0, 0, -300), ring_m, name=f'CutCablePulse{k}') for k in range(10)]
     # the finger that presses the cutaway's button
     fm = skin or mat('Skin2', (0.7, 0.5, 0.44), sss=0.5)
@@ -538,7 +538,8 @@ def build(W):
     R['cut_finger'] = (fing, fing.location.copy())
     # studio light for the cutaway
     R['cut_lights'] = [area(C + Vector((160, -40, 120)), 160, 3.5e5, (1.0, 0.95, 0.9), C + Vector((0, 0, 12)), 'CutKey'),
-                       area(C + Vector((120, 150, 40)), 120, 1.0e5, (0.75, 0.85, 1.0), C + Vector((0, 10, 10)), 'CutRim')]
+                       area(C + Vector((120, 150, 40)), 120, 1.0e5, (0.75, 0.85, 1.0), C + Vector((0, 10, 10)), 'CutRim'),
+                       area(C + Vector((34, 30, 34)), 30, 9.0e3, (1.0, 0.97, 0.92), C + Vector((-1, 46, 8.5)), 'CutCtrlFill')]
 
     # ---- the sensor die in macro: a tiny camera-chip whose pixel grid shows the desk, image after image
     D_ = DIE
@@ -691,6 +692,8 @@ def crosshair_px(t):
 
 def update(W, t, reports):
     R = W['real']
+    # the controller's fill light only comes up for step 5 (the controller close-ups)
+    R['cut_lights'][2].data.energy = 9.0e3 if t >= I.MOVE_2 - 4.0 else 0.0
     lv = led_level(t)
     pr = I.pressure(t)
     if pr > 0:

@@ -427,6 +427,8 @@ def quit_walk(w, J, r, t):
     walk = max(0.0, u - 0.45)
     reset(J)
     if walk <= 0:
+        lx_, ly_, _ = LISTENER['RED WORKER']     # yells it at Bloop
+        r.rotation_euler = (0, 0, heading_to(lx_ - x0, ly_ - y0))
         J['spine'].rotation_euler = (0.25 * slam, 0, 0)
         arms(J, (D(-140) + 2.2 * slam, D(-10), 0), (D(-140) + 2.2 * slam, D(10), 0), (-0.2, 0, 0), (-0.2, 0, 0))
         J['head'].rotation_euler = (-0.3 + 0.4 * slam, 0, 0)
@@ -652,6 +654,10 @@ class Crowd:
                     line = spk[0]
                     k = smooth((t - B.START[line] + 0.35) / 0.25) * (1 - smooth((t - B.END[line] - 0.15) / 0.25))
                     lx_, ly_, lz_ = LISTENER[w['featured']]
+                    if line != 'h_worker_sky':    # the whole body turns to the leader being addressed
+                        hz = heading_to(lx_ - r.location.x, ly_ - r.location.y)
+                        cz = r.rotation_euler.z
+                        r.rotation_euler.z = cz + ((hz - cz + math.pi) % math.tau - math.pi) * 0.85 * k
                     if line == 'd5_red_warn':     # "Another click incoming!": points up at the button coming down
                         J['shoulder1'].rotation_euler = (D(-170) * k, D(-15) * k, 0)
                         J['elbow1'].rotation_euler = (0, 0, 0)
