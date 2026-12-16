@@ -74,7 +74,7 @@ SHOTS = [
          fstop=5.6, focus=(0, 15, 15), note='Outside: the hand starts gliding the mouse'),
     dict(id='2B', start=14.4, end=16.5, cam=[(0, (-0.3, -6.4, 3.4), (0.6, -3.6, 3.3), 35), (1, (-0.7, -7.2, 3.6), (0.7, -3.4, 3.4), 33)],
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo: "Camera rolling!"'),
-    dict(id='2B2', start=16.5, end=18.9, cam=[(0, (1.6, -6.0, 4.4), (3.3, 2.2, 6.0), 24), (1, (1.8, -5.6, 4.5), (3.3, 2.2, 6.0), 25)],
+    dict(id='2B2', start=16.5, end=18.9, cam=[(0, (1.6, -8.0, 4.0), (2.4, 1.0, 5.0), 24), (1, (1.7, -7.5, 4.1), (2.4, 1.0, 5.0), 25)],
          fstop=2.8, focus=(3.3, 2.0, 5.8), leaders=['lumo'], note='The projection: wood grain, a crumb, next picture'),
     dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (-0.6, 2.4, 1.7), (0, -0.4, 0.3)), lens=28,
          fstop=2.0, note='A picture runner sprints along the conveyor to Processing'),
@@ -473,8 +473,9 @@ def follow_target(dept, which, t0):
             for w in cands:
                 s = w['s0'] + w['speed'] * I.work(dept, t0)
                 frac = (s % w['loop']) / w['out_len']
-                if frac < 0.45 and (best is None or frac < best[0]):
-                    best = (frac, w)
+                score = abs(frac - 0.3)  # partway along the conveyor, clear of the sensor's ramp
+                if frac < 0.6 and (best is None or score < best[0]):
+                    best = (score, w)
             w = best[1] if best else cands[0]
         else:
             w = [x for x in walkers if not x.get('out_len')][which]
