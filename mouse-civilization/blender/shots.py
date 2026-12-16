@@ -544,7 +544,7 @@ def follow_target(dept, which, t0):
             def score(x):
                 a = crowd.walker_pos(x, t0)[0]
                 b = crowd.walker_pos(x, t0 + 2.4)[0]
-                return abs(a.y + 7.0) + abs(b.y + 7.0) + (0 if b.x > a.x + 1.0 else 50)
+                return abs(a.y + 7.0) + abs(b.y + 7.0) + (0 if b.x > a.x + 1.0 else 50) + (0 if a.x > 0.5 else 30)  # clear of the mirror crank
             w = min([x for x in walkers if not x.get('out_len')], key=score)
         else:
             w = [x for x in walkers if not x.get('out_len')][which]
