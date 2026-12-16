@@ -13,11 +13,13 @@ import crowd
 import shots as SH
 import realparts as RP
 
-MODE = sys.argv[1]
-PCT = int(sys.argv[2]) if len(sys.argv) > 2 else 50
-SPP = int(sys.argv[3]) if len(sys.argv) > 3 else 16
-SEL = sys.argv[4] if len(sys.argv) > 4 else 'all'
-BUDGET = float(sys.argv[5]) * 60 if len(sys.argv) > 5 else 0   # minutes of rendering before a clean exit (0 = no limit)
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]   # also works as: blender -b -P render.py -- ...
+MODE = ARGS[0]
+PCT = int(ARGS[1]) if len(ARGS) > 1 else 50
+SPP = int(ARGS[2]) if len(ARGS) > 2 else 16
+SEL = ARGS[3] if len(ARGS) > 3 else 'all'
+BUDGET = float(ARGS[4]) * 60 if len(ARGS) > 4 else 0   # minutes of rendering before a clean exit (0 = no limit)
+GPU = os.environ.get('MOUSE_GPU', '')   # OPTIX / CUDA / HIP / ONEAPI / METAL: render on the graphics card
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'render'))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -35,6 +37,14 @@ cam.data.clip_end = 4000
 cam.data.sensor_width = 36
 bpy.context.scene.camera = cam
 Wd.render_settings(SPP, PCT)
+if GPU:
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    prefs.compute_device_type = GPU
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = d.type != 'CPU'
+    bpy.context.scene.cycles.device = 'GPU'
+    print('GPU:', [d.name for d in prefs.devices if d.use], flush=True)
 print(f'built in {time.time() - t0:.0f}s, {len(bpy.data.objects)} objects, {len(C.workers)} workers', flush=True)
 
 ext_hidden = [W['hand']] + list(W['hand'].children_recursive)
