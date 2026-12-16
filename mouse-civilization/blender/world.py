@@ -766,24 +766,51 @@ def build(exterior=True):
         sb.inputs['Subsurface Scale'].default_value = 3.0
         sb.inputs['Roughness'].default_value = 0.48
         noise_bump(skin, scale=1.5, strength=0.25, dist=0.25)
-        def make_finger(name, length=80):
+        def make_finger(name, length=80, r=8.0):
             fing = bpy.data.objects.new(name, None)
             bpy.context.collection.objects.link(fing)
             bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32)
             tip = bpy.context.object
-            tip.scale = (8.0, 9.5, 8.0)
+            tip.scale = (r, r * 1.19, r)
             bpy.ops.object.transform_apply(scale=True)
             finish(tip, skin, name + 'Tip', parent=fing)
-            bpy.ops.mesh.primitive_cylinder_add(radius=8.0, depth=length, location=(0, length / 2, 0), rotation=(math.pi / 2, 0, 0), vertices=64)
+            bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=length, location=(0, length / 2, 0), rotation=(math.pi / 2, 0, 0), vertices=64)
             shaft = bpy.context.object
             shaft.scale = (1.0, 1.0, 0.95)
             finish(shaft, skin, name + 'Shaft', parent=fing)
-            nail = sphere(1, (0, 6.5, 5.6), mat('Nail', (0.86, 0.66, 0.6), rough=0.22, coat=0.8, sss=0.2), scale=(6.0, 9.0, 1.6), name=name + 'Nail', parent=fing)
-            nail.rotation_euler = (math.radians(-8), 0, 0)
-            fing.location = (-12, 120, 60)
+            for k in (0.42, 0.72):  # knuckle creases
+                cr = torus(r * 0.98, 0.35, (0, length * k, 0), mat('Crease', (0.6, 0.4, 0.35), rough=0.6, sss=0.3), rot=(math.pi / 2, 0, 0), name=name + 'Crease', parent=fing)
+                cr.scale = (1.0, 1.0, 0.95)
+            # the nail sits on top near the free end (-y), flush with the skin
+            nail = sphere(1, (0, -r * 0.44, r * 0.9), mat('Nail', (0.86, 0.66, 0.6), rough=0.22, coat=0.8, sss=0.2),
+                          scale=(r * 0.7, r * 0.82, r * 0.11), name=name + 'Nail', parent=fing)
+            nail.rotation_euler = (math.radians(12), 0, 0)
             return fing
-        W['finger'] = make_finger('Finger')
-        W['finger2'] = make_finger('Finger2', 90)   # middle finger resting on the right button
+        # the hand: an empty at the index fingertip; index + middle fingers on the buttons, palm over the back,
+        # thumb on the left side
+        hand = bpy.data.objects.new('Hand', None)
+        bpy.context.collection.objects.link(hand)
+        hand.location = (-14.2, 34.2, 29.3)
+        f1 = make_finger('Finger', 78)
+        f1.parent = hand
+        f1.rotation_euler = (math.radians(22), 0, math.radians(-4))
+        f2 = make_finger('Finger2', 88, 8.2)
+        f2.parent = hand
+        f2.location = (28.8, 3.3, -0.3)
+        f2.rotation_euler = (math.radians(20), 0, math.radians(4))
+        palm = sphere(1, (14.0, 108.0, 33.0), skin, scale=(36, 40, 15), seg=48, name='Palm', parent=hand)
+        palm.rotation_euler = (math.radians(16), 0, 0)
+        for dx in (-9.5, 9.2):  # knuckles
+            sphere(9.5, (14.2 + dx, 74.0, 30.0), skin, name='Knuckle', parent=hand)
+        thumb_pts = [(-16.0, 92.0, 20.0), (-22.0, 52.0, -2.0), (-17.0, 8.0, -15.0)]
+        th = tube([tuple(Vector(p) + Vector(hand.location)) for p in thumb_pts], 9.2, skin, 'Thumb')
+        th.parent = hand
+        th.matrix_parent_inverse = hand.matrix_world.inverted()
+        sphere(9.2, (-17.0, 8.0, -15.0), skin, name='ThumbTip', parent=hand)
+        sphere(9.2, (-16.0, 92.0, 20.0), skin, name='ThumbBase', parent=hand)
+        W['hand'] = hand
+        W['finger'] = f1
+        W['finger2'] = f2
         # the room light: big warm softbox + cool window fill (exterior only, hidden from the interior by the shell)
         W['room_lights'] = [area((-160, 60, 260), 220, 2.0e6, (1.0, 0.9, 0.78), (0, 0, 0), 'RoomKey'),
                             area((240, 160, 140), 260, 6e5, (0.7, 0.8, 1.0), (0, 0, 0), 'RoomFill')]

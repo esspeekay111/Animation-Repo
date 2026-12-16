@@ -61,22 +61,22 @@ SHOTS = [
          fstop=4.0, focus=(-12, 32, 22), key=2.05, note='Outside: a fingertip lands on the mouse'),
     dict(id='1B', start=2.4, end=4.6, cam=[(0, (-2, -24, 22), (-3, -2, 0), 16), (1, (-5, -21, 16), (-6, -3, 1), 17)],
          fstop=2.8, focus=(-5, -5, 0), note='Inside: the whole city scrambles awake'),
-    dict(id='1B2', start=4.6, end=6.2, cam=[(0, (13.0, -12.6, 4.7), (16.6, -6.9, 3.1), 30), (1, (13.4, -12.1, 4.5), (16.6, -6.9, 3.1), 32)],
+    dict(id='1B2', start=4.6, end=6.2, cam=[(0, (13.0, -12.6, 4.7), (16.6, -6.9, 3.4), 40), (1, (13.4, -12.1, 4.5), (16.6, -6.9, 3.4), 44)],
          fstop=2.0, focus='volt', leaders=['volt'], note='Volt on the PA: "All departments, positions!"'),
-    dict(id='1C', start=6.2, end=8.6, follow=('sensor', 0, (-2.6, -3.6, 1.9), (0.6, 0.9, 0.35)), lens=30,
+    dict(id='1C', start=6.2, end=8.6, follow=('sensor', 0, (1.8, -2.0, 1.4), (0, 0, 0.35)), lens=30,
          fstop=2.0, note='Tracking a runner: "Positions! Positions!"'),
     # 2 · Light and camera
     dict(id='2A', start=8.6, end=11.0, cam=[(0, (-3.4, -11.2, 3.0), (-4.8, -7.4, 2.6), 35), (1, (-3.6, -10.6, 2.95), (-4.8, -7.4, 2.6), 35)],
          fstop=1.4, focus='zippy', leaders=['zippy'], note='Zippy throws the light switch'),
     dict(id='2A2', start=11.0, end=13.2, cam=[(0, (1.2, -12.0, 1.7), (-2.2, -8.2, 1.0), 28), (1, (0.6, -11.5, 1.6), (-2.2, -8.2, 1.0), 28)],
          fstop=2.0, focus=(-1.8, -8.5, 1.0), note='The mirror crew keeps the light low'),
-    dict(id='X1', start=13.2, end=14.4, ext=True, cam=[(0, (-115, 10, 2), (0, 18, 4), 55), (1, (-112, 6, 2), (0, 18, 4), 55)],
-         fstop=5.6, focus=(-40, 18, 4), note='Outside: the hand starts gliding the mouse'),
+    dict(id='X1', start=13.2, end=14.4, ext=True, cam=[(0, (-150, -60, 22), (0, 10, 6), 35), (1, (-146, -62, 22), (0, 10, 6), 35)],
+         fstop=5.6, focus=(0, 10, 10), note='Outside: the hand starts gliding the mouse'),
     dict(id='2B', start=14.4, end=16.5, cam=[(0, (-0.3, -6.4, 3.4), (0.6, -3.6, 3.3), 35), (1, (-0.7, -7.2, 3.6), (0.7, -3.4, 3.4), 33)],
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo: "Camera rolling!"'),
-    dict(id='2B2', start=16.5, end=18.9, cam=[(0, (2.0, -4.8, 4.6), (3.3, 2.2, 5.6), 30), (1, (2.3, -4.3, 4.8), (3.3, 2.2, 5.7), 32)],
+    dict(id='2B2', start=16.5, end=18.9, cam=[(0, (1.6, -6.0, 4.4), (3.3, 2.2, 6.0), 24), (1, (1.8, -5.6, 4.5), (3.3, 2.2, 6.0), 25)],
          fstop=2.8, focus=(3.3, 2.0, 5.8), leaders=['lumo'], note='The projection: wood grain, a crumb, next picture'),
-    dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (2.4, -2.2, 1.6), (-1.2, -0.2, 0.4)), lens=28,
+    dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (-2.1, 2.0, 1.1), (0, 0, 0.35)), lens=28,
          fstop=2.0, note='A picture runner sprints along the conveyor to Processing'),
     # 3 · Processing
     dict(id='3A', start=21.0, end=25.1, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-13.0, -16.5, 6.6), (-18, -7.2, 4.6), 30)],
@@ -88,7 +88,7 @@ SHOTS = [
     dict(id='3D', start=31.2, end=32.2, cam=[(0, (12.9, -8.9, 2.3), (16.2, -12.2, 0.9), 26), (1, (13.1, -9.2, 2.2), (16.2, -12.2, 0.9), 27)],
          fstop=2.2, focus=(15.4, -11.0, 0.8), note='A result slip lands at the packing table; a report goes out'),
     # 4 · Click
-    dict(id='X2', start=32.2, end=32.85, ext=True, cam=[(0, (-62, 22, 38), (-14, 33, 28), 62), (1, (-60, 23, 37), (-14, 33, 28), 64)],
+    dict(id='X2', start=32.2, end=32.85, ext=True, cam=[(0, (-80, 18, 48), (-12, 34, 27), 42), (1, (-78, 19, 47), (-12, 34, 27), 43)],
          fstop=4.0, focus=(-14, 33, 29), note='Outside: the finger presses the button'),
     dict(id='4A', start=32.85, end=34.2, cam=[(0, (-6.0, 3.6, 9.4), (-12, 10.6, 7.2), 24), (1, (-6.3, 3.9, 9.2), (-12, 10.6, 7.2), 24)],
          fstop=2.4, focus=(-12, 10, 7), mode='brace_click', leaders=['bloop'], note='CLICK: the button slams the switch'),
@@ -100,8 +100,8 @@ SHOTS = [
          fstop=1.4, focus='bloop', leaders=['bloop'], note='Bloop: "Wait, was that a double-click?!"'),
     dict(id='4C', start=39.8, end=42.4, cam=[(0, (15.6, -9.9, 3.7), (16.8, -6.7, 3.4), 40), (1, (15.8, -9.4, 3.6), (16.8, -6.7, 3.4), 40)],
          fstop=1.4, focus='volt', leaders=['volt'], note='Volt, calm: "Not our job, Bloop."'),
-    dict(id='4C2', start=42.4, end=45.0, cam=[(0, (18.7, -4.4, 4.3), (9.5, -15.5, 1.2), 26), (1, (18.5, -4.8, 4.2), (9.5, -15.5, 1.2), 27)],
-         fstop=2.8, focus=(10.5, -14.0, 1.5), leaders=['volt'], note='"The computer decides that." Reports start flowing again'),
+    dict(id='4C2', start=42.4, end=45.0, cam=[(0, (11.5, -17.5, 3.0), (3.0, -36, 1.5), 26), (1, (11.2, -18.3, 2.9), (3.0, -36, 1.5), 27)],
+         fstop=2.8, focus=(5.5, -25, 1.6), note='"The computer decides that." Down the cable, reports start flowing again'),
     # 5 · Communication
     dict(id='5A', start=45.0, end=48.9, cam=[(0, (24, -22, 7), (12, -11, 1.5), 22), (1, (21.5, -17.5, 5.6), (14.5, -11.5, 1.6), 24)],
          fstop=2.8, focus=(15, -12, 1), leaders=['volt'], note='Comms floor: packing reports, carriers sprinting'),
@@ -386,18 +386,16 @@ def events(W, t, shot):
 
 
 def fingers(W, t):
-    """index finger on the left button (lands at TOUCH, presses on every click), middle finger on the right."""
+    """the hand lands at 1.85 s (index finger on the left button, middle on the right, thumb on the side),
+    and the index finger presses on every click."""
     contact = Vector((-14.2, 34.2, 29.3))
     k = smooth(t / 1.85)
     rest = 0.5 * smooth((t - 1.85) / 0.25)
+    W['hand'].location = contact + Vector((-3, 8, 24)) * (1 - k) - Vector((0, 0, 1)) * rest
     lift = 0.0
     if 32.25 < t < I.CLICK_1:  # lifts a touch, then presses
         lift = 2.0 * smooth((t - 32.25) / 0.35) * (1 - smooth((t - 32.7) / 0.2))
-    press = rest + 1.0 * I.press(t) - lift
-    W['finger'].location = contact + Vector((-3, 8, 24)) * (1 - k) - Vector((-0.28, 0.27, 0.92)) * press
-    W['finger'].rotation_euler = (D(35), 0, D(-12))
-    W['finger2'].location = Vector((14.6, 37.5, 29.0)) + Vector((3, 8, 24)) * (1 - k) - Vector((0.28, 0.27, 0.92)) * rest
-    W['finger2'].rotation_euler = (D(33), 0, D(10))
+    W['finger'].location = (0, 0, lift - 1.0 * I.press(t))
 
 
 def camera(cam, t, shot, cast):

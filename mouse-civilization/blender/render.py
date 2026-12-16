@@ -35,7 +35,7 @@ bpy.context.scene.camera = cam
 Wd.render_settings(SPP, PCT)
 print(f'built in {time.time() - t0:.0f}s, {len(bpy.data.objects)} objects, {len(C.workers)} workers', flush=True)
 
-ext_hidden = [W['finger'], W['finger2']] + list(W['finger'].children_recursive) + list(W['finger2'].children_recursive)
+ext_hidden = [W['hand']] + list(W['hand'].children_recursive)
 SH.CROWD = C
 
 
