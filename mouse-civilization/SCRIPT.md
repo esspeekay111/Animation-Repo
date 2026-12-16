@@ -67,3 +67,24 @@ YouTube Short · 9:16 · about 60 s · photoreal environments (Blender Cycles)
 **Length:** about 160 words of dialogue in quick exchanges, which leaves room for the reveal, the click and the chaos.
 **Voices:** six distinct voices: the five leaders plus a small, sped-up worker chorus per department. The voices are guide voices unless you'd like to cast or record them yourself.
 **On-screen text:** subtitles, colour-coded by speaker, unless you'd prefer none.
+
+---
+
+### Revision: real-time pacing (the hand drives everything)
+
+Every department now reacts to what the hand is doing, second by second (`blender/inputs.py`); picture, packets and sound all follow the same timeline.
+
+| When | The hand | Inside |
+|---|---|---|
+| 0:01.9 | lands on the mouse | the whole city sprints to its stations ("Positions!") |
+| 0:09.1 | rests | Zippy throws the light switch |
+| 0:13.3 | starts gliding the mouse | new pictures only while the desk moves; belt, runners and processing speed up with it |
+| 0:25.2 | jinks left and up | "Three pixels left! One pixel up!" |
+| 0:31.5 | stops on target | pictures freeze, the cable goes quiet |
+| 0:32.95 | clicks | the post slams the switch; the click team hops, antennae snap, alarm flashes |
+| 0:36.1 | clicks again | the double-click Bloop asks about |
+| 0:42.4 | moves on | reports start flowing down the cable again |
+| 0:54.2 | whips the mouse in circles | pictures blur past, everyone works flat out; Bloop's team gets more frantic with each of six rapid clicks |
+| 1:01.15 | stops dead | everything settles within half a second; Volt sips |
+
+New exterior cutaways show the cause each time: the hand landing, starting to glide, pressing the button, shaking the mouse, and stopping. Dialogue lines no longer overlap, and every line has room to land. Running time: 67.6 s.
