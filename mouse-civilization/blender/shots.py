@@ -394,8 +394,8 @@ def fingers(W, t):
     W['hand'].location = contact + Vector((-3, 8, 24)) * (1 - k) - Vector((0, 0, 1)) * rest
     lift = 0.0
     if 32.25 < t < I.CLICK_1:  # lifts a touch, then presses
-        lift = 2.0 * smooth((t - 32.25) / 0.35) * (1 - smooth((t - 32.7) / 0.2))
-    W['finger'].location = (0, 0, lift - 1.0 * I.press(t))
+        lift = 4.5 * smooth((t - 32.25) / 0.3) * (1 - smooth((t - 32.62) / 0.24))
+    W['finger'].location = (0, 0, lift - 2.4 * I.press(t))  # exaggerated so the press reads on screen
 
 
 def camera(cam, t, shot, cast):
