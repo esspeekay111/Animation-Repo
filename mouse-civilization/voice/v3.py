@@ -45,7 +45,10 @@ def dur(path):
 
 
 def takes(line_id):
-    return sorted(f for f in glob.glob(os.path.join(RAW, line_id + '*')) if re.search(r'\.(mp3|wav|m4a|flac|ogg)$', f))
+    # <id>.ext, or <id>__<role>.ext for a group line; alternative takes (<id>_alt1.ext) wait until one is chosen
+    return sorted(f for f in glob.glob(os.path.join(RAW, line_id + '*')) if re.search(r'\.(mp3|wav|m4a|flac|ogg)$', f)
+                  and re.fullmatch(re.escape(line_id) + r'(__[\w-]+)?', os.path.splitext(os.path.basename(f))[0])
+                  and not re.search(r'_alt\d+$', os.path.splitext(os.path.basename(f))[0]))
 
 
 def process():
