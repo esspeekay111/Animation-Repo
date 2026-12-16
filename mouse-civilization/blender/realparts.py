@@ -33,6 +33,16 @@ def bake(o):
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
     me.transform(o.matrix_world)
+    if o.type != 'MESH':          # curves (the light pipe, cables): swap in a mesh object
+        mats = [m for m in o.data.materials]
+        name = o.name
+        bpy.data.objects.remove(o, do_unlink=True)
+        o = bpy.data.objects.new(name, me)
+        bpy.context.collection.objects.link(o)
+        if not me.materials:
+            for m in mats:
+                me.materials.append(m)
+        return o
     o.modifiers.clear()
     o.parent = None
     o.data = me
@@ -41,6 +51,8 @@ def bake(o):
 
 
 def boolean(o, cutter, op='DIFFERENCE'):
+    if o.type != 'MESH':
+        o = bake(o)
     m = o.modifiers.new('bool', 'BOOLEAN')
     m.operation = op
     m.object = cutter
@@ -49,16 +61,15 @@ def boolean(o, cutter, op='DIFFERENCE'):
         m.material_mode = 'TRANSFER'   # faces made by the cutter take the cutter's material
     except Exception:
         pass
-    bake(o)
-    return o
+    return bake(o)
 
 
 def section(o, cap, x=None):
     """slice an object at the plane x = CUT.x and keep the -x half; the cut face gets `cap`."""
-    x = CUT.x if x is None else x
-    bake(o)
-    cutter = box((4000, 4000, 4000), (x + 2000, 0, 0), cap, name='sectioner')
-    boolean(o, cutter)
+    x = CUT.x + 0.0137 if x is None else x    # just off the sphere's meridian: coplanar faces upset the boolean
+    o = bake(o)
+    cutter = box((400, 400, 400), (x + 200, 0, 0), cap, name='sectioner')
+    o = boolean(o, cutter)
     bpy.data.objects.remove(cutter, do_unlink=True)
     return o
 
@@ -68,33 +79,71 @@ def subtract(o, cutter):
 
 
 def glow_mat(name, color, k, alpha=0.35):
-    """an emissive, see-through beam of light (a cinematic stand-in for the LED's light)."""
+    """a soft, see-through beam of light (a cinematic stand-in for the LED's light): bright through the middle,
+    fading to nothing at the edges, so a cone reads as a shaft of light rather than a solid."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     for n in list(nt.nodes):
         nt.nodes.remove(n)
     out = nt.nodes.new('ShaderNodeOutputMaterial')
+    lw = nt.nodes.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.5
+    inv = nt.nodes.new('ShaderNodeMath')
+    inv.operation = 'SUBTRACT'
+    inv.inputs[0].default_value = 1.0
+    pw = nt.nodes.new('ShaderNodeMath')
+    pw.operation = 'POWER'
+    pw.inputs[1].default_value = 2.5
+    K = nt.nodes.new('ShaderNodeValue')
+    K.name = 'K'
+    K.outputs[0].default_value = k
+    A = nt.nodes.new('ShaderNodeValue')
+    A.name = 'A'
+    A.outputs[0].default_value = alpha
+    mk = nt.nodes.new('ShaderNodeMath')
+    mk.operation = 'MULTIPLY'
+    ma = nt.nodes.new('ShaderNodeMath')
+    ma.operation = 'MULTIPLY'
     em = nt.nodes.new('ShaderNodeEmission')
     em.inputs['Color'].default_value = (*color, 1)
-    em.inputs['Strength'].default_value = k
     tr = nt.nodes.new('ShaderNodeBsdfTransparent')
     mix = nt.nodes.new('ShaderNodeMixShader')
-    mix.inputs['Fac'].default_value = alpha
-    nt.links.new(tr.outputs[0], mix.inputs[1])
-    nt.links.new(em.outputs[0], mix.inputs[2])
-    nt.links.new(mix.outputs[0], out.inputs['Surface'])
-    m['em'] = em.name
-    m['mix'] = mix.name
+    L_ = nt.links.new
+    L_(lw.outputs['Facing'], inv.inputs[1])
+    L_(inv.outputs[0], pw.inputs[0])
+    L_(pw.outputs[0], mk.inputs[0])
+    L_(K.outputs[0], mk.inputs[1])
+    L_(pw.outputs[0], ma.inputs[0])
+    L_(A.outputs[0], ma.inputs[1])
+    L_(mk.outputs[0], em.inputs['Strength'])
+    L_(ma.outputs[0], mix.inputs['Fac'])
+    L_(tr.outputs[0], mix.inputs[1])
+    L_(em.outputs[0], mix.inputs[2])
+    L_(mix.outputs[0], out.inputs['Surface'])
     return m
 
 
 def set_glow(m, k=None, alpha=None):
     nt = m.node_tree
     if k is not None:
-        nt.nodes[m['em']].inputs['Strength'].default_value = k
+        nt.nodes['K'].outputs[0].default_value = k
     if alpha is not None:
-        nt.nodes[m['mix']].inputs['Fac'].default_value = alpha
+        nt.nodes['A'].outputs[0].default_value = alpha
+
+
+def cone(p0, p1, r0, r1, m, name):
+    """a tapered shaft of light from p0 (radius r0) to p1 (radius r1)."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    bpy.ops.mesh.primitive_cone_add(radius1=r0, radius2=r1, depth=d.length, vertices=48, location=(p0 + p1) / 2, end_fill_type='NOTHING')
+    o = bpy.context.object
+    o.name = name
+    o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    o.data.materials.append(m)
+    for poly in o.data.polygons:
+        poly.use_smooth = True
+    return o
 
 
 def emit_k(m, k):
@@ -304,8 +353,8 @@ def build(W):
     cpts[-2] = (-30.0, -440.0, 4.0)
     tube(cpts, 1.9, cable_m, 'ExtCable', res=12)
     R['ext_cable'] = cpts
-    ring_m = mat('Cable pulse', (1.0, 0.55, 0.15), emit=(1.0, 0.5, 0.1), k=40)
-    R['ext_pulses'] = [torus(2.3, 0.6, (0, 0, -300), ring_m, name=f'ExtPulse{k}') for k in range(14)]
+    ring_m = mat('Cable pulse', (1.0, 0.55, 0.15), emit=(1.0, 0.5, 0.1), k=60)
+    R['ext_pulses'] = [torus(2.6, 0.9, (0, 0, -300), ring_m, name=f'ExtPulse{k}') for k in range(14)]
 
     # ---- the computer (generic all-in-one): bezel, screen, stand
     dark = mat('Monitor', (0.015, 0.015, 0.017), rough=0.3, coat=0.3)
@@ -340,42 +389,36 @@ def build(W):
     def keep(o):
         R['cut'].append(o)
         return o
-    # shell: a half ellipsoid on the base, 2 mm wall; the button (front, top) is a separate piece that pivots
-    def dome(name):
+    # shell: half of an ellipsoid dome (x <= 0), 2 mm wall; the solidify rim is the cut face. The button (front, top)
+    # is a separate piece that pivots.
+    split_y = C.y + 10.0
+    top_z = C.z + 24.0
+
+    def half_dome(name, keep_vert):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=96, ring_count=48, location=(0, 0, 0))
         o = bpy.context.object
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
-        bm.to_mesh(o.data)
-        bm.free()
-        o.scale = (32, 60, 34)
-        o.location = C + Vector((0, 0, 4.0))
         o.name = name
-        o.data.materials.append(shell_m)
+        me = o.data
+        for v in me.vertices:   # to world size first, so the region tests are in mm
+            v.co = Vector((v.co.x * 32, v.co.y * 60, v.co.z * 34)) + C + Vector((0, 0, 4.0))
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < C.z + 4.0 - 0.02 or v.co.x > C.x + 1e-3 or not keep_vert(v.co)],
+                         context='VERTS')
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(shell_m)
+        me.materials.append(cut_shell)
+        for poly in me.polygons:
+            poly.use_smooth = True
         sol = o.modifiers.new('wall', 'SOLIDIFY')
         sol.thickness = 2.0
         sol.offset = -1
-        for p in o.data.polygons:
-            p.use_smooth = True
-        return o
-    body = dome('CutShell')
-    bake(body)
-    btn = body.copy()
-    btn.data = body.data.copy()
-    btn.name = 'CutButton'
-    bpy.context.collection.objects.link(btn)
-    split_y = C.y + 10.0
-    top_z = C.z + 24.0
-    out_ = box((90, 80, 50), C + Vector((0, 10.0 + 40, 24.0 + 25)), cut_shell, name='cutter')
-    boolean(body, out_)
-    bpy.data.objects.remove(out_, do_unlink=True)
-    in_ = box((90, 80, 50), C + Vector((0, 10.5 + 40, 24.5 + 25)), shell_m, name='cutter')
-    boolean(btn, in_, 'INTERSECT')
-    bpy.data.objects.remove(in_, do_unlink=True)
-    for o in (body, btn):
-        section(o, cut_shell)
-        keep(o)
+        sol.use_rim = True
+        sol.material_offset_rim = 1
+        return bake(o)
+    body = keep(half_dome('CutShell', lambda co: not (co.y > split_y + 0.3 and co.z > top_z + 0.3)))
+    btn = keep(half_dome('CutButton', lambda co: co.y > split_y + 0.9 and co.z > top_z + 0.9))
     # the button pivots about a hinge at its back edge
     hinge = bpy.data.objects.new('CutButtonHinge', None)
     bpy.context.collection.objects.link(hinge)
@@ -386,17 +429,17 @@ def build(W):
     # base plate with the lens opening, and the feet
     base_c = cyl(1, 3.0, C + Vector((0, 0, 2.5)), shell_m, verts=96, name='CutBase')
     base_c.scale = (30, 57, 1)
-    hole = box((12, 13, 10), C + Vector((0, 2.0, 2.5)), None, name='cutter')
-    subtract(base_c, hole)
+    hole = box((14, 23, 10), C + Vector((0, -3.5, 2.5)), None, name='cutter')   # the opening for the lens + light pipe
+    base_c = subtract(base_c, hole)
     bpy.data.objects.remove(hole, do_unlink=True)
     keep(section(base_c, cut_shell))
     for y in (-46, 44):
         keep(section(box((14, 8, 1.0), C + Vector((-20, y, 0.5)), feet, bevel=0.4), cut_shell))
     # PCB with holes for the LED and the sensor's aperture
     pcb = box((60, 96, 1.6), C + Vector((0, 0, 6.8)), fr4, name='CutPCB')
-    for (y, r_) in ((2.0, 1.6), (-12.0, 2.0)):
+    for (y, r_) in ((2.0, 1.6),):
         hc = cyl(r_, 6, C + Vector((0, y, 6.8)), None, name='cutter')
-        subtract(pcb, hc)
+        pcb = subtract(pcb, hc)
         bpy.data.objects.remove(hc, do_unlink=True)
     keep(section(pcb, cut_pcb))
     for (y0, y1) in ((2.0, 42.0), (30.0, 42.0)):   # copper traces just behind the cut (the pulses ride on them)
@@ -404,7 +447,7 @@ def build(W):
     # sensor chip on top, its aperture looking down through the PCB; the die at the top of the channel
     sen = box((12, 12, 4.0), C + Vector((0, 2.0, 9.6)), ic, bevel=0.3, name='CutSensor')
     ch = cyl(1.0, 6, C + Vector((0, 2.0, 8.2)), None, name='cutter')
-    subtract(sen, ch)
+    sen = subtract(sen, ch)
     bpy.data.objects.remove(ch, do_unlink=True)
     keep(section(sen, cut_dark))
     die_m = mat('Sensor die', (0.15, 0.2, 0.35), metal=0.6, rough=0.2, emit=(0.6, 0.1, 0.06), k=0.0)
@@ -416,25 +459,25 @@ def build(W):
     lens = sphere(2.4, C + Vector((0, 2.0, 2.6)), clear, scale=(1, 1, 0.75), seg=48, name='CutLens')
     keep(section(lens, clear_cut))
     keep(section(box((11, 12, 0.9), C + Vector((0, 2.0, 4.6)), clear, name='CutLensPlate'), clear_cut))
-    pipe = tube([tuple(C + Vector((0, -12.0, 5.6))), tuple(C + Vector((0, -12.0, 3.0))), tuple(C + Vector((0, -6.5, 1.0)))], 1.7, clear, 'CutPipe', res=16)
+    pipe = tube([tuple(C + Vector((0, -12.0, 2.3))), tuple(C + Vector((0, -12.0, 1.5))), tuple(C + Vector((0, -9.0, 0.95))), tuple(C + Vector((0, -6.2, 0.95)))], 1.25, clear, 'CutPipe', res=16)
     keep(section(pipe, clear_cut))
     # the LED: pointing down into the light pipe from under the PCB
     led_m = mat('LED epoxy', (0.9, 0.05, 0.03), rough=0.05, trans=0.7, emit=(1.0, 0.06, 0.03), k=0.0)
     R['cut_led_mat'] = led_m
-    led_b = cyl(1.5, 2.6, C + Vector((0, -12.0, 5.0 - 1.3 + 0.7)), led_m, name='CutLED')
+    led_b = cyl(1.5, 2.4, C + Vector((0, -12.0, 4.8)), led_m, name='CutLED')
     keep(section(led_b, led_m))
-    keep(section(sphere(1.5, C + Vector((0, -12.0, 3.4 + 0.7)), led_m, seg=32), led_m))
+    keep(section(sphere(1.5, C + Vector((0, -12.0, 3.6)), led_m, seg=32), led_m))
     for dx in (-0.6, 0.6):
-        tube([tuple(C + Vector((dx - 0.6, -12.0, 5.2))), tuple(C + Vector((dx - 0.6, -12.0, 9.0)))], 0.2, M['tin'], 'leg')
+        tube([tuple(C + Vector((dx - 0.6, -12.0, 5.8))), tuple(C + Vector((dx - 0.6, -12.0, 8.2)))], 0.2, M['tin'], 'leg')
     # the light: LED -> pipe -> a low, raking beam onto the desk -> scattered up through the lens -> sensor
     beam = glow_mat('Beam', (1.0, 0.08, 0.04), 0.0, 0.0)
     up = glow_mat('Beam up', (1.0, 0.25, 0.18), 0.0, 0.0)
     R['beam_mats'] = (beam, up)
-    keep(wedge(C + Vector((-0.4, -12.0, 4.5)), C + Vector((-0.4, -12.0, 2.8)), 1.6, 2.0, beam, 'BeamA'))
-    keep(wedge(C + Vector((-0.4, -11.6, 2.6)), C + Vector((-0.4, -6.6, 1.0)), 2.2, 2.6, beam, 'BeamB'))
-    keep(wedge(C + Vector((-0.4, -6.4, 1.05)), C + Vector((-0.4, 2.0, 0.05)), 2.4, 3.4, beam, 'BeamC'))
-    keep(wedge(C + Vector((-0.4, 2.0, 0.1)), C + Vector((-0.4, 2.0, 8.0)), 4.2, 1.6, up, 'BeamUp'))
-    bpy.ops.object.light_add(type='SPOT', location=C + Vector((0, -6.4, 1.1)))
+    keep(cone(C + Vector((0, -12.0, 2.2)), C + Vector((0, -12.0, 1.4)), 0.8, 1.0, beam, 'BeamA'))
+    keep(cone(C + Vector((0, -11.6, 1.2)), C + Vector((0, -6.4, 0.95)), 0.8, 0.9, beam, 'BeamB'))
+    keep(cone(C + Vector((0, -6.2, 0.9)), C + Vector((0, 2.0, 0.05)), 0.9, 1.8, beam, 'BeamC'))
+    keep(cone(C + Vector((0, 2.0, 0.1)), C + Vector((0, 2.0, 7.6)), 2.0, 0.6, up, 'BeamUp'))
+    bpy.ops.object.light_add(type='SPOT', location=C + Vector((0, -6.2, 0.95)))
     sp = bpy.context.object
     sp.name = 'CutSpot'
     sp.data.energy = 0
@@ -643,14 +686,14 @@ def update(W, t, reports):
     pr = I.pressure(t)
     if pr > 0:
         lv *= 1 - 0.3 * pr * abs(math.sin(t * 23))
-    R['underglow'].data.energy = 2.2e3 * lv
+    R['underglow'].data.energy = 9e3 * lv
     emit_k(R['window_mat'], 6.0 * lv)
     # cutaway: LED, beam, spot on the desk, light scattered up into the sensor
     emit_k(R['cut_led_mat'], 25.0 * lv)
     beam, up = R['beam_mats']
-    set_glow(beam, k=7.0 * lv, alpha=0.55 * lv)
-    set_glow(up, k=2.5 * lv, alpha=0.32 * lv)
-    R['cut_spot'].data.energy = 160.0 * lv
+    set_glow(beam, k=3.2 * lv, alpha=0.4 * lv)
+    set_glow(up, k=1.4 * lv, alpha=0.28 * lv)
+    R['cut_spot'].data.energy = 90.0 * lv
     emit_k(R['cut_die_mat'], 4.0 * lv)
     # cutaway: the button pivots, its actuator presses the plunger, the leaf snaps onto the contact
     p = I.press(t)
@@ -662,6 +705,9 @@ def update(W, t, reports):
     since = min([t - c for c in I.CLICKS if c <= t] or [9])
     emit_k(R['contact_glow'].active_material, 40.0 * math.exp(-since / 0.06) if since < 0.4 else 0.0)
     fing, f0 = R['cut_finger']
+    show = I.SLOW_PRESS - 3.0 < t < I.CLICK_1 + 2.5          # the finger only joins the cutaway for the click
+    for o in [fing] + list(fing.children):
+        o.hide_render = not show
     fing.location = f0 - Vector((0, 0, 1.4 * p))
     # pulses: movement + button information to the controller, then down the cable
     C = CUT
