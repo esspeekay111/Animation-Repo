@@ -1,7 +1,8 @@
 """Mouth openness per frame (24 fps) for every speaking character, from the finished line audio.
 
 Writes envelopes.json: {speaker: [openness per film frame 0..N]} (0 = closed, 1 = wide open).
-Worker chorus lines go to the key 'WORKERS' (any worker near camera mouths them).
+Worker chorus lines go to the key 'WORKERS' (any worker near camera mouths them); every worker line is
+also stored under 'line:<id>' so a featured worker can mouth exactly his own line.
 """
 import json, os
 import numpy as np
@@ -32,6 +33,9 @@ def main():
         o = np.convolve(o, [0.25, 0.5, 0.25], mode='same')
         s = int(round(ln['start'] * FPS))
         arr[s:s + len(o)] = np.maximum(arr[s:s + len(o)], o[: max(0, n - s)])
+        if key == 'WORKERS':
+            own = env.setdefault('line:' + ln['id'], np.zeros(n))
+            own[s:s + len(o)] = o[: max(0, n - s)]
     json.dump({k: [round(float(v), 3) for v in a] for k, a in env.items()},
               open(os.path.join(HERE, 'envelopes.json'), 'w'))
     for k, a in env.items():

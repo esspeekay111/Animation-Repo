@@ -191,6 +191,23 @@ def arms(J, l, r, el_l=(-0.3, 0, 0), el_r=(-0.3, 0, 0)):
     J['elbow-1'].rotation_euler = el_r
 
 
+_ENV = None
+
+
+def Wd_env(line_id, t):
+    """mouth openness for a featured worker's own line (voice/envelopes.json, key 'line:<id>')."""
+    global _ENV
+    if _ENV is None:
+        import json, os
+        _ENV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voice', 'envelopes.json')))
+    a = _ENV.get('line:' + line_id) or []
+    f = t * I.FPS
+    i = int(f)
+    if i < 0 or i + 1 >= len(a):
+        return 0.0
+    return a[i] + (a[i + 1] - a[i]) * (f - i)
+
+
 # where each click thumps the board: the left switch's plunger
 SWITCH_POS = (Wd.SW_L[0] - 2.0, Wd.SW_L[1])
 
@@ -203,12 +220,48 @@ def shake_at(x, y, t, on_switch=False):
     amp = 0.3 if on_switch else 0.2 * math.exp(-d / 9.0)
     near = min(1.0, (0.7 if on_switch else 0.0) + 1.8 * math.exp(-d / 16.0))
     for c in I.CLICKS:
+        k = I.THUMP.get(c, 1.0)
         x0 = t - c - d / 45.0
+        a = min(0.45, amp * k) if k <= 1 else min(0.45, max(amp * k, 0.12 * k))  # the first click lifts everyone
         if 0 <= x0 < 0.24:
-            hop = max(hop, amp * math.sin(math.pi * x0 / 0.24))
-        if 0 <= x0 < 1.4:
-            alert = max(alert, math.exp(-x0 / 0.4) * near)
+            hop = max(hop, a * math.sin(math.pi * x0 / 0.24))
+        if 0 <= x0 < 1.4 * k:
+            alert = max(alert, math.exp(-x0 / (0.4 * k)) * min(1.0, near * k))
     return hop, alert
+
+
+def fall_window(w):
+    """(start, end) of this worker's tumble in the first click's earthquake, or None. About a third go down;
+    the shock reaches them a moment later the further they are from the switch, and they get up in their own time."""
+    if 'fall' in w:
+        return w['fall']
+    win = None
+    if w.get('featured'):                         # knocked flat by the release aftershock, shouts at the sky
+        win = (I.RELEASE + 0.03, I.RELEASE + 2.1)
+    elif w['rk'] < 0.32:
+        if w['pos'] is not None:
+            x, y = w['pos']
+        else:
+            p, _, _ = walker_pos(dict(w, freeze=None), I.QUAKE)
+            x, y = p.x, p.y
+        d = math.hypot(x - SWITCH_POS[0], y - SWITCH_POS[1])
+        t0 = I.QUAKE + d / 45.0 + 0.05 * w['seed'] % 0.12
+        win = (t0, t0 + 1.3 + 1.7 * (w['rk'] / 0.32))
+    w['fall'] = win
+    if win and w['pos'] is None:
+        w['freeze'] = win
+    return win
+
+
+def b_fallen(J, t, seed, w, k):
+    """flat on its back, legs kicking and arms flailing (k: 0 standing .. 1 down)."""
+    q = t * 14 + seed
+    for side in (1, -1):
+        J[f'hip{side}'].rotation_euler = (-1.1 * k + 0.35 * k * math.sin(q + side), 0, 0)
+        J[f'knee{side}'].rotation_euler = (0.6 * k + 0.4 * k * max(0, math.sin(q * 1.3 + side)), 0, 0)
+    arms(J, (D(-60) * k + 0.9 * k * math.sin(q * 1.1), D(-70) * k, 0), (D(-60) * k + 0.9 * k * math.sin(q * 1.2 + 1), D(70) * k, 0),
+         (-0.5 * k, 0, 0), (-0.5 * k, 0, 0))
+    J['head'].rotation_euler = (-0.5 * k, 0, 0.3 * k * math.sin(q * 0.5))
 
 
 def turn_head_to(J, root, tx, ty, k):
@@ -323,8 +376,17 @@ def b_panic(J, t, seed, w):
 
 
 def walker_pos(w, t):
-    """where a walker is at time t (pure function of the inputs: used by the tracking cameras too)."""
-    s = w['s0'] + w.get('speed', 1.0) * I.work(w['dept'], t)
+    """where a walker is at time t (pure function of the inputs: used by the tracking cameras too).
+    A walker knocked over in the earthquake stops where it fell and carries on from there."""
+    dept = w['dept']
+    wk = I.work(dept, t)
+    fz = w.get('freeze')
+    if fz:
+        if fz[0] <= t < fz[1]:
+            wk = I.work(dept, fz[0])
+        elif t >= fz[1]:
+            wk -= I.work(dept, fz[1]) - I.work(dept, fz[0])
+    s = w['s0'] + w.get('speed', 1.0) * wk
     pos, d = path_point(w['path'], s)
     return Vector((pos.x, pos.y, w.get('z', 0.0))), d, s
 
@@ -446,7 +508,8 @@ def layout(W):
     # --- Click (18)
     bx, by = Wd.SW_L
     for k, (x, y) in enumerate(((bx + 0.8, by - 1.8), (bx + 1.0, by + 1.8), (bx - 4.8, by - 1.5), (bx - 4.6, by + 1.6), (bx + 3.0, by - 0.5), (bx - 0.2, by + 2.2))):
-        add('click', (x, y), Wd.SW_TOP, (bx - 2.0, by), 'brace' if k < 4 else 'idle', on_switch=True)
+        add('click', (x, y), Wd.SW_TOP, (bx - 2.0, by), 'brace' if k < 4 else 'idle', on_switch=True,
+            **({'featured': 'h_worker_sky'} if k == 4 else {}))
     for k, (x, y) in enumerate(ring(bx, by - 5.2, 3.0, 6, 0.0)):
         if y > by - 3.2:
             y = by - 3.5
@@ -497,9 +560,13 @@ class Crowd:
                 if kind:
                     spec['item'] = pk
                 spec['packet'] = pk
+            if spec.get('featured'):   # the worker who shouts at the sky gets a mouth that moves
+                spec['talk'] = chars.sphere(0.07, (0, -0.012, 0.0), chars.MOUTH(), J['mouth'], scale=(1.15, 0.4, 0.05))
             spec['root'], spec['J'] = r, J
             spec['home_rot'] = tuple(r.rotation_euler)
             self.workers.append(spec)
+        for w in self.workers:   # decide the earthquake tumbles up front (walkers need it for their positions)
+            fall_window(w)
 
     def update(self, t, mode=None, only=None):
         """mode: 'cheer_comms' (5B), 'brace_click' (4A). Everything else comes from the hand (inputs.py)."""
@@ -536,8 +603,30 @@ class Crowd:
                 j = 0.08 * frantic
                 r.rotation_euler = (j * noise(t, w['seed'], 5), j * noise(t, w['seed'] + 3, 5),
                                     w['home_rot'][2] + 0.6 * frantic * noise(t, w['seed'] + 9, 1.5))
+            # the first click's earthquake: a third go down, the rest brace or grab on
+            win = fall_window(w)
+            down = 0.0
+            if win and win[0] - 0.01 <= t < win[1] + 0.6:
+                down = smooth((t - win[0]) / 0.22) * (1 - smooth((t - win[1]) / 0.55))
+            qk = I.quake(t)
+            if down > 0.01:
+                snap = snapshot(J)
+                reset(J)
+                b_fallen(J, t, w['seed'], w, 1.0)
+                blend_to(J, snap, down)
+                rz = r.rotation_euler.z
+                r.rotation_euler = (-1.45 * down, 0, rz)
+            elif qk > 0.05:
+                snap = snapshot(J)
+                reset(J)
+                b_brace(J, t, w['seed'], w)
+                arms(J, (D(-95), D(-55), 0), (D(-95), D(55), 0), (-0.4, 0, 0), (-0.4, 0, 0))   # arms out, grabbing on
+                blend_to(J, snap, min(1.0, qk * 1.6))
+            if w.get('talk') is not None:
+                e = Wd_env(w['featured'], t)
+                w['talk'].scale = (1.15, 0.4, 0.05 + 0.95 * e)
             # every click thumps through the board: a hop, antennae up, heads snap toward the switch
             hop, alert = shake_at(r.location.x, r.location.y, t, w.get('on_switch', False))
-            r.location.z = (w['z'] if static else r.location.z) + hop
+            r.location.z = (w['z'] if static else r.location.z) + hop + 0.1 * down
             turn_head_to(J, r, SWITCH_POS[0], SWITCH_POS[1], 0.8 * alert if dept != 'click' or not w.get('on_switch') else 0.0)
             antennae(J, t, w['seed'], 1.0 + 1.5 * pr, alert, min(1.0, w.get('v', 0.0) / 3.0) if not static else 0.0)

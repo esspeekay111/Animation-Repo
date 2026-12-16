@@ -74,6 +74,10 @@ srt = []
 for i, (a, b, sp, p) in enumerate(fixed):
     name, col = STYLE.get(sp, ('', '&H00FFFFFF'))
     label = sp.title()
+    if sp == 'NARRATOR':  # the storyteller: no name tag, soft italic white
+        lines.append(f'Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Base,,0,0,0,,{{\\i1\\c&H00F4F4F4&}}{p}\n')
+        srt.append(f'{i + 1}\n{ts_srt(a)} --> {ts_srt(b)}\n{p}\n')
+        continue
     lines.append(f'Dialogue: 0,{ts_ass(a)},{ts_ass(b)},Name,,0,0,0,,{{\\c{col}}}{label.upper()}\n')
     lines.append(f'Dialogue: 1,{ts_ass(a)},{ts_ass(b)},Base,,0,0,0,,{{\\c{col}}}{p}\n')
     srt.append(f'{i + 1}\n{ts_srt(a)} --> {ts_srt(b)}\n{label}: {p}\n')

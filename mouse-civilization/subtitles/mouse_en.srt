@@ -1,127 +1,171 @@
 1
-00:00:02,350 --> 00:00:03,845
-Volt: Hand on the mouse!
+00:00:00,350 --> 00:00:02,002
+What if your computer mouse…
 
 2
-00:00:03,845 --> 00:00:06,238
-Volt: All departments, positions!
+00:00:02,002 --> 00:00:04,690
+had a living civilization hidden inside it?
 
 3
-00:00:06,300 --> 00:00:07,939
-Workers: Positions! Positions!
+00:00:06,500 --> 00:00:08,175
+Bloop: Incoming click! Everybody…
 
 4
-00:00:09,000 --> 00:00:10,395
-Zippy: Light on! Keep it low,
+00:00:08,175 --> 00:00:08,840
+Bloop: hold on!
 
 5
-00:00:10,395 --> 00:00:13,271
-Zippy: so every bump on that desk throws a shadow!
+00:00:08,850 --> 00:00:10,450
+Red Worker: Why is the sky falling?!
 
 6
-00:00:14,400 --> 00:00:15,142
-Lumo: Camera rolling:
+00:00:10,450 --> 00:00:11,576
+Volt: It's just the human!
 
 7
-00:00:15,142 --> 00:00:16,874
-Lumo: thousands of pictures every second!
+00:00:11,576 --> 00:00:12,683
+Volt: Get back to work!
 
 8
-00:00:16,874 --> 00:00:18,707
-Lumo: Wood grain… a crumb… next picture!
+00:00:12,750 --> 00:00:13,834
+Volt: Hand on the mouse!
 
 9
-00:00:18,950 --> 00:00:20,707
-Blue Worker: Pictures going to Processing!
+00:00:13,834 --> 00:00:15,600
+Volt: All departments… positions!
 
 10
-00:00:21,350 --> 00:00:23,346
-Cortex: Compare it with the last picture.
+00:00:15,600 --> 00:00:17,239
+Workers: Positions! Positions!
 
 11
-00:00:23,346 --> 00:00:25,008
-Cortex: Where did the pattern go?
+00:00:18,300 --> 00:00:19,464
+Zippy: Light on! Keep it low,
 
 12
-00:00:25,150 --> 00:00:27,196
-Green Workers: Three pixels left! One pixel up!
+00:00:19,464 --> 00:00:21,888
+Zippy: so every bump on that desk throws a shadow!
 
 13
-00:00:27,450 --> 00:00:29,581
-Cortex: Then that's how far we moved.
+00:00:23,500 --> 00:00:24,755
+Lumo: Camera rolling.
 
 14
-00:00:29,581 --> 00:00:31,347
-Cortex: Volt, move the cursor!
+00:00:24,755 --> 00:00:27,683
+Lumo: Thousands of pictures every second!
 
 15
-00:00:33,250 --> 00:00:34,016
-Red Worker: Switch closed!
+00:00:27,683 --> 00:00:30,678
+Lumo: Wood grain… a crumb… next picture!
 
 16
-00:00:34,200 --> 00:00:36,451
-Bloop: CLICK! Click confirmed! Wait,
+00:00:30,850 --> 00:00:32,644
+Blue Worker: Pictures going to Processing!
 
 17
-00:00:36,451 --> 00:00:38,391
-Bloop: was that a double-click?!
+00:00:33,400 --> 00:00:35,232
+Cortex: Compare it with the last picture.
 
 18
-00:00:38,391 --> 00:00:39,861
-Bloop: Somebody tell me!
+00:00:35,232 --> 00:00:36,770
+Cortex: Where did the pattern go?
 
 19
-00:00:40,000 --> 00:00:42,057
-Volt: Not our job, Bloop.
+00:00:37,100 --> 00:00:39,146
+Green Workers: Three pixels left! One pixel up!
 
 20
-00:00:42,057 --> 00:00:45,022
-Volt: The computer decides that.
+00:00:39,450 --> 00:00:41,246
+Cortex: Then that's how far we moved.
 
 21
-00:00:45,300 --> 00:00:46,343
-Volt: Movement, clicks,
+00:00:41,246 --> 00:00:42,759
+Cortex: Volt… move the cursor!
 
 22
-00:00:46,343 --> 00:00:49,226
-Volt: pack it all into one report and down the cable.
+00:00:45,150 --> 00:00:46,150
+Red Worker: Switch closed!
 
 23
-00:00:49,226 --> 00:00:50,882
-Volt: Hundreds of times a second,
+00:00:46,150 --> 00:00:48,085
+Bloop: Click! Click confirmed! … Wait.
 
 24
-00:00:50,882 --> 00:00:51,461
-Volt: people!
+00:00:48,085 --> 00:00:49,646
+Bloop: Was that a double-click?!
 
 25
-00:00:51,500 --> 00:00:53,122
-Orange Workers: Report sent! Report sent!
+00:00:49,646 --> 00:00:50,920
+Bloop: Somebody, tell me!
 
 26
-00:00:53,122 --> 00:00:54,051
-Orange Workers: Report sent!
+00:00:51,150 --> 00:00:52,523
+Volt: Not our job, Bloop.
 
 27
-00:00:55,400 --> 00:00:56,844
-Lumo: Pictures changing too fast!
+00:00:52,523 --> 00:00:54,553
+Volt: The computer decides that.
 
 28
-00:00:56,900 --> 00:00:57,725
-Zippy: Hold that light!
+00:00:55,500 --> 00:00:56,466
+Volt: Movement, clicks…
 
 29
-00:00:58,000 --> 00:00:58,891
-Cortex: Recalculating!
+00:00:56,466 --> 00:00:58,056
+Volt: pack it all into one report,
 
 30
-00:00:59,100 --> 00:01:00,902
-Bloop: Are we under attack?!
+00:00:58,056 --> 00:00:59,136
+Volt: and down the cable.
 
 31
-00:01:02,050 --> 00:01:03,736
-Volt: Relax, everyone.
+00:00:59,136 --> 00:01:00,669
+Volt: Hundreds of times a second,
 
 32
-00:01:03,736 --> 00:01:06,896
+00:01:00,669 --> 00:01:01,217
+Volt: people!
+
+33
+00:01:01,400 --> 00:01:03,022
+Orange Workers: Report sent! Report sent!
+
+34
+00:01:03,022 --> 00:01:03,951
+Orange Workers: Report sent!
+
+35
+00:01:04,050 --> 00:01:05,710
+Volt: Everybody, keep working!
+
+36
+00:01:05,750 --> 00:01:07,350
+Lumo: Pictures changing too fast!
+
+37
+00:01:07,350 --> 00:01:08,452
+Zippy: Hold that light! Ugh…
+
+38
+00:01:08,452 --> 00:01:10,964
+Zippy: I preferred working in a stationary building!
+
+39
+00:01:11,000 --> 00:01:12,740
+Cortex: Comparing surface patterns…
+
+40
+00:01:12,740 --> 00:01:14,631
+Cortex: recalculating displacement!
+
+41
+00:01:14,700 --> 00:01:15,732
+Bloop: Are we under attack?!
+
+42
+00:01:17,500 --> 00:01:18,879
+Volt: Relax, everyone. …
+
+43
+00:01:18,879 --> 00:01:21,178
 Volt: He just lost the cursor again.

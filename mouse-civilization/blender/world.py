@@ -832,6 +832,39 @@ def build(exterior=True):
     world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.02, 0.022, 0.026, 1)
     world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
     bpy.context.scene.world = world
+    # ---------------- earthquake props: dust that the first click kicks up, warning lamps, loose kit that rattles
+    import random as _r
+    R = _r.Random(5)
+    dust_m = mat('Dust', (0.62, 0.58, 0.52), rough=0.9, emit=(0.9, 0.85, 0.78), k=0.35)
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=1, subdivisions=1, location=(0, 0, -60))
+    mote = bpy.context.object
+    mote.name = 'DustMote'
+    mote.data.materials.append(dust_m)
+    W['dust'] = []
+    spots = [(SW_L[0] - 2.0, SW_L[1], SW_TOP, 3.5, 90), (SW_L[0], SW_L[1] - 5, 0.0, 6.0, 40), (SENSOR[0], SENSOR[1], SENSOR_TOP, 4.0, 25),
+             (MCU[0], MCU[1] - 4, 0.0, 8.0, 35), (LED[0], LED[1], 1.8, 3.0, 15), (TOWER[0], TOWER[1] - 5, 0.0, 6.0, 25)]
+    for (cx, cy, cz, rad, n) in spots:
+        for _ in range(n):
+            a, r_ = R.uniform(0, math.tau), rad * math.sqrt(R.random())
+            o = mote.copy()
+            bpy.context.collection.objects.link(o)
+            sc = R.uniform(0.025, 0.07) * (1.4 if cz == SW_TOP else 1.0)
+            o.scale = (sc, sc, sc)
+            o.location = (0, 0, -60)
+            o['base'] = (cx + math.cos(a) * r_, cy + math.sin(a) * r_, cz)
+            o['rise'] = R.uniform(0.4, 2.2) * (1.6 if cz == SW_TOP else 1.0)
+            o['drift'] = (R.uniform(-0.6, 0.6), R.uniform(-0.6, 0.6))
+            o['seed'] = R.uniform(0, 100)
+            W['dust'].append(o)
+    W['warn_mat'] = mat('Warning lamp', (0.9, 0.06, 0.03), rough=0.25, emit=(1, 0.07, 0.03), k=0.4)
+    W['warn'] = []
+    for (x, y, z) in ((SENSOR[0] - 4.2, SENSOR[1] - 3.9, SENSOR_TOP), (SENSOR[0] + 4.2, SENSOR[1] - 3.9, SENSOR_TOP),
+                      (MCU[0] - 5.5, MCU[1] - 4.5, 4.5), (MCU[0] + 5.0, MCU[1] - 4.5, 4.5), (LED[0] + 2.4, LED[1] - 1.0, 1.8),
+                      (TOWER[0] - 1.6, TOWER[1] - 1.6, 2.52), (TOWER[0] + 1.6, TOWER[1] - 1.6, 2.52), (SW_L[0] - 5.8, SW_L[1] - 2.6, SW_TOP)):
+        W['warn'].append(sphere(0.16, (x, y, z + 0.12), W['warn_mat'], scale=(1, 1, 0.75), name='WarnLamp'))
+    rattle = list(W.get('screens', [])) + list(W.get('mirrors', [])) + list(W.get('horns', [])) + list(W.get('warn', []))
+    rattle += [o for o in bpy.data.objects if o.name.startswith(('PacketStack', 'Tile', 'Gauge', 'Belt'))]
+    W['rattle'] = [(o, tuple(o.location)) for o in rattle if o.parent is None]
     W['M'] = M
     return W
 

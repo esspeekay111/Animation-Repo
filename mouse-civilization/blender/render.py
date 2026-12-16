@@ -45,7 +45,7 @@ def setup(t):
     for l in W['room_lights']:
         l.hide_render = not ext
     for o in ext_hidden:
-        o.hide_render = not ext
+        o.hide_render = not ext or shot.get('nohand', False)
     for l in W['dome_lights'] + list(W['dept_lights'].values()):
         l.hide_render = ext
     if ext:

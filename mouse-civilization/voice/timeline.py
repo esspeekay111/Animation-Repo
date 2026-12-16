@@ -13,22 +13,24 @@ FPS = 24
 
 # scene windows (seconds) and line starts, tuned by ear for pacing
 SCENES = [
-    {"n": 1, "name": "Hidden civilization reveal", "start": 0.0, "end": 8.6},
-    {"n": 2, "name": "Sensor & Illumination", "start": 8.6, "end": 21.0},
-    {"n": 3, "name": "Processing", "start": 21.0, "end": 32.3},
-    {"n": 4, "name": "Click", "start": 32.3, "end": 45.0},
-    {"n": 5, "name": "Communication", "start": 45.0, "end": 54.2},
-    {"n": 6, "name": "Final chaos", "start": 54.2, "end": 67.6},
+    {"n": 0, "name": "Hook: what if your mouse had a civilization inside?", "start": 0.0, "end": 12.6},
+    {"n": 1, "name": "Positions!", "start": 12.6, "end": 17.9},
+    {"n": 2, "name": "Sensor & Illumination", "start": 17.9, "end": 33.0},
+    {"n": 3, "name": "Processing", "start": 33.0, "end": 44.1},
+    {"n": 4, "name": "Click", "start": 44.1, "end": 55.3},
+    {"n": 5, "name": "Communication", "start": 55.3, "end": 64.0},
+    {"n": 6, "name": "Final chaos", "start": 64.0, "end": 83.0},
 ]
 # line starts: each line has room to land; the hand's actions (blender/inputs.py) sit in the gaps
 START = {
-    "s1_volt_pa": 2.35, "s1_workers_positions": 6.30,
-    "s2_zippy_light": 9.00, "s2_lumo_camera": 14.40, "s2_blue_pictures": 18.95,
-    "s3_cortex_compare": 21.35, "s3_green_pixels": 25.15, "s3_cortex_move": 27.45,
-    "s4_red_switch": 33.25, "s4_bloop_click": 34.20, "s4_volt_notourjob": 40.00,
-    "s5_volt_report": 45.30, "s5_orange_sent": 51.50,
-    "s6_lumo_fast": 55.40, "s6_zippy_hold": 56.90, "s6_cortex_recalc": 58.00,
-    "s6_bloop_attack": 59.10, "s6_volt_relax": 62.05,
+    "h_narrator": 0.35, "h_bloop_hold": 6.50, "h_worker_sky": 8.85, "h_volt_human": 10.45,
+    "s1_volt_pa": 12.75, "s1_workers_positions": 15.60,
+    "s2_zippy_light": 18.30, "s2_lumo_camera": 23.50, "s2_blue_pictures": 30.85,
+    "s3_cortex_compare": 33.40, "s3_green_pixels": 37.10, "s3_cortex_move": 39.45,
+    "s4_red_switch": 45.15, "s4_bloop_click": 46.15, "s4_volt_notourjob": 51.15,
+    "s5_volt_report": 55.50, "s5_orange_sent": 61.40,
+    "s6_volt_keepworking": 64.05, "s6_lumo_fast": 65.75, "s6_zippy_hold": 67.35, "s6_cortex_recalc": 71.00,
+    "s6_bloop_attack": 74.70, "s6_volt_relax": 77.50,
 }
 
 
