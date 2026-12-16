@@ -690,8 +690,8 @@ def build(exterior=True):
     sol.material_offset = 1
     sol.material_offset_rim = 1
     W['shell'] = sh
-    for (x, y) in ((-27, -14), (27, 14)):  # screw posts through the board corners
-        cyl(1.8, 30, (x, y, 9), inside, verts=32)
+    for (x, y) in ((-27, -14), (27, 14)):  # screw posts through the board corners, ending under the shell
+        cyl(1.8, 20.4, (x, y, 6.2), inside, verts=32)
     cyl(45, 4, (0, 0, -6), mat('Base plate', (0.03, 0.03, 0.035), rough=0.5), verts=96).scale = (0.9, 1.45, 1)
 
     # ---------------- interior lighting: the dome glows faintly (light through the plastic) + work lamps

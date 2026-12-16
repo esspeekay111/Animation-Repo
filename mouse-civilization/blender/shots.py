@@ -76,7 +76,7 @@ SHOTS = [
          fstop=1.6, focus='lumo', leaders=['lumo'], note='Lumo: "Camera rolling!"'),
     dict(id='2B2', start=16.5, end=18.9, cam=[(0, (1.6, -6.0, 4.4), (3.3, 2.2, 6.0), 24), (1, (1.8, -5.6, 4.5), (3.3, 2.2, 6.0), 25)],
          fstop=2.8, focus=(3.3, 2.0, 5.8), leaders=['lumo'], note='The projection: wood grain, a crumb, next picture'),
-    dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (-0.5, 2.2, 0.9), (0, 0, 0.3)), lens=28,
+    dict(id='2C', start=18.9, end=21.0, follow=('sensor', 'tile', (-0.6, 2.4, 1.7), (0, -0.4, 0.3)), lens=28,
          fstop=2.0, note='A picture runner sprints along the conveyor to Processing'),
     # 3 · Processing
     dict(id='3A', start=21.0, end=25.1, cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-13.0, -16.5, 6.6), (-18, -7.2, 4.6), 30)],
