@@ -512,7 +512,7 @@ def layout(W):
     a = math.radians(30)
     for u in (-0.45, 0.45):    # at the illumination console, watching the meter
         add('illum', (cx + u * math.cos(a) + 0.95 * math.sin(a), cy + u * math.sin(a) - 0.95 * math.cos(a)), 0.0, (cx, cy), 'type',
-            **({'featured': 'YELLOW WORKER'} if u > 0 else {}))
+            **({'featured': 'YELLOW WORKER'} if u < 0 else {}))
     loop_l = [(x, ly + (y - ly) * 0.65) for x, y in ring(lx, ly, 5.0, 10)]
     for k in range(6):
         add('illum', None, 0.0, None, 'walk', path=loop_l, s0=k * 6.5, speed=0.9)

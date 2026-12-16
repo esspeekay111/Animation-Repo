@@ -550,7 +550,7 @@ def build(exterior=True):
         W['row_screens'].append(faces)
     # signal traces on the board: sensor -> processing (images), processing -> controller (movement),
     # switch -> controller (button), controller -> USB header
-    W['trace_sensor'] = [(sx - 4.6, sy + 0.4, 0.1), (sx - 9.0, sy + 0.4, 0.1), (MCU[0] + 6.8, MCU[1] + 4.0, 0.1), (MCU[0] + 2.6, MCU[1] + 1.2, 0.1)]
+    W['trace_sensor'] = [(sx - 4.6, sy - 1.1, 0.1), (sx - 9.0, sy - 1.1, 0.1), (MCU[0] + 6.8, MCU[1] + 2.5, 0.1), (MCU[0] + 2.6, MCU[1] + 0.2, 0.1)]   # beside the monitoring row
     # ---------------- Illumination district
     lx, ly = LED
     cyl(1.5, 3.0, (lx, ly, 1.5), M['led'], name='LED')
@@ -705,8 +705,8 @@ def build(exterior=True):
         W['wires'].append(pts)
     cyl(3.2, 6, (2.5, -44, 2.0), M['rubber'], rot=(math.pi / 2, 0, 0), name='StrainRelief')
     W['packet_mat'] = mat('Packet', (1.0, 0.55, 0.15), rough=0.3, emit=(1.0, 0.5, 0.1), k=8)
-    pulse_mat = mat('Signal', (0.45, 0.9, 1.0), rough=0.3, emit=(0.45, 0.9, 1.0), k=14)
-    W['pulses'] = [box((0.8, 0.16, 0.08), (0, 0, -50), pulse_mat, bevel=0.03, name=f'Pulse{k}') for k in range(48)]
+    pulse_mat = mat('Signal', (0.45, 0.9, 1.0), rough=0.3, emit=(0.45, 0.9, 1.0), k=30)
+    W['pulses'] = [box((1.0, 0.22, 0.1), (0, 0, -50), pulse_mat, bevel=0.04, name=f'Pulse{k}') for k in range(48)]
     W['trace_click'] = [(SW_L[0] - 2.0, SW_L[1] - 3.2, 0.1), (-8.0, 2.0, 0.1), (-1.2, -8.9, 0.1), (0.9, -12.0, 0.1)]
     W['trace_report'] = [(-11.3, -9.2, 0.1), (-6.8, -11.7, 0.1), (0.6, -12.6, 0.1)]
     W['trace_usb'] = [(3.9, -12.6, 0.1), (5.2, -12.9, 0.1)]

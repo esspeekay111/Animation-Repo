@@ -371,7 +371,7 @@ def build(W):
     R['crosshair'] = plane((26, 26), (0, 0, 0), alpha_mat('Crosshair', paint_crosshair(), 3.0), rot=(math.radians(90), 0, math.pi), name='Crosshair')
     hl = mat('Icon select', (0.35, 0.6, 1.0), emit=(0.35, 0.6, 1.0), k=1.5, alpha=0.45)
     R['icon_hl'] = plane((46, 52), (0, 0, 0), hl, rot=(math.radians(90), 0, math.pi), name='IconSelect')
-    R['hit'] = plane((22, 22), (0, 0, 0), mat('Hit', (1.0, 0.9, 0.6), emit=(1.0, 0.85, 0.5), k=30), rot=(math.radians(90), 0, math.pi), name='HitFlash')
+    R['hit'] = cyl(7.0, 0.2, (0, 0, -300), mat('Hit', (1.0, 0.6, 0.9), emit=(1.0, 0.5, 0.9), k=12), rot=(math.radians(90), 0, 0), verts=32, name='HitFlash')   # a round burst
 
     # ---- the cutaway mouse (sliced at x = CUT.x; the cut faces are a soft grey so the section reads)
     cut_shell = mat('Cut face', (0.55, 0.55, 0.56), rough=0.7)
@@ -510,6 +510,15 @@ def build(W):
     act.matrix_parent_inverse = hinge.matrix_world.inverted()
     # controller chip near the cable, and the cable itself leaving through the strain relief
     keep(section(box((7, 7, 1.0), C + Vector((0, 44.0, 8.1)), ic, bevel=0.15, name='CutController'), cut_dark))
+    mk = os.path.join(TEX, 'ctrl_mark_v3.png')
+    if not os.path.exists(mk):
+        im = Image.new('RGB', (256, 256), (14, 14, 16))
+        d = ImageDraw.Draw(im)
+        d.text((40, 80), 'USB', fill=(150, 150, 155), font=_font(56, True))
+        d.text((40, 150), 'CTRL  3V', fill=(120, 120, 125), font=_font(30))
+        d.ellipse((24, 24, 44, 44), fill=(60, 60, 64))
+        im.save(mk)
+    keep(plane((3.4, 6.6), C + Vector((-1.75, 44.0, 8.62)), image_mat('Ctrl mark', mk, rough=0.5)))
     keep(section(cyl(3.0, 10, C + Vector((0, 59.0, 9.0)), M['rubber'], rot=(math.pi / 2, 0, 0), name='CutStrain'), cut_dark))
     ccp = [tuple(C + Vector((0, 63.0, 9.0))), tuple(C + Vector((0, 80.0, 5.0))), tuple(C + Vector((-6, 110.0, 2.0))), tuple(C + Vector((-20, 170.0, 2.0)))]
     tube(ccp, 2.0, cable_m, 'CutCable', res=10)
