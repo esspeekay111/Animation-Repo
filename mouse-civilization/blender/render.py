@@ -35,16 +35,8 @@ bpy.context.scene.camera = cam
 Wd.render_settings(SPP, PCT)
 print(f'built in {time.time() - t0:.0f}s, {len(bpy.data.objects)} objects, {len(C.workers)} workers', flush=True)
 
-ext_hidden = [W['finger']] + list(W['finger'].children_recursive)
-
-
-def finger(t):
-    """1A: the fingertip comes down onto the left button (contact at 1.85 s) and presses."""
-    contact = Vector((-14.2, 34.2, 29.3))
-    k = SH.smooth(t / 1.85)
-    press = 0.5 * SH.smooth((t - 1.85) / 0.25)
-    W['finger'].location = contact + Vector((-3, 8, 24)) * (1 - k) - Vector((-0.28, 0.27, 0.92)) * press
-    W['finger'].rotation_euler = (math.radians(35), 0, math.radians(-12))
+ext_hidden = [W['finger'], W['finger2']] + list(W['finger'].children_recursive) + list(W['finger2'].children_recursive)
+SH.CROWD = C
 
 
 def setup(t):
@@ -57,7 +49,7 @@ def setup(t):
     for l in W['dome_lights'] + list(W['dept_lights'].values()):
         l.hide_render = ext
     if ext:
-        finger(t)
+        SH.fingers(W, t)
     C.update(t, shot.get('mode'))
     cast.update(t, shot)
     SH.events(W, t, shot)

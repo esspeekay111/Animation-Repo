@@ -14,20 +14,21 @@ FPS = 24
 # scene windows (seconds) and line starts, tuned by ear for pacing
 SCENES = [
     {"n": 1, "name": "Hidden civilization reveal", "start": 0.0, "end": 8.6},
-    {"n": 2, "name": "Sensor & Illumination", "start": 8.6, "end": 19.9},
-    {"n": 3, "name": "Processing", "start": 19.9, "end": 30.7},
-    {"n": 4, "name": "Click", "start": 30.7, "end": 43.3},
-    {"n": 5, "name": "Communication", "start": 43.3, "end": 52.5},
-    {"n": 6, "name": "Final chaos", "start": 52.5, "end": 63.0},
+    {"n": 2, "name": "Sensor & Illumination", "start": 8.6, "end": 21.0},
+    {"n": 3, "name": "Processing", "start": 21.0, "end": 32.3},
+    {"n": 4, "name": "Click", "start": 32.3, "end": 45.0},
+    {"n": 5, "name": "Communication", "start": 45.0, "end": 54.2},
+    {"n": 6, "name": "Final chaos", "start": 54.2, "end": 67.6},
 ]
+# line starts: each line has room to land; the hand's actions (blender/inputs.py) sit in the gaps
 START = {
     "s1_volt_pa": 2.35, "s1_workers_positions": 6.30,
-    "s2_zippy_light": 9.00, "s2_lumo_camera": 13.45, "s2_blue_pictures": 17.95,
-    "s3_cortex_compare": 20.25, "s3_green_pixels": 24.05, "s3_cortex_move": 26.35,
-    "s4_red_switch": 31.15, "s4_bloop_click": 32.00, "s4_volt_notourjob": 38.10,
-    "s5_volt_report": 43.60, "s5_orange_sent": 49.85,
-    "s6_lumo_fast": 52.85, "s6_zippy_hold": 54.05, "s6_cortex_recalc": 54.80,
-    "s6_bloop_attack": 55.55, "s6_volt_relax": 57.75,
+    "s2_zippy_light": 9.00, "s2_lumo_camera": 14.40, "s2_blue_pictures": 18.95,
+    "s3_cortex_compare": 21.35, "s3_green_pixels": 25.15, "s3_cortex_move": 27.45,
+    "s4_red_switch": 33.25, "s4_bloop_click": 34.20, "s4_volt_notourjob": 40.00,
+    "s5_volt_report": 45.30, "s5_orange_sent": 51.50,
+    "s6_lumo_fast": 55.40, "s6_zippy_hold": 56.90, "s6_cortex_recalc": 58.00,
+    "s6_bloop_attack": 59.10, "s6_volt_relax": 62.05,
 }
 
 
@@ -50,7 +51,7 @@ def main():
         e = s + len(x) / sr
         out.append({**ln, "start": round(s, 3), "end": round(e, 3),
                     "start_frame": int(round(s * FPS)), "end_frame": int(round(e * FPS))})
-    # overlap report (overlaps only intended in scene 6)
+    # overlap report (there should be none)
     for a, b in zip(out, out[1:]):
         if b["start"] < a["end"]:
             print(f"overlap {a['id']} -> {b['id']}: {a['end'] - b['start']:.2f}s")

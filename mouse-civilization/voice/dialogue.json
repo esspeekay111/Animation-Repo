@@ -1,6 +1,6 @@
 {
  "fps": 24,
- "duration": 63.0,
+ "duration": 67.6,
  "scenes": [
   {
    "n": 1,
@@ -12,31 +12,31 @@
    "n": 2,
    "name": "Sensor & Illumination",
    "start": 8.6,
-   "end": 19.9
+   "end": 21.0
   },
   {
    "n": 3,
    "name": "Processing",
-   "start": 19.9,
-   "end": 30.7
+   "start": 21.0,
+   "end": 32.3
   },
   {
    "n": 4,
    "name": "Click",
-   "start": 30.7,
-   "end": 43.3
+   "start": 32.3,
+   "end": 45.0
   },
   {
    "n": 5,
    "name": "Communication",
-   "start": 43.3,
-   "end": 52.5
+   "start": 45.0,
+   "end": 54.2
   },
   {
    "n": 6,
    "name": "Final chaos",
-   "start": 52.5,
-   "end": 63.0
+   "start": 54.2,
+   "end": 67.6
   }
  ],
  "lines": [
@@ -101,10 +101,10 @@
     "8a993e2a-4bcf-449c-ab19-c84278661e1f"
    ],
    "duration": 4.157,
-   "start": 13.45,
-   "end": 17.607,
-   "start_frame": 323,
-   "end_frame": 423
+   "start": 14.4,
+   "end": 18.557,
+   "start_frame": 346,
+   "end_frame": 445
   },
   {
    "id": "s2_blue_pictures",
@@ -117,10 +117,10 @@
    ],
    "fx": "worker",
    "duration": 1.607,
-   "start": 17.95,
-   "end": 19.557,
-   "start_frame": 431,
-   "end_frame": 469
+   "start": 18.95,
+   "end": 20.557,
+   "start_frame": 455,
+   "end_frame": 493
   },
   {
    "id": "s3_cortex_compare",
@@ -133,10 +133,10 @@
     "f25fb7a0-35c9-4c5d-a8fb-c5a99ed7d3e9"
    ],
    "duration": 3.508,
-   "start": 20.25,
-   "end": 23.758,
-   "start_frame": 486,
-   "end_frame": 570
+   "start": 21.35,
+   "end": 24.858,
+   "start_frame": 512,
+   "end_frame": 597
   },
   {
    "id": "s3_green_pixels",
@@ -150,10 +150,10 @@
    ],
    "fx": "chorus",
    "duration": 1.896,
-   "start": 24.05,
-   "end": 25.946,
-   "start_frame": 577,
-   "end_frame": 623
+   "start": 25.15,
+   "end": 27.046,
+   "start_frame": 604,
+   "end_frame": 649
   },
   {
    "id": "s3_cortex_move",
@@ -166,10 +166,10 @@
     "d95bedd8-e6a9-4ae3-a359-a51e9b471f42"
    ],
    "duration": 3.747,
-   "start": 26.35,
-   "end": 30.097,
-   "start_frame": 632,
-   "end_frame": 722
+   "start": 27.45,
+   "end": 31.197,
+   "start_frame": 659,
+   "end_frame": 749
   },
   {
    "id": "s4_red_switch",
@@ -182,10 +182,10 @@
    ],
    "fx": "worker",
    "duration": 0.616,
-   "start": 31.15,
-   "end": 31.766,
-   "start_frame": 748,
-   "end_frame": 762
+   "start": 33.25,
+   "end": 33.866,
+   "start_frame": 798,
+   "end_frame": 813
   },
   {
    "id": "s4_bloop_click",
@@ -198,10 +198,10 @@
     "621808c6-73b8-4e5f-813f-bc9da2121123"
    ],
    "duration": 5.511,
-   "start": 32.0,
-   "end": 37.511,
-   "start_frame": 768,
-   "end_frame": 900
+   "start": 34.2,
+   "end": 39.711,
+   "start_frame": 821,
+   "end_frame": 953
   },
   {
    "id": "s4_volt_notourjob",
@@ -214,10 +214,10 @@
     "d11b4078-c59c-4050-a04d-58d4c9376574"
    ],
    "duration": 4.872,
-   "start": 38.1,
-   "end": 42.972,
-   "start_frame": 914,
-   "end_frame": 1031
+   "start": 40.0,
+   "end": 44.872,
+   "start_frame": 960,
+   "end_frame": 1077
   },
   {
    "id": "s5_volt_report",
@@ -230,10 +230,10 @@
     "0523734c-6245-442c-a6bf-0c0895abc7fb"
    ],
    "duration": 6.011,
-   "start": 43.6,
-   "end": 49.611,
-   "start_frame": 1046,
-   "end_frame": 1191
+   "start": 45.3,
+   "end": 51.311,
+   "start_frame": 1087,
+   "end_frame": 1231
   },
   {
    "id": "s5_orange_sent",
@@ -247,10 +247,10 @@
    ],
    "fx": "chorus",
    "duration": 2.401,
-   "start": 49.85,
-   "end": 52.251,
-   "start_frame": 1196,
-   "end_frame": 1254
+   "start": 51.5,
+   "end": 53.901,
+   "start_frame": 1236,
+   "end_frame": 1294
   },
   {
    "id": "s6_lumo_fast",
@@ -263,10 +263,10 @@
     "761d3d09-7fdd-4a3f-ab51-0210caec2905"
    ],
    "duration": 1.294,
-   "start": 52.85,
-   "end": 54.144,
-   "start_frame": 1268,
-   "end_frame": 1299
+   "start": 55.4,
+   "end": 56.694,
+   "start_frame": 1330,
+   "end_frame": 1361
   },
   {
    "id": "s6_zippy_hold",
@@ -279,10 +279,10 @@
     "e315d818-4741-4af4-b251-a762635646ad"
    ],
    "duration": 0.675,
-   "start": 54.05,
-   "end": 54.725,
-   "start_frame": 1297,
-   "end_frame": 1313
+   "start": 56.9,
+   "end": 57.575,
+   "start_frame": 1366,
+   "end_frame": 1382
   },
   {
    "id": "s6_cortex_recalc",
@@ -295,10 +295,10 @@
     "27dcdcb4-76bc-4e4a-a6ba-602af64224a7"
    ],
    "duration": 0.741,
-   "start": 54.8,
-   "end": 55.541,
-   "start_frame": 1315,
-   "end_frame": 1333
+   "start": 58.0,
+   "end": 58.741,
+   "start_frame": 1392,
+   "end_frame": 1410
   },
   {
    "id": "s6_bloop_attack",
@@ -311,10 +311,10 @@
     "875b036f-dd6d-461f-8fbe-e7f475a34084"
    ],
    "duration": 1.652,
-   "start": 55.55,
-   "end": 57.202,
-   "start_frame": 1333,
-   "end_frame": 1373
+   "start": 59.1,
+   "end": 60.752,
+   "start_frame": 1418,
+   "end_frame": 1458
   },
   {
    "id": "s6_volt_relax",
@@ -327,10 +327,10 @@
     "2aa6fe22-e777-4309-ad72-ea1af0a84020"
    ],
    "duration": 4.846,
-   "start": 57.75,
-   "end": 62.596,
-   "start_frame": 1386,
-   "end_frame": 1502
+   "start": 62.05,
+   "end": 66.896,
+   "start_frame": 1489,
+   "end_frame": 1606
   }
  ]
 }

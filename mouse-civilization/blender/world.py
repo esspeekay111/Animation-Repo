@@ -619,6 +619,10 @@ def build(exterior=True):
         W['wires'].append(pts)
     cyl(3.2, 6, (2.5, -44, 2.0), M['rubber'], rot=(math.pi / 2, 0, 0), name='StrainRelief')
     W['packet_mat'] = mat('Packet', (1.0, 0.55, 0.15), rough=0.3, emit=(1.0, 0.5, 0.1), k=8)
+    pulse_mat = mat('Signal', (0.45, 0.9, 1.0), rough=0.3, emit=(0.45, 0.9, 1.0), k=14)
+    W['pulses'] = [box((0.8, 0.16, 0.08), (0, 0, -50), pulse_mat, bevel=0.03, name=f'Pulse{k}') for k in range(16)]
+    W['trace_click'] = [(SW_L[0] - 2.0, SW_L[1] - 3.2, 0.1), (-13.0, 3.5, 0.1), (-14.5, -1.6, 0.1)]
+    W['trace_report'] = [(-11.3, -9.2, 0.1), (-6.8, -11.7, 0.1), (4.6, -11.7, 0.1), (5.1, -12.4, 0.1)]
     W['packets'] = [box((0.45, 0.45, 0.45), (0, 0, -50), W['packet_mat'], bevel=0.06, name=f'Packet{k}') for k in range(24)]
     # packing table (long axis along Y), between the header and the tower
     box((1.6, 5.0, 0.12), (17.0, -13.0, 0.6), M['deck'], bevel=0.03, name='PackTable')
@@ -751,6 +755,7 @@ def build(exterior=True):
         nt.links.new(bmp.outputs['Normal'], b.inputs['Normal'])
         desk = plane((900, 900), (0, 0, -8.0), wood, name='Desk')
         W['desk'] = desk
+        W['desk_map'] = mp
         # the fingertip: rounded capsule with skin SSS + nail
         skin = bpy.data.materials.new('Skin')
         skin.use_nodes = True
@@ -761,21 +766,24 @@ def build(exterior=True):
         sb.inputs['Subsurface Scale'].default_value = 3.0
         sb.inputs['Roughness'].default_value = 0.48
         noise_bump(skin, scale=1.5, strength=0.25, dist=0.25)
-        fing = bpy.data.objects.new('Finger', None)
-        bpy.context.collection.objects.link(fing)
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32)
-        tip = bpy.context.object
-        tip.scale = (8.0, 9.5, 8.0)
-        bpy.ops.object.transform_apply(scale=True)
-        finish(tip, skin, 'FingerTip', parent=fing)
-        bpy.ops.mesh.primitive_cylinder_add(radius=8.0, depth=80, location=(0, 40, 0), rotation=(math.pi / 2, 0, 0), vertices=64)
-        shaft = bpy.context.object
-        shaft.scale = (1.0, 1.0, 0.95)
-        finish(shaft, skin, 'FingerShaft', parent=fing)
-        nail = sphere(1, (0, 6.5, 5.6), mat('Nail', (0.86, 0.66, 0.6), rough=0.22, coat=0.8, sss=0.2), scale=(6.0, 9.0, 1.6), name='Nail', parent=fing)
-        nail.rotation_euler = (math.radians(-8), 0, 0)
-        fing.location = (-12, 120, 60)
-        W['finger'] = fing
+        def make_finger(name, length=80):
+            fing = bpy.data.objects.new(name, None)
+            bpy.context.collection.objects.link(fing)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32)
+            tip = bpy.context.object
+            tip.scale = (8.0, 9.5, 8.0)
+            bpy.ops.object.transform_apply(scale=True)
+            finish(tip, skin, name + 'Tip', parent=fing)
+            bpy.ops.mesh.primitive_cylinder_add(radius=8.0, depth=length, location=(0, length / 2, 0), rotation=(math.pi / 2, 0, 0), vertices=64)
+            shaft = bpy.context.object
+            shaft.scale = (1.0, 1.0, 0.95)
+            finish(shaft, skin, name + 'Shaft', parent=fing)
+            nail = sphere(1, (0, 6.5, 5.6), mat('Nail', (0.86, 0.66, 0.6), rough=0.22, coat=0.8, sss=0.2), scale=(6.0, 9.0, 1.6), name=name + 'Nail', parent=fing)
+            nail.rotation_euler = (math.radians(-8), 0, 0)
+            fing.location = (-12, 120, 60)
+            return fing
+        W['finger'] = make_finger('Finger')
+        W['finger2'] = make_finger('Finger2', 90)   # middle finger resting on the right button
         # the room light: big warm softbox + cool window fill (exterior only, hidden from the interior by the shell)
         W['room_lights'] = [area((-160, 60, 260), 220, 2.0e6, (1.0, 0.9, 0.78), (0, 0, 0), 'RoomKey'),
                             area((240, 160, 140), 260, 6e5, (0.7, 0.8, 1.0), (0, 0, 0), 'RoomFill')]

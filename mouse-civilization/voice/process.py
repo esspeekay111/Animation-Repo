@@ -21,8 +21,8 @@ os.makedirs(TMP, exist_ok=True)
 
 ST = lambda s: 2 ** (s / 12.0)
 # semitones up per speaker: leaders a little, workers more (they are smaller)
-PITCH = {"VOLT": 2.0, "LUMO": 3.0, "ZIPPY": 2.0, "CORTEX": 2.5, "BLOOP": 4.0,
-         "BLUE WORKER": 6.0, "RED WORKER": 6.0}
+PITCH = {"VOLT": 2.0, "LUMO": 3.0, "ZIPPY": 2.0, "CORTEX": 2.5, "BLOOP": 3.0,
+         "BLUE WORKER": 4.5, "RED WORKER": 4.5}  # kept moderate so every line stays clear
 TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
         "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse")
 EQ = "highpass=f=95,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=250:t=q:w=1:g=-2"
@@ -57,7 +57,7 @@ def normalize(src, dst, target=-18.0):
 def chorus(line):
     # each take twice: detuned copies, small delays, spread across the stereo field
     parts, n = [], 0
-    voices = [(5.6, 0.000, -0.55), (6.4, 0.021, 0.35), (6.0, 0.034, 0.65), (5.8, 0.012, -0.25)]
+    voices = [(4.2, 0.000, -0.55), (5.0, 0.021, 0.35), (4.6, 0.034, 0.65), (4.4, 0.012, -0.25)]
     for i, take in enumerate(line["takes"]):
         for j in range(2):
             semis, delay, pan = voices[(2 * i + j) % len(voices)]
