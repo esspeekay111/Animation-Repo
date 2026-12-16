@@ -85,8 +85,8 @@ SHOTS = [
          fstop=1.4, focus=(-18, -14.0, 0.7), note='Green workers: "Three pixels left! One pixel up!"'),
     dict(id='3C', start=27.4, end=31.2, cam=[(0, (-16.9, -11.9, 5.6), (-18, -8, 5.4), 35), (1, (-17.2, -11.3, 5.6), (-18, -8, 5.4), 35)],
          fstop=1.4, focus='cortex', leaders=['cortex'], note='Cortex: "Volt, move the cursor!"'),
-    dict(id='3D', start=31.2, end=32.2, cam=[(0, (12.9, -8.9, 2.3), (16.2, -12.2, 0.9), 26), (1, (13.1, -9.2, 2.2), (16.2, -12.2, 0.9), 27)],
-         fstop=2.2, focus=(15.4, -11.0, 0.8), note='A result slip lands at the packing table; a report goes out'),
+    dict(id='3D', start=31.2, end=32.2, cam=[(0, (7.2, -7.0, 2.4), (15.5, -12.0, 0.8), 24), (1, (7.5, -7.2, 2.3), (15.5, -12.0, 0.8), 24)],
+         fstop=2.8, focus=(12.0, -10.0, 0.6), note='A result slip lands at the packing table; a report goes out'),
     # 4 · Click
     dict(id='X2', start=32.2, end=32.85, ext=True, cam=[(0, (-86, 14, 52), (-12, 34, 27), 35), (1, (-84, 15, 51), (-12, 34, 27), 36)],
          fstop=4.0, focus=(-14, 33, 29), note='Outside: the finger presses the button'),
