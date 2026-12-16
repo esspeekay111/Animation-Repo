@@ -26,6 +26,8 @@ USB = (9.0, -13.0)
 TOWER = (17.0, -6.0)
 BW, BH = 60.0, 34.0
 SENSOR_TOP = 2.6
+# Cortex's wall display states: X/Y of the latest movement (still, left, right, circling, frantic)
+XY_STATES = ['xy0_0', 'xy-14_2', 'xy12_-1', 'xy9_9', 'xy-9_9', 'xy-9_-9', 'xy9_-9', 'xy38_-21', 'xy-41_17', 'xy27_33']
 SW_TOP = 6.5
 
 
@@ -379,6 +381,56 @@ def paint_screen(kind, n=0):
         for x in range(0, W, 64):
             d.line([(x, 0), (x, H)], fill=(20, 70, 30))
         d.text((20, 10), 'DPI 1600  POLL 1000Hz', fill=G, font=f2)
+    elif kind == 'illum':
+        Y = (255, 215, 80)
+        im.paste((24, 16, 2), (0, 0, W, H))
+        d.text((24, 16), 'ILLUMINATION  LED-1', fill=Y, font=f2)
+        d.ellipse((60, 90, 200, 230), outline=Y, width=6)
+        for k in range(12):
+            ang = k / 12 * math.tau
+            d.line([(130 + 85 * math.cos(ang), 160 + 85 * math.sin(ang)), (130 + 110 * math.cos(ang), 160 + 110 * math.sin(ang))], fill=Y, width=5)
+        d.text((260, 90), 'LEVEL   98%', fill=Y, font=f1)
+        d.text((260, 150), 'CURRENT 21 mA', fill=Y, font=f2)
+        d.text((260, 190), 'ANGLE   LOW', fill=Y, font=f2)
+        d.text((24, 330), 'SURFACE: WOOD  CONTRAST OK', fill=Y, font=f2)
+    elif kind == 'tx':
+        O = (255, 170, 70)
+        im.paste((26, 10, 2), (0, 0, W, H))
+        d.text((24, 16), 'USB  ->  COMPUTER', fill=O, font=f1)
+        for i in range(9):
+            h = 40 + (rr.random() * 170)
+            d.rectangle((40 + i * 62, 330 - h, 80 + i * 62, 330), fill=O)
+        d.text((24, 350), 'REPORTS SENT  1000 / s', fill=O, font=f2)
+    elif kind.startswith('xy'):
+        # Cortex's wall: two consecutive images side by side, the matched patch in both, the shift and the result
+        dxv, dyv = (int(v) for v in kind[2:].split('_'))
+        base = Image.open(paint_picture('wood', 0)).convert('RGB')
+        bw, bh = base.size
+        cw, ch = int(bw * 0.62), int(bh * 0.62)
+        ox, oy = (bw - cw) // 2, (bh - ch) // 2
+        sc = 2.6
+        prev = base.crop((ox, oy, ox + cw, oy + ch)).resize((270, 200))
+        nxt = base.crop((int(ox + dxv * sc), int(oy - dyv * sc), int(ox + dxv * sc) + cw, int(oy - dyv * sc) + ch)).resize((270, 200))
+        for i, (x0, pic) in enumerate(((30, prev), (340, nxt))):
+            im.paste(pic, (x0, 60))
+            d.rectangle((x0, 60, x0 + 270, 260), outline=G, width=3)
+        k = 270 / cw
+        px, py = 30 + 105, 60 + 70
+        d.rectangle((px, py, px + 60, py + 60), outline=(255, 220, 80), width=4)
+        qx, qy = 340 + 105 - dxv * sc * k, 60 + 70 + dyv * sc * k
+        d.rectangle((qx, qy, qx + 60, qy + 60), outline=(255, 220, 80), width=4)
+        d.text((30, 14), 'PREVIOUS IMAGE', fill=G, font=f2)
+        d.text((340, 14), 'NEW IMAGE', fill=G, font=f2)
+        cx0, cy0 = 470, 330
+        if dxv or dyv:
+            L_ = math.hypot(dxv, dyv)
+            ex, ey = cx0 + 60 * dxv / L_, cy0 - 60 * dyv / L_
+            d.line([(cx0, cy0), (ex, ey)], fill=(255, 220, 80), width=8)
+            ang = math.atan2(ey - cy0, ex - cx0)
+            d.polygon([(ex + 18 * math.cos(ang), ey + 18 * math.sin(ang)), (ex + 14 * math.cos(ang + 2.4), ey + 14 * math.sin(ang + 2.4)),
+                       (ex + 14 * math.cos(ang - 2.4), ey + 14 * math.sin(ang - 2.4))], fill=(255, 220, 80))
+        d.text((30, 290), f'X {dxv:+d}   Y {dyv:+d}', fill=(255, 230, 90), font=f1)
+        d.text((30, 345), 'DIRECTION + DISTANCE', fill=G, font=f2)
     else:  # code
         for i in range(15):
             s = ''.join(rr.choice('0123456789ABCDEF ') for _ in range(36))
@@ -471,22 +523,34 @@ def build(exterior=True):
         W['proj'].append(pl)
     for side in (-1, 1):
         cyl(0.08, 3.2, (sx + 0.3 + side * 2.5, sy + 3.7, SENSOR_TOP + 1.6), M['scaffold'], verts=8)
-    # picture conveyor from the sensor to the processing centre
+    # monitoring row between the sensor and the processing centre (draft 3: no conveyor; the images travel
+    # as signals along the board's traces, and the blue team watches them arrive on these displays)
     c0, c1 = Vector((sx - 4.8, sy + 0.5, 0.0)), Vector((MCU[0] + 7.0, MCU[1] + 4.5, 0.0))
     d = c1 - c0
     L = d.length
     ang = math.atan2(d.y, d.x)
-    mid = (c0 + c1) / 2
-    box((L, 1.1, 0.12), (mid.x, mid.y, 0.75), mat('Belt', (0.04, 0.04, 0.045), rough=0.7), rot=(0, 0, ang), name='Belt')
-    for k in range(int(L / 1.6)):
-        p = c0 + d * (k / (L / 1.6))
-        cyl(0.07, 0.6, (p.x, p.y, 0.35), M['scaffold'], verts=8)
-    W['belt'] = (c0 + Vector((0, 0, 0.85)), c1 + Vector((0, 0, 0.85)))
-    W['tiles'] = []
-    for k in range(9):
-        t = plane((0.7, 0.5), (0, 0, 0), image_mat(f'tile{k}', paint_picture('wood' if k % 3 else 'crumb', k % 6), emit_k=1.6), name=f'Tile{k}')
-        W['tiles'].append(t)
-
+    W['belt'] = (c0 + Vector((0, 0, 0.85)), c1 + Vector((0, 0, 0.85)))   # the row's line (the crowd layout uses it)
+    W['row_screens'] = []
+    for k in range(3):
+        p = c0 + d * (0.2 + 0.3 * k)
+        stand = box((2.7, 0.14, 1.75), (p.x, p.y, 1.45), M['dark'], bevel=0.04, rot=(0, 0, ang), name=f'RowMonitor{k}')
+        cyl(0.07, 0.6, (p.x, p.y, 0.3), M['scaffold'], verts=8)
+        box((1.2, 0.5, 0.08), (p.x, p.y, 0.04), M['deck'], rot=(0, 0, ang))
+        faces = []
+        for side in (-1, 1):   # a display on both faces, one for each side of the row
+            nx, ny = -math.sin(ang) * side * 0.075, math.cos(ang) * side * 0.075
+            pics = []
+            for i, (kind, n) in enumerate([('wood', 0), ('wood', 1), ('crumb', 2), ('crumb', 3), ('wood', 4), ('crumb', 5)]):
+                pm = image_mat(f'pic{i}', paint_picture(kind, n), emit_k=2.0, rough=0.6)
+                pl = plane((2.5, 1.55), (p.x + nx, p.y + ny, 1.45), pm, rot=(math.radians(90), 0, ang + (math.pi if side > 0 else 0)),
+                           name=f'RowPic{k}_{side}_{i}')
+                pl.hide_render = i != 0
+                pics.append(pl)
+            faces.append(pics)
+        W['row_screens'].append(faces)
+    # signal traces on the board: sensor -> processing (images), processing -> controller (movement),
+    # switch -> controller (button), controller -> USB header
+    W['trace_sensor'] = [(sx - 4.6, sy + 0.4, 0.1), (sx - 9.0, sy + 0.4, 0.1), (MCU[0] + 6.8, MCU[1] + 4.0, 0.1), (MCU[0] + 2.6, MCU[1] + 1.2, 0.1)]
     # ---------------- Illumination district
     lx, ly = LED
     cyl(1.5, 3.0, (lx, ly, 1.5), M['led'], name='LED')
@@ -513,13 +577,26 @@ def build(exterior=True):
         m = box((1.6, 0.06, 1.2), (px, py, 1.9), mirror, bevel=0.03, name=f'Mirror{k}')
         m.rotation_euler = (0, 0, a + math.pi / 2)
         W['mirrors'].append(m)
-    # dimmer crank wheel
-    W['crank'] = torus(0.9, 0.08, (lx + 3.2, ly - 3.0, 1.2), M['dark'], rot=(math.radians(90), 0, math.radians(30)), name='Crank')
-    for k in range(4):
-        sp = box((1.8, 0.06, 0.06), (0, 0, 0), M['dark'], name='spoke')
-        sp.parent = W['crank']
-        sp.rotation_euler = (0, 0, k * math.pi / 4)
-    cyl(0.1, 1.2, (lx + 3.2, ly - 3.0, 0.6), M['scaffold'], verts=8)
+    # illumination monitoring station (draft 3: replaces the crank): a console with an illumination meter
+    cx_, cy_ = lx + 3.2, ly - 3.0
+    a = math.radians(30)
+
+    def lw(u, v):   # console-local (along, across) -> world
+        return cx_ + u * math.cos(a) - v * math.sin(a), cy_ + u * math.sin(a) + v * math.cos(a)
+    box((2.2, 0.9, 1.0), (cx_, cy_, 0.5), M['dark'], bevel=0.06, rot=(0, 0, a), name='IllumConsole')
+    W['illum_bars'] = []
+    for k in range(8):
+        col = (1.0, 0.85, 0.2) if k < 6 else (1.0, 0.35, 0.1)
+        bm_ = mat(f'Bar{k}', col, rough=0.3, emit=col, k=0.0)
+        x_, y_ = lw(-0.75 + k * 0.215, -0.22)
+        h_ = 0.08 + 0.04 * k
+        box((0.15, 0.12, h_), (x_, y_, 1.0 + h_ / 2), bm_, rot=(0, 0, a), name=f'IllumBar{k}')
+        W['illum_bars'].append(bm_)
+    x_, y_ = lw(0.0, 0.3)
+    box((2.0, 0.08, 1.0), (x_, y_, 1.55), M['dark'], bevel=0.03, rot=(0, 0, a), name='IllumScreenFrame')
+    x_, y_ = lw(0.0, 0.25)
+    plane((1.85, 0.88), (x_, y_, 1.55), image_mat('illum screen', paint_screen('illum'), emit_k=1.8, rough=0.5),
+          rot=(math.radians(90), 0, a), name='IllumScreen')
 
     # ---------------- Processing centre (three tiers over the controller chip)
     mx, my = MCU
@@ -555,6 +632,15 @@ def build(exterior=True):
             W['desks'].append((x, y, z))
     # the big wall display above the top tier
     W['bigscreen'] = screen((mx, my + 2.6, 7.6), (6.0, 3.6), 0, 'compare', 0, tilt=6)
+    # draft 3: the wall shows the real comparison: previous vs new image, the matched patch, X/Y and direction
+    W['xy_states'] = {}
+    base_pl = [c for c in W['bigscreen'].children if c.name.startswith('Screen')][0]
+    base_pl.hide_render = True
+    for key in XY_STATES:
+        pl = plane((6.0, 3.6), (0, -0.046, 0), image_mat(f'scr{key}', paint_screen(key), emit_k=1.6, rough=0.6),
+                   rot=(math.radians(90), 0, 0), name=f'XY_{key}', parent=W['bigscreen'])
+        pl.hide_render = key != 'xy0_0'
+        W['xy_states'][key] = pl
     cyl(0.12, 6.0, (mx - 2.8, my + 2.8, 4.6), M['scaffold'], verts=8)
     cyl(0.12, 6.0, (mx + 2.8, my + 2.8, 4.6), M['scaffold'], verts=8)
     # crystal oscillator nearby
@@ -620,17 +706,30 @@ def build(exterior=True):
     cyl(3.2, 6, (2.5, -44, 2.0), M['rubber'], rot=(math.pi / 2, 0, 0), name='StrainRelief')
     W['packet_mat'] = mat('Packet', (1.0, 0.55, 0.15), rough=0.3, emit=(1.0, 0.5, 0.1), k=8)
     pulse_mat = mat('Signal', (0.45, 0.9, 1.0), rough=0.3, emit=(0.45, 0.9, 1.0), k=14)
-    W['pulses'] = [box((0.8, 0.16, 0.08), (0, 0, -50), pulse_mat, bevel=0.03, name=f'Pulse{k}') for k in range(16)]
-    W['trace_click'] = [(SW_L[0] - 2.0, SW_L[1] - 3.2, 0.1), (-13.0, 3.5, 0.1), (-14.5, -1.6, 0.1)]
-    W['trace_report'] = [(-11.3, -9.2, 0.1), (-6.8, -11.7, 0.1), (4.6, -11.7, 0.1), (5.1, -12.4, 0.1)]
-    W['packets'] = [box((0.45, 0.45, 0.45), (0, 0, -50), W['packet_mat'], bevel=0.06, name=f'Packet{k}') for k in range(24)]
-    # packing table (long axis along Y), between the header and the tower
-    box((1.6, 5.0, 0.12), (17.0, -13.0, 0.6), M['deck'], bevel=0.03, name='PackTable')
-    for cx in (-1, 1):
-        for cy in (-1, 1):
-            cyl(0.07, 0.6, (17.0 + cx * 0.65, -13.0 + cy * 2.3, 0.3), M['scaffold'], verts=8)
-    for k in range(7):
-        box((0.45, 0.45, 0.45), (17.0, -15.0 + k * 0.62, 0.9), W['packet_mat'], bevel=0.06, name='PacketStack')
+    W['pulses'] = [box((0.8, 0.16, 0.08), (0, 0, -50), pulse_mat, bevel=0.03, name=f'Pulse{k}') for k in range(48)]
+    W['trace_click'] = [(SW_L[0] - 2.0, SW_L[1] - 3.2, 0.1), (-8.0, 2.0, 0.1), (-1.2, -8.9, 0.1), (0.9, -12.0, 0.1)]
+    W['trace_report'] = [(-11.3, -9.2, 0.1), (-6.8, -11.7, 0.1), (0.6, -12.6, 0.1)]
+    W['trace_usb'] = [(3.9, -12.6, 0.1), (5.2, -12.9, 0.1)]
+    # report pulses racing down the cable wires (draft 3: glowing signals, not boxes)
+    W['wire_pulses'] = [box((1.1, 0.3, 0.3), (0, 0, -50), W['packet_mat'], bevel=0.12, name=f'WirePulse{k}') for k in range(40)]
+    # the controller chip beside the USB header (Volt's step): it gathers movement + button and talks USB
+    box((3.0, 3.0, 0.7), (2.25, -12.6, 0.35), M['ic'], bevel=0.08, name='Controller')
+    for k in range(6):
+        for side in (-1, 1):
+            box((0.5, 0.18, 0.12), (2.25 + side * 1.7, -13.85 + k * 0.5, 0.06), M['tin'])
+    sphere(0.12, (1.25, -11.6, 0.72), mat('Pin1', (0.6, 0.6, 0.6), rough=0.4), scale=(1, 1, 0.3))
+    # transmission console (draft 3: replaces the packing table): Volt's team watches every report go out
+    box((1.4, 5.0, 0.9), (17.0, -13.0, 0.45), M['dark'], bevel=0.05, name='TxConsole')
+    W['tx_screens'] = []
+    for k in range(3):
+        scr = box((0.06, 1.35, 0.85), (17.55, -14.6 + k * 1.6, 1.45), mat(f'TxScreen{k}', (0.02, 0.02, 0.02), rough=0.3,
+                  emit=(1.0, 0.55, 0.15), k=0.6), name=f'TxScreen{k}')
+        W['tx_screens'].append(scr)
+    W['tx_bars'] = []
+    for k in range(10):   # live traffic bars on the console top: light up with each report
+        bm_ = mat(f'TxBar{k}', (1.0, 0.55, 0.15), rough=0.3, emit=(1.0, 0.5, 0.1), k=0.0)
+        box((0.14, 0.32, 0.05), (16.8, -15.0 + k * 0.45, 0.93), bm_, name=f'TxBar{k}')
+        W['tx_bars'].append(bm_)
     # control tower (Volt's post)
     tx, ty = TOWER
     box((3.2, 3.2, 2.4), (tx, ty, 1.2), M['dark'], bevel=0.1, name='Tower')
@@ -863,7 +962,7 @@ def build(exterior=True):
                       (TOWER[0] - 1.6, TOWER[1] - 1.6, 2.52), (TOWER[0] + 1.6, TOWER[1] - 1.6, 2.52), (SW_L[0] - 5.8, SW_L[1] - 2.6, SW_TOP)):
         W['warn'].append(sphere(0.16, (x, y, z + 0.12), W['warn_mat'], scale=(1, 1, 0.75), name='WarnLamp'))
     rattle = list(W.get('screens', [])) + list(W.get('mirrors', [])) + list(W.get('horns', [])) + list(W.get('warn', []))
-    rattle += [o for o in bpy.data.objects if o.name.startswith(('PacketStack', 'Tile', 'Gauge', 'Belt'))]
+    rattle += [o for o in bpy.data.objects if o.name.startswith(('Gauge', 'RowMonitor', 'IllumConsole', 'TxConsole'))]
     W['rattle'] = [(o, tuple(o.location)) for o in rattle if o.parent is None]
     W['M'] = M
     return W

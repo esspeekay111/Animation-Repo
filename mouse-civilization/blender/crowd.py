@@ -11,6 +11,7 @@ from mathutils import Vector, Matrix
 import chars
 import world as Wd
 import inputs as I
+import beats as B
 
 D = math.radians
 WORKER_SCALE = 0.55
@@ -194,18 +195,15 @@ def arms(J, l, r, el_l=(-0.3, 0, 0), el_r=(-0.3, 0, 0)):
 _ENV = None
 
 
-def Wd_env(line_id, t):
-    """mouth openness for a featured worker's own line (voice/envelopes.json, key 'line:<id>')."""
-    global _ENV
-    if _ENV is None:
-        import json, os
-        _ENV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voice', 'envelopes.json')))
-    a = _ENV.get('line:' + line_id) or []
-    f = t * I.FPS
-    i = int(f)
-    if i < 0 or i + 1 >= len(a):
-        return 0.0
-    return a[i] + (a[i + 1] - a[i]) * (f - i)
+def Wd_env(speaker, t):
+    """mouth openness for a featured worker (beats.mouth: the real recording once it exists)."""
+    return B.mouth(speaker, t)
+
+
+# who each speaking worker talks to (a leader's head height): they turn to them while they speak
+LISTENER = {'YELLOW WORKER': (Wd.LED[0] + 0.3, Wd.LED[1] - 2.1, 1.8), 'BLUE WORKER': (Wd.SENSOR[0] - 2.5, Wd.SENSOR[1] - 2.8, Wd.SENSOR_TOP),
+            'GREEN WORKER': (Wd.MCU[0], Wd.MCU[1] - 1.0, 4.5), 'ORANGE WORKER': (Wd.TOWER[0] - 0.2, Wd.TOWER[1] - 0.7, 2.52),
+            'RED WORKER': (Wd.SW_L[0] + 1.6, Wd.SW_L[1] - 1.8, Wd.SW_TOP)}
 
 
 # where each click thumps the board: the left switch's plunger
@@ -236,7 +234,7 @@ def fall_window(w):
     if 'fall' in w:
         return w['fall']
     win = None
-    if w.get('featured'):                         # knocked flat by the release aftershock, shouts at the sky
+    if w.get('featured') == 'RED WORKER':         # knocked flat by the release aftershock, shouts at the sky
         win = (I.RELEASE + 0.03, I.RELEASE + 2.1)
     elif w['rk'] < 0.32:
         if w['pos'] is not None:
@@ -419,6 +417,33 @@ def b_walk(J, t, seed, w):
     w['v'] = v
 
 
+def quit_walk(w, J, r, t):
+    """"I QUIT!": slams both fists down, turns his back on the switch and stomps off along the roof."""
+    t0 = B.START['d7_red_quit'] - 0.05
+    x0, y0 = w['pos']
+    path = [(x0, y0), (x0 + 1.2, y0 - 0.9), (Wd.SW_L[0] + 6.0, Wd.SW_L[1] - 1.2), (Wd.SW_L[0] + 9.0, Wd.SW_L[1] - 1.2)]
+    u = t - t0
+    slam = smooth(u / 0.12) * (1 - smooth((u - 0.35) / 0.2))
+    walk = max(0.0, u - 0.45)
+    reset(J)
+    if walk <= 0:
+        J['spine'].rotation_euler = (0.25 * slam, 0, 0)
+        arms(J, (D(-140) + 2.2 * slam, D(-10), 0), (D(-140) + 2.2 * slam, D(10), 0), (-0.2, 0, 0), (-0.2, 0, 0))
+        J['head'].rotation_euler = (-0.3 + 0.4 * slam, 0, 0)
+        return
+    s_ = 1.6 * walk                                   # an angry, stiff-legged march
+    pos, d = path_point(path, s_)
+    z = w['z'] if pos.x < Wd.SW_L[0] + 6.4 else w['z'] - (pos.x - (Wd.SW_L[0] + 6.4)) * 0.53   # down the ramp
+    r.location = (pos.x, pos.y, z)
+    r.rotation_euler = (0, 0, heading_to(d.x, d.y))
+    p = s_ / 0.26 * math.pi
+    legs_walk(J, p, amp=0.55, knee=0.35)
+    J['spine'].rotation_euler = (0.08, 0, 0.12 * math.sin(p))
+    arms(J, (0.55 * math.sin(p + math.pi), -0.2, 0), (0.55 * math.sin(p), 0.2, 0), (-1.4, 0, 0), (-1.4, 0, 0))   # fists pumping
+    J['head'].rotation_euler = (0.15, 0, 0)
+    w['quit_z'] = z
+
+
 BEHAVIOURS = {'idle': b_idle, 'type': b_type, 'hammer': b_hammer, 'crank': b_crank, 'point': b_point,
               'brace': b_brace, 'cheer': b_cheer, 'panic': b_panic, 'walk': b_walk}
 
@@ -429,18 +454,17 @@ def ring(cx, cy, r, n, a0=0.0):
 
 
 def messenger_routes(W):
-    """the two runner loops that carry the work between departments: (path, outbound length)."""
+    """patrol loops (draft 3: no couriers). Blue: along the sensor's monitoring row and back. Green: around the
+    processing floor. (path, None)"""
     c0, c1 = W['belt']
     c0, c1 = Vector((c0.x, c0.y)), Vector((c1.x, c1.y))
     d = (c1 - c0).normalized()
     n = Vector((-d.y, d.x))
-    a0, a1 = c0 - d * 0.3, c1 + d * 0.2
-    blue = [tuple(a0 - n * 1.5), tuple(a1 - n * 1.5), tuple(a1 + n * 1.5), tuple(a0 + n * 1.5)]
-    blue_out = (a1 - a0).length
-    green = [(-10.6, -7.6), (-7.2, -10.3), (3.8, -10.3), (4.6, -9.7), (14.2, -9.7),
-             (14.2, -9.0), (4.6, -9.0), (3.6, -9.6), (-7.6, -9.6), (-10.9, -6.9)]
-    green_out = sum((Vector(b) - Vector(a)).length for a, b in zip(green[:4], green[1:5]))
-    return (blue, blue_out), (green, green_out)
+    a0, a1 = c0 - d * 0.3, c1 - d * 2.5
+    blue = [tuple(a0 - n * 1.6), tuple(a1 - n * 1.6), tuple(a1 + n * 1.6), tuple(a0 + n * 1.6)]
+    mx, my = Wd.MCU
+    green = [(mx - 8.6, my - 9.0), (mx + 8.8, my - 9.0), (mx + 8.8, my + 7.0), (mx - 8.6, my + 7.0)]
+    return (blue, None), (green, None)
 
 
 def layout(W):
@@ -473,21 +497,22 @@ def layout(W):
     for k, (x, y) in enumerate(((sx - 1.6, sy + 5.0), (sx + 2.4, sy + 5.1), (sx + 0.5, sy + 5.6), (sx - 3.2, sy + 4.6), (sx + 4.0, sy + 4.4), (sx + 1.4, sy + 6.6))):
         add('sensor', (x, y), 0.0, (sx + 0.3, sy + 3.2), 'point' if k % 2 else 'idle')
     (blue, blue_out), (green, green_out) = messenger_routes(W)
-    for k in range(8):  # picture runners: sensor -> processing along the conveyor, back empty-handed
-        add('sensor', None, 0.0, None, 'walk', path=blue, s0=k * path_length(blue) / 8, speed=1.25, carry=True,
-            item='tile', out_len=blue_out, loop=path_length(blue))
+    for k in range(8):  # inspectors pacing the monitoring row
+        add('sensor', None, 0.0, None, 'walk', path=blue, s0=k * path_length(blue) / 8, speed=1.25)
     # --- Illumination (18)
     lx, ly = Wd.LED
     for k, (x, y) in enumerate(ring(lx, ly, 2.0, 6, 0.3)):
-        add('illum', (x, y), 1.8, (lx, ly), 'hammer' if k % 2 else 'type')
+        add('illum', (x, y), 1.8, (lx, ly), 'point' if k % 2 else 'type')   # inspecting the LED assembly
     for k, m in enumerate(W['mirrors']):
         x, y = m.location.x, m.location.y
         dx, dy = (lx - x), (ly - y)
         n = math.hypot(dx, dy)
-        add('illum', (x - dx / n * 0.9, y - dy / n * 0.9), 0.0, (x, y), 'crank')
+        add('illum', (x - dx / n * 0.9, y - dy / n * 0.9), 0.0, (x, y), 'point')   # checking the reflector panels
     cx, cy = lx + 3.2, ly - 3.0
-    add('illum', (cx - 0.9, cy - 0.9), 0.0, (cx, cy), 'crank')
-    add('illum', (cx + 0.9, cy - 0.6), 0.0, (cx, cy), 'crank')
+    a = math.radians(30)
+    for u in (-0.45, 0.45):    # at the illumination console, watching the meter
+        add('illum', (cx + u * math.cos(a) + 0.95 * math.sin(a), cy + u * math.sin(a) - 0.95 * math.cos(a)), 0.0, (cx, cy), 'type',
+            **({'featured': 'YELLOW WORKER'} if u > 0 else {}))
     loop_l = [(x, ly + (y - ly) * 0.65) for x, y in ring(lx, ly, 5.0, 10)]
     for k in range(6):
         add('illum', None, 0.0, None, 'walk', path=loop_l, s0=k * 6.5, speed=0.9)
@@ -502,34 +527,44 @@ def layout(W):
     for k in range(4):  # supervisors on the second level, looking down at the floor
         x = mx - 3.6 + k * 2.4
         add('proc', (x, my - 3.3), 3.0, (x, my - 9), 'point' if k % 2 else 'idle')
-    for k in range(8):  # result runners: processing -> the packing table in Communication
-        add('proc', None, 0.0, None, 'walk', path=green, s0=k * path_length(green) / 8, speed=1.4, carry=True,
-            item='slip', out_len=green_out, loop=path_length(green))
+    for k in range(8):  # floor managers hurrying round the processing centre
+        add('proc', None, 0.0, None, 'walk', path=green, s0=k * path_length(green) / 8, speed=1.4)
     # --- Click (18)
     bx, by = Wd.SW_L
     for k, (x, y) in enumerate(((bx + 0.8, by - 1.8), (bx + 1.0, by + 1.8), (bx - 4.8, by - 1.5), (bx - 4.6, by + 1.6), (bx + 3.0, by - 0.5), (bx - 0.2, by + 2.2))):
         add('click', (x, y), Wd.SW_TOP, (bx - 2.0, by), 'brace' if k < 4 else 'idle', on_switch=True,
-            **({'featured': 'h_worker_sky'} if k == 4 else {}))
+            **({'featured': 'RED WORKER'} if k == 4 else {}))
     for k, (x, y) in enumerate(ring(bx, by - 5.2, 3.0, 6, 0.0)):
         if y > by - 3.2:
             y = by - 3.5
-        add('click', (x, y), 0.0, (bx, by - 3.0), 'hammer' if k % 2 else 'type')
+        add('click', (x, y), 0.0, (bx, by - 3.0), 'point' if k % 2 else 'type')
     loop_c = [(bx - 8.0, by - 5.0), (bx + 8.0, by - 5.0), (bx + 8.5, by + 4.5), (bx - 8.0, by + 4.5)]
     for k in range(6):
         add('click', None, 0.0, None, 'walk', path=loop_c, s0=k * 5.6, speed=1.0)
     # --- Communication (29)
-    for k in range(6):  # packers behind the table
+    for k in range(6):  # operators at the transmission console
         add('comms', (18.5, -15.2 + k * 0.85), 0.0, (17.0, -15.2 + k * 0.85), 'type')
-    for y in (-14.5, -13.2, -11.9):  # loaders in front, handing packets to the carriers
-        add('comms', (15.85, y), 0.0, (17.0, y), 'type')
-    carry = [(15.2, -10.0), (13.7, -11.2), (13.7, -14.8), (15.2, -16.0)]
-    for k in range(10):
-        add('comms', None, 0.0, None, 'walk', path=carry, s0=k * 1.25, speed=0.8, carry=True)
+    for y in (-14.5, -13.2, -11.9):  # checkers in front, reading the traffic bars
+        add('comms', (15.85, y), 0.0, (17.0, y), 'point' if y > -13 else 'type')
+    patrol = [(15.0, -9.6), (6.0, -9.6), (5.2, -17.2), (15.0, -17.2)]
+    for k in range(10):   # technicians walking the cable run
+        add('comms', None, 0.0, None, 'walk', path=patrol, s0=k * path_length(patrol) / 10, speed=0.8)
     tx, ty = Wd.TOWER
     for k, (x, y) in enumerate(((tx - 1.2, ty - 0.9), (tx + 0.2, ty - 1.0), (tx + 1.1, ty + 0.4), (tx - 1.0, ty + 0.9))):
         add('comms', (x, y), 2.52, (x, y - 2), 'type' if k % 2 else 'point')
     for k, x in enumerate((3.2, 4.4, 5.6, 14.2, 15.4, 16.6)):  # wire crew beside the cable bundle
-        add('comms', (x, -16.0 - 0.4 * (k % 2)), 0.0, (9.0, -16.0), 'hammer' if k % 3 == 0 else 'type')
+        add('comms', (x, -16.0 - 0.4 * (k % 2)), 0.0, (9.0, -16.0), 'point' if k % 3 == 0 else 'type')
+    # the other speaking workers: the blue one nearest Lumo on the sensor roof, the green one at the top-tier desk
+    # nearest Cortex, the orange one on Volt's tower deck
+    def nearest(cands, x, y, min_d=0.9):
+        cands = [c for c in cands if math.hypot(c['pos'][0] - x, c['pos'][1] - y) > min_d]
+        return min(cands, key=lambda c: math.hypot(c['pos'][0] - x, c['pos'][1] - y))
+    lx_, ly_, _ = LISTENER['BLUE WORKER']
+    nearest([c for c in L if c['dept'] == 'sensor' and c['pos'] and c['z'] == Wd.SENSOR_TOP], lx_, ly_)['featured'] = 'BLUE WORKER'
+    lx_, ly_, _ = LISTENER['GREEN WORKER']
+    nearest([c for c in L if c['dept'] == 'proc' and c['pos'] and c['z'] == 3.0], lx_, ly_)['featured'] = 'GREEN WORKER'
+    lx_, ly_, _ = LISTENER['ORANGE WORKER']
+    nearest([c for c in L if c['dept'] == 'comms' and c['pos'] and c['z'] == 2.52], lx_, ly_)['featured'] = 'ORANGE WORKER'
     return L
 
 
@@ -537,7 +572,6 @@ class Crowd:
     def __init__(self, W, keep=None):
         self.W = W
         self.workers = []
-        slip_mat = Wd.mat('Result slip', (0.3, 1.0, 0.45), rough=0.4, emit=(0.3, 1.0, 0.45), k=3)
         for i, spec in enumerate(layout(W)):
             if keep and spec['dept'] not in keep:
                 continue
@@ -546,20 +580,6 @@ class Crowd:
                 r.location = (spec['pos'][0], spec['pos'][1], spec['z'])
                 fx, fy = spec['face']
                 r.rotation_euler = (0, 0, heading_to(fx - spec['pos'][0], fy - spec['pos'][1]))
-            if spec.get('carry'):
-                kind = spec.get('item')
-                if kind == 'tile':      # a picture card from the sensor, held overhead
-                    pk = Wd.plane((0.62, 0.45), (0, 0, 0), W['tiles'][i % len(W['tiles'])].active_material, name=f'card{i}')
-                    pk.rotation_euler = (D(70), 0, 0)
-                elif kind == 'slip':    # a glowing result slip from Processing
-                    pk = Wd.box((0.5, 0.08, 0.36), (0, 0, 0), slip_mat, bevel=0.02, name=f'slip{i}')
-                else:
-                    pk = Wd.box((0.42, 0.42, 0.42), (0, 0, 0), W['packet_mat'], bevel=0.06, name=f'pk{i}')
-                pk.parent = J['chest']
-                pk.location = (0, 0, 0.75)
-                if kind:
-                    spec['item'] = pk
-                spec['packet'] = pk
             if spec.get('featured'):   # the worker who shouts at the sky gets a mouth that moves
                 spec['talk'] = chars.sphere(0.07, (0, -0.012, 0.0), chars.MOUTH(), J['mouth'], scale=(1.15, 0.4, 0.05))
             spec['root'], spec['J'] = r, J
@@ -622,11 +642,28 @@ class Crowd:
                 b_brace(J, t, w['seed'], w)
                 arms(J, (D(-95), D(-55), 0), (D(-95), D(55), 0), (-0.4, 0, 0), (-0.4, 0, 0))   # arms out, grabbing on
                 blend_to(J, snap, min(1.0, qk * 1.6))
+            if w.get('featured') and t >= B.START['d7_red_quit'] - 0.05:
+                quit_walk(w, J, r, t)
             if w.get('talk') is not None:
                 e = Wd_env(w['featured'], t)
                 w['talk'].scale = (1.15, 0.4, 0.05 + 0.95 * e)
+                spk = [i for i, sp in B.SPEAKER.items() if sp == w['featured'] and B.START[i] - 0.35 <= t < B.END[i] + 0.4]
+                if spk and down < 0.3 and not (w['featured'] == 'RED WORKER' and t >= B.START['d7_red_quit'] - 0.05):
+                    line = spk[0]
+                    k = smooth((t - B.START[line] + 0.35) / 0.25) * (1 - smooth((t - B.END[line] - 0.15) / 0.25))
+                    lx_, ly_, lz_ = LISTENER[w['featured']]
+                    if line == 'd5_red_warn':     # "Another click incoming!": points up at the button coming down
+                        J['shoulder1'].rotation_euler = (D(-170) * k, D(-15) * k, 0)
+                        J['elbow1'].rotation_euler = (0, 0, 0)
+                        J['head'].rotation_euler = (-0.45 * k, 0, J['head'].rotation_euler[2])
+                    elif line != 'h_worker_sky':
+                        turn_head_to(J, r, lx_, ly_, 0.9 * k)
+                        g = 0.3 * e
+                        J['shoulder-1'].rotation_euler = (D(-60) * k - g, D(30) * k, 0)
+                        J['elbow-1'].rotation_euler = (D(-60) * k, 0, 0)
             # every click thumps through the board: a hop, antennae up, heads snap toward the switch
             hop, alert = shake_at(r.location.x, r.location.y, t, w.get('on_switch', False))
-            r.location.z = (w['z'] if static else r.location.z) + hop + 0.1 * down
+            base_z = w.get('quit_z', w['z']) if (w.get('featured') and t >= B.START['d7_red_quit'] + 0.4) else w['z']
+            r.location.z = (base_z if static else r.location.z) + hop + 0.1 * down
             turn_head_to(J, r, SWITCH_POS[0], SWITCH_POS[1], 0.8 * alert if dept != 'click' or not w.get('on_switch') else 0.0)
             antennae(J, t, w['seed'], 1.0 + 1.5 * pr, alert, min(1.0, w.get('v', 0.0) / 3.0) if not static else 0.0)

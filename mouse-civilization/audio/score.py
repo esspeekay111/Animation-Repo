@@ -1,15 +1,14 @@
-# Original score for "The Civilization Inside Your Mouse": cinematic electronic (synthesised here, numpy)
-# with a few sampled orchestral hits (VSCO 2 CE timpani / clash / glockenspiel, CC0) for weight. Every cue
-# sits on the film's clock (blender/inputs.py + voice/dialogue.json):
-#   0-5.4    mysterious: low drone, filtered arpeggio opening up as the camera nears the mouse, riser
-#   5.4      the first click: sub boom and stab; comic stings under the panic, the fall, Volt
-#   12.6     "Positions!": four-on-the-floor, driving arp and bass
-#   17.9     sensor / light / processing: lighter groove, sparkles on the cues (light on, glide, pictures, pixels)
-#   44.85    CLICK: synth stab + timpani, tense ostinato under Bloop; a smaller stab on the double-click
-#   51       Volt is unimpressed: half-time, lazy gliding bass
-#   55.3     communication: driving groove, claps on "Report sent!"
-#   64       the hand goes wild: double-time, rising; rapid-click stutter
-#   76.45    the hand stops dead: tape-stop, near silence for Volt; a soft button on the last sip
+# Original score for "What if living organisms existed inside a computer mouse?" (draft 3, narrator-led):
+# cinematic electronic (synthesised here, numpy) with a few sampled orchestral hits (VSCO 2 CE timpani / clash /
+# glockenspiel, CC0) for weight. Every cue sits on the film's clock (blender/beats.py + inputs.py):
+#   hook       mysterious: low drone, filtered arpeggio opening up as the camera nears the mouse, riser; the click:
+#              sub boom, stab, comic stings under the panic, the fall, Volt
+#   steps 1-3  a light, curious groove under the narrator; sparkles on the LED, the glide, the sensor's images,
+#              the X/Y flips; a little comic button after every punchline
+#   step 4     tension as the button creeps down in slow motion; stab + timpani on the snap; "AGAIN?!"
+#   step 5     a driving groove for the trip to the computer; a sting on "Transmission successful!"
+#   chaos      building montage, double-time frenzy when the gaming starts, a stab on "NOOOOO!", arcade arps on
+#              the game screen; the hand stops dead: tape-stop, near silence for Volt, a tiny button on the last click
 # (The first orchestral score is kept in score_orchestral_v1.py.)
 # Writes audio/out/score.wav. usage: /root/lemo-opuscar/.venv/bin/python audio/score.py
 import json, os, sys
@@ -22,6 +21,7 @@ sys.path.insert(0, LIB)
 sys.path.insert(0, os.path.join(HERE, '..', 'blender'))
 from core.audio import sampler as S  # noqa: E402
 import inputs as I  # noqa: E402
+import beats as BT  # noqa: E402
 
 SR = 48000
 DUR = I.DURATION + 0.6
@@ -210,7 +210,18 @@ def groove(t0, t1, level=1.0, kick_on=True, snare_on=False, hats=1, arp=True, ba
 
 # ------------------------------------------------------------------ the cues
 Q = I.QUAKE
-# hook (0 - 5.4): mysterious, curious
+SC = BT.SCENES
+ST, EN, W = BT.START, BT.END, BT.word_t
+
+
+def button(t, g=0.11):
+    """a tiny comic 'ba-dum' after a punchline."""
+    pluck(t, 'A4', g, 3000, 0.18)
+    pluck(t + 0.16, 'D5', g * 1.1, 3500, 0.35)
+    snare(t + 0.16, 0.06)
+
+
+# hook: mysterious, curious
 pad(0.0, Q + 0.05, ['D2', 'A2'], 0.11, 500, att=1.2)
 pad(1.2, Q + 0.05, ['F3', 'A3', 'D4'], 0.05, 1400, att=1.5)
 t, k = 0.4, 0
@@ -222,58 +233,69 @@ while t < Q - 0.05:   # filtered arp that opens up as the camera nears the mouse
 for t0, n in ((0.6, 'A6'), (1.9, 'D7'), (3.1, 'F6')):   # shimmer
     m = int(1.6 * SR)
     put(sine(hz(n), 1.6) * decay(m, 0.6) * 0.5 + sine(hz(n) * 2.01, 1.6) * decay(m, 0.3) * 0.2, t0, 0.07, 0.4)
-riser(3.6, Q - 0.02, 0.1)
-# the first click: sub boom and stab; comic stings under the panic
+riser(Q - 1.8, Q - 0.02, 0.1)
 boom(Q, 0.9)
 stab(Q, ['D3', 'A3', 'D4'], 0.35)
 bwomp(I.RELEASE + 0.05, 0.22, 260, 60, 0.55)                 # the worker goes down
-for t0, n in ((10.45, 'D3'), (11.35, 'D3'), (12.15, 'A2')):  # Volt: "It's just the human! / Get back to work!"
-    stab(t0, [n, up(n)], 0.16)
-# positions! (12.6 - 17.9)
-riser(11.9, 12.6, 0.06)
-groove(12.6, 17.85, level=0.9, snare_on=True)
-# sensor / light / processing (17.9 - 44.1): lighter groove
-groove(17.9, 44.0, level=0.55)
+for wd, n in (('just', 'D3'), ('back', 'D3'), ('work', 'A2')):  # Volt: "IT'S JUST THE HUMAN! GET BACK TO WORK!"
+    stab(W('h_volt_human', wd), [n, up(n)], 0.16)
+riser(SC[2][0] - 0.7, SC[2][0], 0.06)
+
+# step 1: the LED (curious groove, light under the narrator)
+groove(SC[2][0], SC[3][0] - 0.3, level=0.5)
 for t0, n in ((I.LED_ON, 'D6'), (I.LED_ON + 0.08, 'A6')):
-    pluck(t0, n, 0.12, 5000, 0.8)
+    pluck(t0, n, 0.1, 5000, 0.8)
 for k in range(6):                                          # the hand starts gliding: rising arp
-    pluck(I.MOVE_START + k * 0.08, ['D5', 'F5', 'A5', 'D6', 'F6', 'A6'][k], 0.08, 4000, 0.3)
-for t0 in I.LUMO_WORDS:                                     # wood grain / a crumb / next picture
-    pluck(t0, 'A6', 0.09, 6000, 0.5)
-for t0 in (37.1, 38.2):                                     # three pixels left / one pixel up
-    pluck(t0, 'C6', 0.09, 5000, 0.2)
-    pluck(t0 + 0.09, 'A5' if t0 < 38 else 'F6', 0.09, 5000, 0.2)
-pad(41.2, 43.8, ['F4', 'A4', 'C5'], 0.06, 2500, att=0.3)      # cursor moves
-# CLICK + panic (to 51)
+    pluck(I.MOVE_START + k * 0.08, ['D5', 'F5', 'A5', 'D6', 'F6', 'A6'][k], 0.07, 4000, 0.3)
+c2 = W('n2_led', 'a', 1)
+pad(c2, c2 + 2.4, ['A4', 'D5', 'F5'], 0.04, 4000, att=0.4)    # the LED fires in the cutaway
+button(EN['d2_zippy_a'] + 0.05)
+# step 2: the sensor
+groove(SC[3][0], SC[4][0] - 0.3, level=0.48, prog=['Dm', 'Gm', 'Bb', 'A'])
+for k in range(10):                                          # the pixel grid: a run of glassy notes
+    pluck(W('n3_sensor', 'the', 1) + 0.15 + k * 0.2, ['D6', 'A6', 'F6', 'C7', 'A6'][k % 5], 0.045, 7000, 0.25, pan=0.4 if k % 2 else -0.4)
+button(EN['d3_lumo_a'] + 0.05)
+# step 3: processing
+groove(SC[4][0], SC[5][0] - 0.3, level=0.52)
+for t0, n in ((I.LEFT_AT + 0.1, 'C6'), (I.RIGHT_AT + 0.1, 'F6')):   # X flips
+    pluck(t0, n, 0.09, 5000, 0.2)
+    pluck(t0 + 0.09, up(n, -1), 0.09, 5000, 0.2)
+button(EN['d4_cortex_a'] + 0.05)
+# step 4: the click (tension as the button creeps down, the snap, panic, "AGAIN?!")
+t = SC[5][0]
+while t < I.SLOW_PRESS:
+    bass(t, 'D2', B * 0.9, 0.12, 400)
+    hat(t, 0.035)
+    t += B
+pad(I.SLOW_PRESS, I.CLICK_1, ['D3', 'G#3', 'D4'], 0.06, 1800, att=1.0)
+riser(I.SLOW_PRESS, I.CLICK_1 - 0.02, 0.07)
 stab(I.CLICK_1, ['D3', 'F3', 'A3', 'D4'], 0.4)
 boom(I.CLICK_1, 0.45)
-stab(I.CLICK_2, ['D4', 'F4', 'A4'], 0.25)
 t = I.CLICK_1 + 0.3
-while t < 50.9:
-    bass(t, ['D2', 'F2', 'E2', 'C#2'][int((t - I.CLICK_1) / (B / 2)) % 4], B / 2 * 0.8, 0.18)
-    hat(t, 0.05)
+while t < I.CLICK_2 - 0.1:
+    bass(t, ['D2', 'F2', 'E2', 'C#2'][int((t - I.CLICK_1) / (B / 2)) % 4], B / 2 * 0.8, 0.16)
+    hat(t, 0.045)
     t += B / 2
-pad(45.2, 51.0, ['D4', 'F4', 'A4'], 0.04, 3000, att=0.4)
-# Volt, unimpressed (51 - 55.3): half-time, lazy gliding bass
-prev = None
-walk = ['F2', 'A2', 'C3', 'D3', 'Bb1', 'D2', 'F2', 'G2']
-for i in range(int((55.2 - 51.1) / (B * 1.3))):
-    n = walk[i % len(walk)]
-    bass(51.1 + i * B * 1.3, n, B * 1.2, 0.2, 700, glide_from=prev)
-    prev = n
-for t0 in np.arange(51.1, 55.2, 2 * B):
-    kick(t0, 0.25)
-    snare(t0 + B, 0.12)
-# communication (55.3 - 64): driving, claps on "Report sent!"
-groove(55.3, 63.95, level=0.75, snare_on=True, hats=2)
-for t0 in (61.4, 62.25, 63.07):
-    clap(t0, 0.28)
-    stab(t0, ['F4', 'A4', 'C5'], 0.12)
-# the hand goes wild (64 - 76.45): double-time, rising
-groove(64.0, I.STOP, level=0.85, snare_on=True, double=True, prog=['Dm', 'Bb', 'Gm', 'A'])
-riser(72.0, I.STOP, 0.08)
+stab(I.CLICK_2, ['D4', 'F4', 'A4'], 0.28)
+boom(I.CLICK_2, 0.3)
+# step 5: to the computer (driving)
+groove(SC[6][0], SC[7][0] - 0.2, level=0.62, snare_on=True, hats=2)
+pluck(I.CLICK_3 + 0.03, 'A6', 0.1, 6000, 0.4)
+clap(ST['d6_orange_ok'] - 0.3, 0.2)
+stab(ST['d6_orange_ok'] - 0.3, ['F4', 'A4', 'C5'], 0.1)
+button(EN['d6_volt_sat'] + 0.05)
+# the chaos: montage builds, then double-time when the gaming starts
+groove(SC[7][0], I.SHAKE_START, level=0.68, snare_on=True, hats=2)
+riser(I.SHAKE_START - 2.5, I.SHAKE_START, 0.07)
+groove(I.SHAKE_START, I.STOP, level=0.85, snare_on=True, double=True, prog=['Dm', 'Bb', 'Gm', 'A'])
 for c in I.RAPID_CLICKS:   # stutter on every rapid click
-    stab(c, ['D4', 'A4'], 0.12)
+    stab(c, ['D4', 'A4'], 0.1)
+stab(ST['d7_all_no'], ['D3', 'F3', 'A3', 'D4'], 0.3)          # "NOOOOO!"
+t, k = I.GAME_SCREEN, 0
+while t < I.STOP:                                             # the game: an arcade arpeggio
+    pluck(t, ['D6', 'F6', 'A6', 'D7'][k % 4], 0.07, 8000, 0.08, pan=0.3 if k % 2 else -0.3, sq=True)
+    t += B / 4
+    k += 1
 # hard stop: tape-stop the last beat, then silence
 mix = np.stack([L, R], 1)
 i0, i1 = int((I.STOP - 0.35) * SR), int(I.STOP * SR)
@@ -283,10 +305,10 @@ pos = np.clip(np.cumsum(np.linspace(1.0, 0.0, n)), 0, n - 1)
 mix[i0:i1] = np.stack([np.interp(pos, np.arange(n), seg[:, 0]), np.interp(pos, np.arange(n), seg[:, 1])], 1) * np.linspace(1, 0.3, n)[:, None]
 mix[i1:] = 0.0
 L, R = mix[:, 0].copy(), mix[:, 1].copy()
-# near silence for Volt; a soft button on the last sip
-pad(I.STOP + 0.7, 81.2, ['D3', 'A3'], 0.035, 700, att=1.2)
-for t0, n in ((81.55, 'F4'), (81.62, 'C5'), (81.7, 'F5')):
-    pluck(t0, n, 0.1, 3500, 0.9)
+# near silence for Volt; a tiny button on the last click
+pad(I.STOP + 0.7, I.FINAL_CLICK + 0.3, ['D3', 'A3'], 0.035, 700, att=1.2)
+for t0, n in ((I.FINAL_CLICK + 0.12, 'F4'), (I.FINAL_CLICK + 0.19, 'C5'), (I.FINAL_CLICK + 0.27, 'F5')):
+    pluck(t0, n, 0.09, 3500, 0.9)
 synth = np.stack([L, R], 1)
 
 # sampled weight: timpani and clash on the big clicks, glockenspiel button at the end
@@ -294,7 +316,7 @@ ev = [dict(t=Q, inst='timpani', pitch='D2', dur=1.4, vel=0.8, pan=0, gain=0.9),
       dict(t=Q, inst='clash', pitch='crash', dur=1.5, vel=0.5, pan=0, gain=0.4),
       dict(t=I.CLICK_1, inst='timpani', pitch='D2', dur=1.0, vel=0.6, pan=0, gain=0.8),
       dict(t=I.STOP, inst='timpani', pitch='D2', dur=0.8, vel=0.7, pan=0, gain=0.8),
-      dict(t=81.72, inst='glockenspiel', pitch='F6', dur=1.0, vel=0.3, pan=0.3, gain=0.5)]
+      dict(t=I.FINAL_CLICK + 0.3, inst='glockenspiel', pitch='F6', dur=1.0, vel=0.3, pan=0.3, gain=0.5)]
 S.seed(7)
 samp = S.render(ev, dur=DUR)
 samp = np.pad(samp, ((0, max(0, N - len(samp))), (0, 0)))[:N]

@@ -1,171 +1,167 @@
 1
-00:00:00,350 --> 00:00:02,002
-What if your computer mouse…
+00:00:00,400 --> 00:00:05,150
+What if your computer mouse had an entire living civilization hidden inside it?
 
 2
-00:00:02,002 --> 00:00:04,690
-had a living civilization hidden inside it?
+00:00:05,900 --> 00:00:08,400
+Bloop: INCOMING CLICK! EVERYBODY HOLD ON!
 
 3
-00:00:06,500 --> 00:00:08,175
-Bloop: Incoming click! Everybody…
+00:00:08,550 --> 00:00:09,871
+Red Worker: WHY IS THE SKY FALLING?!
 
 4
-00:00:08,175 --> 00:00:08,840
-Bloop: hold on!
+00:00:10,021 --> 00:00:11,099
+Volt: IT'S JUST THE HUMAN!
 
 5
-00:00:08,850 --> 00:00:10,450
-Red Worker: Why is the sky falling?!
+00:00:11,099 --> 00:00:12,164
+Volt: GET BACK TO WORK!
 
 6
-00:00:10,450 --> 00:00:11,576
-Volt: It's just the human!
+00:00:13,014 --> 00:00:15,375
+When you move a modern optical mouse,
 
 7
-00:00:11,576 --> 00:00:12,683
-Volt: Get back to work!
+00:00:15,375 --> 00:00:17,481
+the process starts underneath it.
 
 8
-00:00:12,750 --> 00:00:13,834
-Volt: Hand on the mouse!
+00:00:17,481 --> 00:00:20,098
+A tiny LED illuminates the surface below,
 
 9
-00:00:13,834 --> 00:00:15,600
-Volt: All departments… positions!
+00:00:20,098 --> 00:00:24,204
+allowing the optical sensor to capture details of the surface.
 
 10
-00:00:15,600 --> 00:00:17,239
-Workers: Positions! Positions!
+00:00:24,754 --> 00:00:27,504
+Yellow Worker: Why does the human keep changing the lighting conditions?!
 
 11
-00:00:18,300 --> 00:00:19,464
-Zippy: Light on! Keep it low,
+00:00:27,654 --> 00:00:28,677
+Zippy: Because apparently,
 
 12
-00:00:19,464 --> 00:00:21,888
-Zippy: so every bump on that desk throws a shadow!
+00:00:28,677 --> 00:00:30,011
+Zippy: we don't get weekends!
 
 13
-00:00:23,500 --> 00:00:24,755
-Lumo: Camera rolling.
+00:00:30,861 --> 00:00:31,211
+Next,
 
 14
-00:00:24,755 --> 00:00:27,683
-Lumo: Thousands of pictures every second!
+00:00:31,159 --> 00:00:35,510
+reflected light passes through the optical system to a tiny image sensor.
 
 15
-00:00:27,683 --> 00:00:30,678
-Lumo: Wood grain… a crumb… next picture!
+00:00:35,510 --> 00:00:39,891
+The sensor captures successive images of the surface beneath the mouse.
 
 16
-00:00:30,850 --> 00:00:32,644
-Blue Worker: Pictures going to Processing!
+00:00:40,441 --> 00:00:43,013
+Blue Worker: Why does the floor look different every second?
 
 17
-00:00:33,400 --> 00:00:35,232
-Cortex: Compare it with the last picture.
+00:00:43,163 --> 00:00:45,377
+Lumo: Because the human refuses to sit still!
 
 18
-00:00:35,232 --> 00:00:36,770
-Cortex: Where did the pattern go?
+00:00:46,227 --> 00:00:50,098
+The mouse's processing circuitry compares these consecutive images.
 
 19
-00:00:37,100 --> 00:00:39,146
-Green Workers: Three pixels left! One pixel up!
+00:00:50,098 --> 00:00:52,583
+By tracking how the surface patterns shift,
 
 20
-00:00:39,450 --> 00:00:41,246
-Cortex: Then that's how far we moved.
+00:00:52,583 --> 00:00:56,257
+it calculates the direction and distance the mouse has moved.
 
 21
-00:00:41,246 --> 00:00:42,759
-Cortex: Volt… move the cursor!
+00:00:56,807 --> 00:01:00,093
+Green Worker: Can we calculate why the human keeps moving this thing in circles?
 
 22
-00:00:45,150 --> 00:00:46,150
-Red Worker: Switch closed!
+00:01:00,243 --> 00:01:01,564
+Cortex: That's above our pay grade!
 
 23
-00:00:46,150 --> 00:00:48,085
-Bloop: Click! Click confirmed! … Wait.
+00:01:02,414 --> 00:01:05,454
+But movement isn't the only thing a mouse detects.
 
 24
-00:00:48,085 --> 00:00:49,646
-Bloop: Was that a double-click?!
+00:01:05,454 --> 00:01:07,277
+When you press a mouse button,
 
 25
-00:00:49,646 --> 00:00:50,920
-Bloop: Somebody, tell me!
+00:01:07,277 --> 00:01:10,438
+its physical mechanism activates a tiny microswitch,
 
 26
-00:00:51,150 --> 00:00:52,523
-Volt: Not our job, Bloop.
+00:01:10,438 --> 00:01:11,804
+registering a click.
 
 27
-00:00:52,523 --> 00:00:54,553
-Volt: The computer decides that.
+00:01:12,554 --> 00:01:14,054
+Red Worker: Another click incoming!
 
 28
-00:00:55,500 --> 00:00:56,466
-Volt: Movement, clicks…
+00:01:14,154 --> 00:01:15,226
+Bloop: WHAT?! AGAIN?!
 
 29
-00:00:56,466 --> 00:00:58,056
-Volt: pack it all into one report,
+00:01:16,376 --> 00:01:16,837
+Finally,
 
 30
-00:00:58,056 --> 00:00:59,136
-Volt: and down the cable.
+00:01:16,837 --> 00:01:23,988
+the mouse controller processes the movement and button information and sends it to your computer through the USB connection.
 
 31
-00:00:59,136 --> 00:01:00,669
-Volt: Hundreds of times a second,
+00:01:23,988 --> 00:01:28,406
+That's how your cursor moves and your clicks are registered on the screen.
 
 32
-00:01:00,669 --> 00:01:01,217
-Volt: people!
+00:01:29,156 --> 00:01:30,477
+Orange Worker: Transmission successful!
 
 33
-00:01:01,400 --> 00:01:03,022
-Orange Workers: Report sent! Report sent!
+00:01:30,627 --> 00:01:31,318
+Volt: Excellent!
 
 34
-00:01:03,022 --> 00:01:03,951
-Orange Workers: Report sent!
+00:01:31,318 --> 00:01:33,127
+Volt: Another satisfied human!
 
 35
-00:01:04,050 --> 00:01:05,710
-Volt: Everybody, keep working!
+00:01:33,977 --> 00:01:36,479
+And all of this happens incredibly quickly,
 
 36
-00:01:05,750 --> 00:01:07,350
-Lumo: Pictures changing too fast!
+00:01:36,479 --> 00:01:38,224
+every time you use your mouse.
 
 37
-00:01:07,350 --> 00:01:08,452
-Zippy: Hold that light! Ugh…
+00:01:38,224 --> 00:01:41,807
+But things get a little crazy when the human starts gaming!
 
 38
-00:01:08,452 --> 00:01:10,964
-Zippy: I preferred working in a stationary building!
+00:01:42,957 --> 00:01:44,339
+Volt: EVERYBODY KEEP WORKING!
 
 39
-00:01:11,000 --> 00:01:12,740
-Cortex: Comparing surface patterns…
+00:01:44,339 --> 00:01:46,171
+Volt: THE HUMAN IS PLAYING A GAME!
 
 40
-00:01:12,740 --> 00:01:14,631
-Cortex: recalculating displacement!
+00:01:46,321 --> 00:01:46,929
+Red Worker: I QUIT!
 
 41
-00:01:14,700 --> 00:01:15,732
-Bloop: Are we under attack?!
+00:01:46,979 --> 00:01:47,407
+Everyone: NOOOOO!
 
 42
-00:01:17,500 --> 00:01:18,879
-Volt: Relax, everyone. …
-
-43
-00:01:18,879 --> 00:01:21,178
-Volt: He just lost the cursor again.
+00:01:50,607 --> 00:01:52,314
+Volt: And he still thinks this mouse costs too much!

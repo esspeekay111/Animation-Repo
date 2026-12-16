@@ -11,87 +11,66 @@ Style: Name,DejaVu Sans,40,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 1,0:00:00.35,0:00:02.00,Base,,0,0,0,,{\i1\c&H00F4F4F4&}What if your computer mouse…
-Dialogue: 1,0:00:02.00,0:00:04.69,Base,,0,0,0,,{\i1\c&H00F4F4F4&}had a living civilization hidden inside it?
-Dialogue: 0,0:00:06.50,0:00:08.17,Name,,0,0,0,,{\c&H005050FF}BLOOP
-Dialogue: 1,0:00:06.50,0:00:08.17,Base,,0,0,0,,{\c&H005050FF}Incoming click! Everybody…
-Dialogue: 0,0:00:08.17,0:00:08.84,Name,,0,0,0,,{\c&H005050FF}BLOOP
-Dialogue: 1,0:00:08.17,0:00:08.84,Base,,0,0,0,,{\c&H005050FF}hold on!
-Dialogue: 0,0:00:08.85,0:00:10.45,Name,,0,0,0,,{\c&H008080FF}RED WORKER
-Dialogue: 1,0:00:08.85,0:00:10.45,Base,,0,0,0,,{\c&H008080FF}Why is the sky falling?!
-Dialogue: 0,0:00:10.45,0:00:11.58,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:10.45,0:00:11.58,Base,,0,0,0,,{\c&H0028A0FF}It's just the human!
-Dialogue: 0,0:00:11.58,0:00:12.68,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:11.58,0:00:12.68,Base,,0,0,0,,{\c&H0028A0FF}Get back to work!
-Dialogue: 0,0:00:12.75,0:00:13.83,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:12.75,0:00:13.83,Base,,0,0,0,,{\c&H0028A0FF}Hand on the mouse!
-Dialogue: 0,0:00:13.83,0:00:15.60,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:13.83,0:00:15.60,Base,,0,0,0,,{\c&H0028A0FF}All departments… positions!
-Dialogue: 0,0:00:15.60,0:00:17.24,Name,,0,0,0,,{\c&H00F0F0F0}WORKERS
-Dialogue: 1,0:00:15.60,0:00:17.24,Base,,0,0,0,,{\c&H00F0F0F0}Positions! Positions!
-Dialogue: 0,0:00:18.30,0:00:19.46,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
-Dialogue: 1,0:00:18.30,0:00:19.46,Base,,0,0,0,,{\c&H0030DCFF}Light on! Keep it low,
-Dialogue: 0,0:00:19.46,0:00:21.89,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
-Dialogue: 1,0:00:19.46,0:00:21.89,Base,,0,0,0,,{\c&H0030DCFF}so every bump on that desk throws a shadow!
-Dialogue: 0,0:00:23.50,0:00:24.75,Name,,0,0,0,,{\c&H00FFA85A}LUMO
-Dialogue: 1,0:00:23.50,0:00:24.75,Base,,0,0,0,,{\c&H00FFA85A}Camera rolling.
-Dialogue: 0,0:00:24.75,0:00:27.68,Name,,0,0,0,,{\c&H00FFA85A}LUMO
-Dialogue: 1,0:00:24.75,0:00:27.68,Base,,0,0,0,,{\c&H00FFA85A}Thousands of pictures every second!
-Dialogue: 0,0:00:27.68,0:00:30.68,Name,,0,0,0,,{\c&H00FFA85A}LUMO
-Dialogue: 1,0:00:27.68,0:00:30.68,Base,,0,0,0,,{\c&H00FFA85A}Wood grain… a crumb… next picture!
-Dialogue: 0,0:00:30.85,0:00:32.64,Name,,0,0,0,,{\c&H00FFC890}BLUE WORKER
-Dialogue: 1,0:00:30.85,0:00:32.64,Base,,0,0,0,,{\c&H00FFC890}Pictures going to Processing!
-Dialogue: 0,0:00:33.40,0:00:35.23,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
-Dialogue: 1,0:00:33.40,0:00:35.23,Base,,0,0,0,,{\c&H0050DC6E}Compare it with the last picture.
-Dialogue: 0,0:00:35.23,0:00:36.77,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
-Dialogue: 1,0:00:35.23,0:00:36.77,Base,,0,0,0,,{\c&H0050DC6E}Where did the pattern go?
-Dialogue: 0,0:00:37.10,0:00:39.15,Name,,0,0,0,,{\c&H0090F0A0}GREEN WORKERS
-Dialogue: 1,0:00:37.10,0:00:39.15,Base,,0,0,0,,{\c&H0090F0A0}Three pixels left! One pixel up!
-Dialogue: 0,0:00:39.45,0:00:41.25,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
-Dialogue: 1,0:00:39.45,0:00:41.25,Base,,0,0,0,,{\c&H0050DC6E}Then that's how far we moved.
-Dialogue: 0,0:00:41.25,0:00:42.76,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
-Dialogue: 1,0:00:41.25,0:00:42.76,Base,,0,0,0,,{\c&H0050DC6E}Volt… move the cursor!
-Dialogue: 0,0:00:45.15,0:00:46.15,Name,,0,0,0,,{\c&H008080FF}RED WORKER
-Dialogue: 1,0:00:45.15,0:00:46.15,Base,,0,0,0,,{\c&H008080FF}Switch closed!
-Dialogue: 0,0:00:46.15,0:00:48.09,Name,,0,0,0,,{\c&H005050FF}BLOOP
-Dialogue: 1,0:00:46.15,0:00:48.09,Base,,0,0,0,,{\c&H005050FF}Click! Click confirmed! … Wait.
-Dialogue: 0,0:00:48.09,0:00:49.65,Name,,0,0,0,,{\c&H005050FF}BLOOP
-Dialogue: 1,0:00:48.09,0:00:49.65,Base,,0,0,0,,{\c&H005050FF}Was that a double-click?!
-Dialogue: 0,0:00:49.65,0:00:50.92,Name,,0,0,0,,{\c&H005050FF}BLOOP
-Dialogue: 1,0:00:49.65,0:00:50.92,Base,,0,0,0,,{\c&H005050FF}Somebody, tell me!
-Dialogue: 0,0:00:51.15,0:00:52.52,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:51.15,0:00:52.52,Base,,0,0,0,,{\c&H0028A0FF}Not our job, Bloop.
-Dialogue: 0,0:00:52.52,0:00:54.55,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:52.52,0:00:54.55,Base,,0,0,0,,{\c&H0028A0FF}The computer decides that.
-Dialogue: 0,0:00:55.50,0:00:56.47,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:55.50,0:00:56.47,Base,,0,0,0,,{\c&H0028A0FF}Movement, clicks…
-Dialogue: 0,0:00:56.47,0:00:58.06,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:56.47,0:00:58.06,Base,,0,0,0,,{\c&H0028A0FF}pack it all into one report,
-Dialogue: 0,0:00:58.06,0:00:59.14,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:58.06,0:00:59.14,Base,,0,0,0,,{\c&H0028A0FF}and down the cable.
-Dialogue: 0,0:00:59.14,0:01:00.67,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:00:59.14,0:01:00.67,Base,,0,0,0,,{\c&H0028A0FF}Hundreds of times a second,
-Dialogue: 0,0:01:00.67,0:01:01.22,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:01:00.67,0:01:01.22,Base,,0,0,0,,{\c&H0028A0FF}people!
-Dialogue: 0,0:01:01.40,0:01:03.02,Name,,0,0,0,,{\c&H0070C0FF}ORANGE WORKERS
-Dialogue: 1,0:01:01.40,0:01:03.02,Base,,0,0,0,,{\c&H0070C0FF}Report sent! Report sent!
-Dialogue: 0,0:01:03.02,0:01:03.95,Name,,0,0,0,,{\c&H0070C0FF}ORANGE WORKERS
-Dialogue: 1,0:01:03.02,0:01:03.95,Base,,0,0,0,,{\c&H0070C0FF}Report sent!
-Dialogue: 0,0:01:04.05,0:01:05.71,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:01:04.05,0:01:05.71,Base,,0,0,0,,{\c&H0028A0FF}Everybody, keep working!
-Dialogue: 0,0:01:05.75,0:01:07.35,Name,,0,0,0,,{\c&H00FFA85A}LUMO
-Dialogue: 1,0:01:05.75,0:01:07.35,Base,,0,0,0,,{\c&H00FFA85A}Pictures changing too fast!
-Dialogue: 0,0:01:07.35,0:01:08.45,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
-Dialogue: 1,0:01:07.35,0:01:08.45,Base,,0,0,0,,{\c&H0030DCFF}Hold that light! Ugh…
-Dialogue: 0,0:01:08.45,0:01:10.96,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
-Dialogue: 1,0:01:08.45,0:01:10.96,Base,,0,0,0,,{\c&H0030DCFF}I preferred working in a stationary building!
-Dialogue: 0,0:01:11.00,0:01:12.74,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
-Dialogue: 1,0:01:11.00,0:01:12.74,Base,,0,0,0,,{\c&H0050DC6E}Comparing surface patterns…
-Dialogue: 0,0:01:12.74,0:01:14.63,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
-Dialogue: 1,0:01:12.74,0:01:14.63,Base,,0,0,0,,{\c&H0050DC6E}recalculating displacement!
-Dialogue: 0,0:01:14.70,0:01:15.73,Name,,0,0,0,,{\c&H005050FF}BLOOP
-Dialogue: 1,0:01:14.70,0:01:15.73,Base,,0,0,0,,{\c&H005050FF}Are we under attack?!
-Dialogue: 0,0:01:17.50,0:01:18.88,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:01:17.50,0:01:18.88,Base,,0,0,0,,{\c&H0028A0FF}Relax, everyone. …
-Dialogue: 0,0:01:18.88,0:01:21.18,Name,,0,0,0,,{\c&H0028A0FF}VOLT
-Dialogue: 1,0:01:18.88,0:01:21.18,Base,,0,0,0,,{\c&H0028A0FF}He just lost the cursor again.
+Dialogue: 1,0:00:00.40,0:00:05.15,Base,,0,0,0,,{\i1\c&H00F4F4F4&}What if your computer mouse had an entire living civilization hidden inside it?
+Dialogue: 0,0:00:05.90,0:00:08.40,Name,,0,0,0,,{\c&H005050FF}BLOOP
+Dialogue: 1,0:00:05.90,0:00:08.40,Base,,0,0,0,,{\c&H005050FF}INCOMING CLICK! EVERYBODY HOLD ON!
+Dialogue: 0,0:00:08.55,0:00:09.87,Name,,0,0,0,,{\c&H008080FF}RED WORKER
+Dialogue: 1,0:00:08.55,0:00:09.87,Base,,0,0,0,,{\c&H008080FF}WHY IS THE SKY FALLING?!
+Dialogue: 0,0:00:10.02,0:00:11.10,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:10.02,0:00:11.10,Base,,0,0,0,,{\c&H0028A0FF}IT'S JUST THE HUMAN!
+Dialogue: 0,0:00:11.10,0:00:12.16,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:00:11.10,0:00:12.16,Base,,0,0,0,,{\c&H0028A0FF}GET BACK TO WORK!
+Dialogue: 1,0:00:13.01,0:00:15.38,Base,,0,0,0,,{\i1\c&H00F4F4F4&}When you move a modern optical mouse,
+Dialogue: 1,0:00:15.38,0:00:17.48,Base,,0,0,0,,{\i1\c&H00F4F4F4&}the process starts underneath it.
+Dialogue: 1,0:00:17.48,0:00:20.10,Base,,0,0,0,,{\i1\c&H00F4F4F4&}A tiny LED illuminates the surface below,
+Dialogue: 1,0:00:20.10,0:00:24.20,Base,,0,0,0,,{\i1\c&H00F4F4F4&}allowing the optical sensor to capture details of the surface.
+Dialogue: 0,0:00:24.75,0:00:27.50,Name,,0,0,0,,{\c&H0080E8FF}YELLOW WORKER
+Dialogue: 1,0:00:24.75,0:00:27.50,Base,,0,0,0,,{\c&H0080E8FF}Why does the human keep changing the lighting conditions?!
+Dialogue: 0,0:00:27.65,0:00:28.68,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
+Dialogue: 1,0:00:27.65,0:00:28.68,Base,,0,0,0,,{\c&H0030DCFF}Because apparently,
+Dialogue: 0,0:00:28.68,0:00:30.01,Name,,0,0,0,,{\c&H0030DCFF}ZIPPY
+Dialogue: 1,0:00:28.68,0:00:30.01,Base,,0,0,0,,{\c&H0030DCFF}we don't get weekends!
+Dialogue: 1,0:00:30.86,0:00:31.21,Base,,0,0,0,,{\i1\c&H00F4F4F4&}Next,
+Dialogue: 1,0:00:31.16,0:00:35.51,Base,,0,0,0,,{\i1\c&H00F4F4F4&}reflected light passes through the optical system to a tiny image sensor.
+Dialogue: 1,0:00:35.51,0:00:39.89,Base,,0,0,0,,{\i1\c&H00F4F4F4&}The sensor captures successive images of the surface beneath the mouse.
+Dialogue: 0,0:00:40.44,0:00:43.01,Name,,0,0,0,,{\c&H00FFC890}BLUE WORKER
+Dialogue: 1,0:00:40.44,0:00:43.01,Base,,0,0,0,,{\c&H00FFC890}Why does the floor look different every second?
+Dialogue: 0,0:00:43.16,0:00:45.38,Name,,0,0,0,,{\c&H00FFA85A}LUMO
+Dialogue: 1,0:00:43.16,0:00:45.38,Base,,0,0,0,,{\c&H00FFA85A}Because the human refuses to sit still!
+Dialogue: 1,0:00:46.23,0:00:50.10,Base,,0,0,0,,{\i1\c&H00F4F4F4&}The mouse's processing circuitry compares these consecutive images.
+Dialogue: 1,0:00:50.10,0:00:52.58,Base,,0,0,0,,{\i1\c&H00F4F4F4&}By tracking how the surface patterns shift,
+Dialogue: 1,0:00:52.58,0:00:56.26,Base,,0,0,0,,{\i1\c&H00F4F4F4&}it calculates the direction and distance the mouse has moved.
+Dialogue: 0,0:00:56.81,0:01:00.09,Name,,0,0,0,,{\c&H0090F0A0}GREEN WORKER
+Dialogue: 1,0:00:56.81,0:01:00.09,Base,,0,0,0,,{\c&H0090F0A0}Can we calculate why the human keeps moving this thing in circles?
+Dialogue: 0,0:01:00.24,0:01:01.56,Name,,0,0,0,,{\c&H0050DC6E}CORTEX
+Dialogue: 1,0:01:00.24,0:01:01.56,Base,,0,0,0,,{\c&H0050DC6E}That's above our pay grade!
+Dialogue: 1,0:01:02.41,0:01:05.45,Base,,0,0,0,,{\i1\c&H00F4F4F4&}But movement isn't the only thing a mouse detects.
+Dialogue: 1,0:01:05.45,0:01:07.28,Base,,0,0,0,,{\i1\c&H00F4F4F4&}When you press a mouse button,
+Dialogue: 1,0:01:07.28,0:01:10.44,Base,,0,0,0,,{\i1\c&H00F4F4F4&}its physical mechanism activates a tiny microswitch,
+Dialogue: 1,0:01:10.44,0:01:11.80,Base,,0,0,0,,{\i1\c&H00F4F4F4&}registering a click.
+Dialogue: 0,0:01:12.55,0:01:14.05,Name,,0,0,0,,{\c&H008080FF}RED WORKER
+Dialogue: 1,0:01:12.55,0:01:14.05,Base,,0,0,0,,{\c&H008080FF}Another click incoming!
+Dialogue: 0,0:01:14.15,0:01:15.23,Name,,0,0,0,,{\c&H005050FF}BLOOP
+Dialogue: 1,0:01:14.15,0:01:15.23,Base,,0,0,0,,{\c&H005050FF}WHAT?! AGAIN?!
+Dialogue: 1,0:01:16.38,0:01:16.84,Base,,0,0,0,,{\i1\c&H00F4F4F4&}Finally,
+Dialogue: 1,0:01:16.84,0:01:23.99,Base,,0,0,0,,{\i1\c&H00F4F4F4&}the mouse controller processes the movement and button information and sends it to your computer through the USB connection.
+Dialogue: 1,0:01:23.99,0:01:28.41,Base,,0,0,0,,{\i1\c&H00F4F4F4&}That's how your cursor moves and your clicks are registered on the screen.
+Dialogue: 0,0:01:29.16,0:01:30.48,Name,,0,0,0,,{\c&H0070C0FF}ORANGE WORKER
+Dialogue: 1,0:01:29.16,0:01:30.48,Base,,0,0,0,,{\c&H0070C0FF}Transmission successful!
+Dialogue: 0,0:01:30.63,0:01:31.32,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:01:30.63,0:01:31.32,Base,,0,0,0,,{\c&H0028A0FF}Excellent!
+Dialogue: 0,0:01:31.32,0:01:33.13,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:01:31.32,0:01:33.13,Base,,0,0,0,,{\c&H0028A0FF}Another satisfied human!
+Dialogue: 1,0:01:33.98,0:01:36.48,Base,,0,0,0,,{\i1\c&H00F4F4F4&}And all of this happens incredibly quickly,
+Dialogue: 1,0:01:36.48,0:01:38.22,Base,,0,0,0,,{\i1\c&H00F4F4F4&}every time you use your mouse.
+Dialogue: 1,0:01:38.22,0:01:41.81,Base,,0,0,0,,{\i1\c&H00F4F4F4&}But things get a little crazy when the human starts gaming!
+Dialogue: 0,0:01:42.96,0:01:44.34,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:01:42.96,0:01:44.34,Base,,0,0,0,,{\c&H0028A0FF}EVERYBODY KEEP WORKING!
+Dialogue: 0,0:01:44.34,0:01:46.17,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:01:44.34,0:01:46.17,Base,,0,0,0,,{\c&H0028A0FF}THE HUMAN IS PLAYING A GAME!
+Dialogue: 0,0:01:46.32,0:01:46.93,Name,,0,0,0,,{\c&H008080FF}RED WORKER
+Dialogue: 1,0:01:46.32,0:01:46.93,Base,,0,0,0,,{\c&H008080FF}I QUIT!
+Dialogue: 0,0:01:46.98,0:01:47.41,Name,,0,0,0,,{\c&H00F0F0F0}EVERYONE
+Dialogue: 1,0:01:46.98,0:01:47.41,Base,,0,0,0,,{\c&H00F0F0F0}NOOOOO!
+Dialogue: 0,0:01:50.61,0:01:52.31,Name,,0,0,0,,{\c&H0028A0FF}VOLT
+Dialogue: 1,0:01:50.61,0:01:52.31,Base,,0,0,0,,{\c&H0028A0FF}And he still thinks this mouse costs too much!

@@ -11,6 +11,7 @@ from mathutils import Vector
 import world as Wd
 import crowd
 import shots as SH
+import realparts as RP
 
 MODE = sys.argv[1]
 PCT = int(sys.argv[2]) if len(sys.argv) > 2 else 50
@@ -25,6 +26,7 @@ crowd.make_all_templates()
 cast = SH.Cast(None)
 print(f'characters {time.time() - t0:.0f}s', flush=True)
 W = Wd.build()
+RP.build(W)
 C = crowd.Crowd(W)
 bpy.ops.object.camera_add()
 cam = bpy.context.object
@@ -41,20 +43,25 @@ SH.CROWD = C
 
 def setup(t):
     shot = SH.shot_at(t)
-    ext = shot.get('ext', False)
+    kind = shot.get('kind', 'in')
+    inside = kind == 'in'
     for l in W['room_lights']:
-        l.hide_render = not ext
+        l.hide_render = inside
     for o in ext_hidden:
-        o.hide_render = not ext or shot.get('nohand', False)
+        o.hide_render = kind != 'ext' or shot.get('nohand', False)
     for l in W['dome_lights'] + list(W['dept_lights'].values()):
-        l.hide_render = ext
-    if ext:
+        l.hide_render = not inside
+    for l in W['real']['cut_lights']:
+        l.hide_render = kind != 'cut'
+    for l in W['real']['die_lights']:
+        l.hide_render = kind != 'die'
+    if kind == 'ext':
         SH.fingers(W, t)
     C.update(t, shot.get('mode'))
     cast.update(t, shot)
     SH.events(W, t, shot)
     SH.camera(cam, t, shot, cast)
-    bpy.context.scene.view_settings.exposure = 0.0
+    bpy.context.scene.view_settings.exposure = shot.get('exposure', 0.0)
     return shot
 
 

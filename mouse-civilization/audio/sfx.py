@@ -30,9 +30,17 @@ def seg_env(n, a, r):
     return np.minimum(1, np.minimum(tt / a, np.maximum(0, d - tt) / r))
 
 
-import re
-SHOTS_SRC = open(os.path.join(HERE, '..', 'blender', 'shots.py')).read()
-EXT = [(float(a), float(b)) for a, b in re.findall(r"start=([\d.]+), end=([\d.]+), ext=True", SHOTS_SRC)]
+import json
+import beats as B  # noqa: E402
+SHOTS = json.load(open(os.path.join(HERE, '..', 'render', 'shots.json')))   # python3 blender/export_shots.py
+EXT = [(s['start'], s['end']) for s in SHOTS if s['kind'] != 'in']          # outside the shell: room tone
+
+
+def kind_at(t):
+    for s in SHOTS:
+        if s['start'] <= t < s['end']:
+            return s['kind']
+    return 'in'
 
 
 N = len(buf)
@@ -82,7 +90,7 @@ buf += np.stack([gl, gl], 1)
 def density(x):
     a = np.mean([I.activity(d, x) for d in ('sensor', 'illum', 'proc', 'click', 'comms')])
     return 0 if is_ext(x) else 6 + 90 * a
-t = 2.4
+t = 2.2
 while t < DUR - 0.3:
     dn = density(t)
     if dn:
@@ -93,10 +101,15 @@ while t < DUR - 0.3:
     else:
         t += 0.05
 
-# ---------------- events, all from the hand
-# the hook: the camera drifts in on the mouse, dives in through the wheel, the city at work... then the sky falls
-add(buf, whoosh(1.2, 1.0), 1.75, 0.10, -0.2)                    # slow push-in
-add(buf, whoosh(0.6, 1.0), 2.75, 0.22, 0.2)                     # through the scroll wheel
+# ---------------- events, all from the hand and the shot list
+# a soft whoosh on every cut between the inside and the real-mouse views (exterior, cutaway, sensor die, screen)
+for a, b in zip(SHOTS, SHOTS[1:]):
+    if a['kind'] != b['kind'] and b['start'] > 2.0:
+        add(buf, whoosh(0.5, 1.0), b['start'] - 0.3, 0.07, rng.uniform(-0.4, 0.4))
+# the hook: the camera drifts in on the mouse, dives in by the wheel, the city at work... then the sky falls
+H2 = next(x for x in SHOTS if x['id'] == 'H2')['start']
+add(buf, whoosh(1.2, 1.0), H2 - 0.9, 0.10, -0.2)                 # slow push-in
+add(buf, whoosh(0.6, 1.0), H2 - 0.15, 0.22, 0.2)                 # in through the shell
 d = 0.42                                                         # the post lifting: a servo creak, rising
 tt = t_(d)
 cr = bp(np.sign(np.sin(2 * np.pi * np.cumsum(90 + 260 * tt / d) / SR)), 200, 2500) * np.sin(np.pi * tt / d) ** 0.5
@@ -127,83 +140,109 @@ add(buf, click(0.9, 1.0), I.RELEASE, 0.45, 0)
 add(buf, clack(0.6, 1.0), I.RELEASE + 0.01, 0.35, 0)
 add(buf, thump(1.0, 55), I.RELEASE, 0.45, 0)
 add(buf, lp(thump(1.0, 200), 1500), I.RELEASE + 0.08, 0.12, -0.2)
-for f, at in ((880, 12.55), (660, 12.67)):  # PA chime before Volt's "Hand on the mouse!"
-    add(buf, bp(tone(f, 0.16, 1.0) + 0.3 * tone(f * 2, 0.16, 1.0), 300, 4000), at, 0.06, 0)
+# "GET BACK TO WORK!": the whole city scrambles back to its stations
+for k in range(40):
+    x = I.WAKE_AT + rng.uniform(0.1, 1.4)
+    add(buf, step(1.0), x, 0.03 + 0.02 * rng.random(), rng.uniform(-0.9, 0.9))
 
-# the LED switches on: thump + rising electric buzz that settles
-add(buf, thump(1.0, 60), I.LED_ON, 0.3, -0.2)
-d = 4.0
+# the LED wakes from its power-saving dim as the hand moves the mouse: a soft electric rise
+d = 3.0
 tt = t_(d)
-f = 70 + 40 * np.minimum(1, tt / 0.4)
-bz = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR)
-bz = bp(bz, 100, 1200) * env_exp(d, 2.5) * np.minimum(1, tt / 0.05)
+f = 90 + 60 * np.minimum(1, tt / 0.3)
+bz = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(f * 3) / SR)
+bz = bp(bz, 80, 1500) * env_exp(d, 1.6) * np.minimum(1, tt / 0.08)
 add(buf, norm(bz) * 0.05, I.LED_ON, 1.0, -0.2)
-# mirror crank ratchet: a tick every eighth of a turn
-ang_prev = 0
-for x in np.arange(I.LED_ON, I.DURATION, 1 / 240):
-    a = int(I.work('illum', x) * 2.0 / (math.pi / 4))
-    if a != ang_prev and not is_ext(x):
-        add(buf, click(2.6, 1.0), x, 0.006, -0.4)
-    ang_prev = a
+C2a = next(x for x in SHOTS if x['id'] == 'C2a')['start']          # the cutaway's LED: a glassy shimmer as the light fires
+d = 1.6
+tt = t_(d)
+sh = sum(np.sin(2 * np.pi * fr * tt + ph) for fr, ph in ((2600, 0), (3900, 1.3), (5200, 2.1))) * env_exp(d, 0.6) * np.minimum(1, tt / 0.15)
+add(buf, norm(sh), C2a + 0.35, 0.03, 0.2)
 
-# the sensor: one shutter tick per new picture (fast pictures become a buzz in the chaos)
+# the sensor: no shutter. A soft electronic blip for each new image on the displays (a buzz in the chaos),
+# and in the die macro the pixel grid refreshing ten times a second
 for p in I.picture_times():
-    add(buf, click(1.6, 1.0), p, 0.03 if not is_ext(p) else 0.012, 0.25)
-for p in I.LUMO_WORDS:
-    add(buf, pop(1.0), p, 0.06, 0.3)
-# the conveyor motor runs only while pictures are coming in
-sens = curve(lambda x: min(1.0, I.speed(x) * 2.2))
-tt = fit(t_(DUR))
-mot = bp(fit(noise(DUR)), 200, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * tt)) + np.sin(2 * np.pi * 62 * tt) * 0.5
-mot = norm(mot) * 0.035 * sens * (1 - ext_mask)
-buf += np.stack([mot * 0.8, mot * 1.0], 1)
+    if kind_at(p) == 'in':
+        add(buf, tone(4200 + 400 * rng.random(), 0.018, 1.0), p, 0.018, 0.25)
+D3 = next(x for x in SHOTS if x['id'] == 'D3')
+x = D3['start']
+while x < D3['end']:
+    add(buf, bp(tone(1500, 0.03, 1.0) + 0.4 * tone(3000, 0.03, 1.0), 800, 6000), math.floor(x * 10) / 10 + 0.1, 0.035, 0)
+    x += 0.1
+add(buf, lp(fit(brown(DUR)), 3000)[int(D3['start'] * SR):int(D3['end'] * SR)] * 0.0, D3['start'], 0.0, 0)
 
-# processing: tiny keyboards, as fast as the department is working; a data chirp per arriving picture
-t = 30.7
+# processing: tiny keyboards, as fast as the department is working; a data chirp per arriving image
+t = I.WAKE_AT
 while t < I.DURATION:
     a = I.activity('proc', t)
     if not is_ext(t) and a > 0.05:
         add(buf, click(2.2, 1.0), t, 0.008 + 0.01 * rng.random(), rng.uniform(-0.6, 0.6))
     t += rng.exponential(1 / (5 + 45 * a))
 for p in I.picture_times():
-    if p > 30.7 and not is_ext(p + 0.6) and rng.random() < 0.5:
-        add(buf, quindar(1.0, rng.choice([1800, 2400, 3100]))[: int(0.06 * SR)], p + 0.6, 0.03, rng.uniform(-0.5, 0.5))
-for at in (37.1, 38.2):  # three pixels left / one pixel up
-    add(buf, quindar(1.0, 2800)[: int(0.12 * SR)], at, 0.06, 0)
+    if not is_ext(p + 0.4) and rng.random() < 0.5:
+        add(buf, quindar(1.0, rng.choice([1800, 2400, 3100]))[: int(0.06 * SR)], p + 0.4, 0.025, rng.uniform(-0.5, 0.5))
+for at in (I.LEFT_AT + 0.1, I.RIGHT_AT + 0.1):   # Cortex's wall flips: X -14, then X +12
+    add(buf, quindar(1.0, 2800)[: int(0.12 * SR)], at, 0.05, 0)
 
-# clicks: a microswitch at the scale of a building, on every press of the finger
+# clicks: inside the mouse a microswitch at the scale of a building; outside, an ordinary mouse click
 def alarm_beeps(c, until):
     """the click department's warning light flashes 4 times a second after a click; one beep per flash."""
     x = c
     while x < until:
-        add(buf, bp(tone(740, 0.11, 1.0, 'square'), 400, 3000), x, 0.03, 0.3)
+        if kind_at(x) == 'in':
+            add(buf, bp(tone(740, 0.11, 1.0, 'square'), 400, 3000), x, 0.03, 0.3)
         x += 0.25
 for i, c in enumerate(I.CLICKS):
-    if c in (I.QUAKE, I.RELEASE):
+    if c in (I.QUAKE, I.RELEASE, I.FINAL_CLICK):
+        continue
+    k = kind_at(c)
+    if k in ('ext', 'screen'):
+        add(buf, click(1.0, 1.0), c, 0.22, 0)
+        add(buf, click(1.3, 1.0), c + 0.09, 0.1, 0)
         continue
     big = c in (I.CLICK_1, I.CLICK_2)
     add(buf, click(0.35, 1.0), c, 0.55 if big else 0.4, 0)
     add(buf, clack(0.4, 1.0), c + 0.01, 0.4 if big else 0.3, 0)
     add(buf, thump(1.0, 55), c, 0.5 if big else 0.32, 0)
     add(buf, lp(noise(0.5), 600) * env_exp(0.5, 0.08), c, 0.25, 0)
-    # the switch tells the controller: a rising signal chirp along the trace
-    ch = t_(0.3)
+    ch = t_(0.3)   # the switch tells the controller: a rising signal chirp along the trace
     add(buf, bp(np.sin(2 * np.pi * np.cumsum(900 + 2400 * ch / 0.3) / SR), 600, 5000) * env_exp(0.3, 0.12), c + 0.02, 0.03, -0.2)
     nxt = [x for x in I.CLICKS if x > c]
     alarm_beeps(c + 0.06, min(c + 1.6, nxt[0] if nxt else c + 1.6))
-# the button springs back up between clicks
-for c in I.CLICKS[2:]:
-    add(buf, click(1.1, 1.0), c + 0.25, 0.08, 0)
+# step 4's slow-motion press: the button creaks down, then the spring snaps
+d = I.CLICK_1 - I.SLOW_PRESS
+tt = t_(d)
+cr = bp(np.sign(np.sin(2 * np.pi * np.cumsum(40 + 50 * tt / d) / SR)), 150, 1800) * (tt / d) ** 0.7
+add(buf, norm(cr) * 0.06, I.SLOW_PRESS, 1.0, 0)
+add(buf, hp(clack(1.6, 1.0), 2500), I.CLICK_1, 0.2, 0)            # the metal leaf snapping onto its contact
+add(buf, ding(1.0)[: int(0.4 * SR)], I.CLICK_1 + 0.02, 0.025, 0.2)
+for c in I.CLICKS[2:]:   # the button springs back up between clicks
+    if c not in (I.FINAL_CLICK,) and kind_at(c + 0.25) == 'in':
+        add(buf, click(1.1, 1.0), c + 0.25, 0.08, 0)
 
-# reports: a ping as each report leaves, a zip as it races down the cable
+# reports: a ping as each one leaves the controller (inside), a zip along the cable (outside / cutaway)
 for r in I.report_times():
-    if is_ext(r):
-        continue
-    add(buf, quindar(1.0, 2100)[: int(0.05 * SR)], r, 0.022, 0.2)
-    if rng.random() < 0.6:
-        add(buf, whoosh(0.18, 1.0), r + 0.04, 0.02, -0.3)
-for i, at in enumerate((61.4, 62.25, 63.07)):  # "Report sent!"
-    add(buf, ding(1.0), at, 0.035, 0.1)
+    k = kind_at(r)
+    if k == 'in':
+        add(buf, quindar(1.0, 2100)[: int(0.05 * SR)], r, 0.02, 0.2)
+    elif k in ('cut', 'ext'):
+        add(buf, whoosh(0.18, 1.0), r + 0.04, 0.025, -0.3)
+add(buf, ding(1.0), B.START['d6_orange_ok'] - 0.3, 0.04, 0.1)     # the console confirms: transmission successful
+add(buf, bp(tone(1320, 0.07, 1.0) + 0.5 * tone(1980, 0.07, 1.0), 600, 6000), I.CLICK_3 + 0.03, 0.05, 0)   # the icon selects
+
+# gaming: the screen's zaps on every click while we see the game
+SC7 = next(x for x in SHOTS if x['id'] == 'SC7')
+for c in I.RAPID_CLICKS:
+    if SC7['start'] - 0.2 <= c < SC7['end']:
+        z = t_(0.14)
+        add(buf, bp(np.sign(np.sin(2 * np.pi * np.cumsum(2400 * np.exp(-z / 0.04) + 300) / SR)), 300, 6000) * env_exp(0.14, 0.05), c, 0.07, rng.uniform(-0.3, 0.3))
+
+# "I QUIT!": a fist slam, then a stiff little march away
+q0 = B.START['d7_red_quit']
+add(buf, lp(thump(1.0, 180), 2000), q0 + 0.12, 0.12, -0.2)
+x = q0 + 0.45
+while x < q0 + 2.6:
+    add(buf, step(1.0), x, 0.06, -0.3 + 0.2 * (x - q0))
+    x += 0.163
 
 # the hand goes wild: the shell rattles on the desk, the LED crackles, then the hard stop
 shake = curve(lambda x: 1.0 if I.SHAKE_START <= x < I.STOP else 0.0)
@@ -215,7 +254,7 @@ for k in range(int((I.STOP - I.SHAKE_START) * 6)):
     add(buf, clack(rng.uniform(0.5, 1.6), 1.0), x, 0.03 + 0.04 * rng.random(), rng.uniform(-0.8, 0.8))
 for k in range(int((I.STOP - I.SHAKE_START) / 0.45)):  # LED strain crackle
     add(buf, hp(noise(0.03), 3000) * env_exp(0.03, 0.006), I.SHAKE_START + 0.1 + k * 0.45, 0.05, -0.3)
-# after the stop the city exhales: everything but the room and Volt's cup falls away fast
+# after the stop the city exhales: everything but the room falls away fast
 fade = np.ones(len(buf))
 i0, i1 = int((I.STOP - 0.02) * SR), int((I.STOP + 0.35) * SR)
 fade[i0:i1] = np.linspace(1, 0.3, i1 - i0)
@@ -223,18 +262,16 @@ fade[i1:] = 0.3
 buf *= fade[:, None]
 add(buf, thump(1.0, 70), I.STOP, 0.3, 0)  # the hand stops dead: plastic settles on the desk
 add(buf, lp(clack(0.5, 1.0), 1800), I.STOP + 0.01, 0.12, 0)
-
-# Volt's sips + the cup
-def sip(at):
-    d = 0.45
-    tt = t_(d)
-    x = bp(noise(d), 900, 5000) * (0.5 + 0.5 * np.sin(2 * np.pi * 18 * tt)) ** 2 * np.sin(np.pi * tt / d)
-    add(buf, norm(x), at, 0.08, 0.15)
-sip(77.02)
-sip(81.42)
-add(buf, ding(1.0)[: int(0.5 * SR)], 81.8, 0.02, 0.15)
+# the last joke: one tiny, silly click with a springy wobble... then silence
+fc = I.FINAL_CLICK
+add(buf, click(1.6, 1.0), fc, 0.3, 0)
+d = 0.45
+tt = t_(d)
+add(buf, np.sin(2 * np.pi * np.cumsum(520 + 140 * np.sin(2 * np.pi * 14 * tt) * np.exp(-tt / 0.15)) / SR) * env_exp(d, 0.12), fc + 0.015, 0.06, 0)
+end = int((B.EV['END'] + 0.3) * SR)
+buf[end:] *= np.linspace(1, 0, len(buf) - end)[:, None] ** 3
 
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 peak = np.abs(buf).max()
 sf.write(os.path.join(HERE, 'out', 'sfx.wav'), (buf * (0.9 / peak if peak > 0.9 else 1)).astype(np.float32), SR)
-print('sfx', round(len(buf) / SR, 2), 's, peak', round(float(peak), 3), 'ext shots', EXT)
+print('sfx', round(len(buf) / SR, 2), 's, peak', round(float(peak), 3), 'outside windows', len(EXT))

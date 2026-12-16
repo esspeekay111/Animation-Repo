@@ -6,14 +6,17 @@ Score and SFX are set to bed levels and ducked under the dialogue (fast down, sl
 Writes audio/out/mix.wav and audio/out/master.wav (48 kHz stereo).
 usage: python3 audio/mix.py
 """
-import json, subprocess
+import json, subprocess, sys
 from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'blender'))
+import beats as B   # noqa: E402
 OUT = ROOT / 'audio' / 'out'
 SR = 48000
-DUR = 83.0  # = blender/inputs.py DURATION
+DUR = B.DURATION
+VOICE = ROOT / 'voice' / 'dialogue_v3.wav'   # draft 3 voices (until they are recorded: no dialogue, beds still duck)
 FF = '/usr/local/bin/ffmpeg'
 
 
@@ -46,24 +49,34 @@ def follower(x, att=0.02, rel=0.35):
     return np.interp(np.arange(len(x)), np.arange(len(out)) * hop, out)
 
 
-voice = decode(ROOT / 'voice' / 'dialogue_preview.wav')
+n = int(DUR * SR)
+if VOICE.exists():
+    voice = decode(VOICE)
+    env = follower(voice)
+else:   # no recordings yet: duck exactly where the lines will be
+    voice = np.zeros((n, 2))
+    win = np.zeros(n)
+    for i in B.START:
+        win[int(B.START[i] * SR): int(B.END[i] * SR)] = 1.0
+    k = int(0.15 * SR)
+    env = np.convolve(win, np.ones(k) / k, mode='same')
 music = decode(OUT / 'score.wav')
 sfx = decode(OUT / 'sfx.wav')
 music *= 10 ** ((-26.0 - lufs(music)) / 20)
 sfx *= 10 ** ((-24.0 - lufs(sfx)) / 20)
-env = follower(voice)
 music *= (10 ** (-6.0 / 20)) ** env[:, None]
 sfx *= (10 ** (-3.5 / 20)) ** env[:, None]
 mix = voice + music + sfx
-np.save(OUT / 'stems_info.npy', np.array([lufs(voice), lufs(music), lufs(sfx)]))
+np.save(OUT / 'stems_info.npy', np.array([lufs(voice) if VOICE.exists() else -70.0, lufs(music), lufs(sfx)]))
 mix_path = OUT / 'mix.wav'
 subprocess.run([FF, '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-c:a', 'pcm_f32le', str(mix_path)],
                input=mix.astype(np.float32).tobytes(), check=True)
 # two-pass loudnorm (linear) to -14 LUFS, -1.5 dBTP
-p = subprocess.run([FF, '-hide_banner', '-nostats', '-i', str(mix_path), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+TARGET = -14 if VOICE.exists() else -19   # without voices the beds stay at the level they will sit under them
+p = subprocess.run([FF, '-hide_banner', '-nostats', '-i', str(mix_path), '-af', f'loudnorm=I={TARGET}:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
                    capture_output=True, text=True)
 m = json.loads(p.stderr[p.stderr.rfind('{'): p.stderr.rfind('}') + 1])
-af = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
+af = (f"loudnorm=I={TARGET}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
       f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000")
 subprocess.run([FF, '-v', 'error', '-y', '-i', str(mix_path), '-af', af, '-ar', '48000', '-c:a', 'pcm_s24le', str(OUT / 'master.wav')], check=True)
 q = subprocess.run([FF, '-hide_banner', '-nostats', '-i', str(OUT / 'master.wav'), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True)

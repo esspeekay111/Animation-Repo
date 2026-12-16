@@ -1,44 +1,77 @@
 """What the human's hand does, second by second: the single source of truth.
 
-Every department, the exterior cutaways and the sound effects read from this module, so the
-whole civilization reacts to the same input at the same moment:
+Every department, the exterior and cutaway shots, the computer screen and the sound effects read from
+this module, so the whole civilization reacts to the same input at the same moment:
 
-    hand moves the mouse -> desk image under the lens changes -> sensor team detects it
-    -> pictures ride to Processing -> movement is calculated -> Communication sends a report
+    hand moves the mouse -> LED lights the desk -> sensor images change -> processing works out X/Y
+    -> controller sends a report over USB -> the cursor moves on the screen
+    finger presses the button -> microswitch snaps -> click department -> controller -> USB -> screen
 
+Times come from beats.py (the narration and dialogue), so the hand acts on the narrator's words.
 Pure Python (no bpy), so the audio scripts can import it too.
 """
 import math
+import beats as B
 
-FPS = 24
-DURATION = 83.0
+FPS = B.FPS
+DURATION = B.DURATION
+EV = B.EV
 
-HAND_LANDS = 5.0                  # the hand arrives (off screen: we are already inside)
-QUAKE = 5.4                       # its first click: an earthquake for the creatures; the button stays down...
-RELEASE = 8.6                     # ...until it is let go: the switch springs back, a smaller aftershock
-WAKE_AT = 12.7                    # Volt on the PA: "Hand on the mouse! All departments... positions!"
-LED_ON = 18.35                    # Zippy throws the light switch
-MOVE_START = 22.3                 # the hand starts gliding the mouse
-CLICK_1 = 44.85                   # single click (finger presses the left button)
-CLICK_2 = 47.7                    # ...and again: the double-click Bloop asks about
-SHAKE_START, STOP = 64.0, 76.45   # rapid circles, then the hand stops dead
-RAPID_CLICKS = [74.5 + k * 0.3 for k in range(6)]
-CLICKS = [QUAKE, RELEASE, CLICK_1, CLICK_2] + RAPID_CLICKS
+QUAKE = EV['QUAKE']               # the hook: the first click is an earthquake for the creatures; held down...
+RELEASE = EV['RELEASE']           # ...until it is let go: the switch springs back, a smaller aftershock
+HAND_LANDS = QUAKE - 0.4
+WAKE_AT = B.word_t('h_volt_human', 'back')            # "GET BACK TO WORK!": everyone scrambles to their posts
+MOVE_START = B.word_t('n2_led', 'move')               # the hand starts gliding the mouse on "move"
+LED_ON = MOVE_START + 0.05                            # the LED wakes from its power-saving dim the instant it moves
+LEFT_AT = B.word_t('n4_proc', 'direction')            # "...the direction" -> the hand jinks left
+RIGHT_AT = B.word_t('n4_proc', 'distance')            # "...and distance" -> and right
+CIRCLE_AT = B.word_t('d4_green_q', 'moving')          # "...keeps moving this thing in circles?"
+HAND_REST = B.END['d4_cortex_a'] + 0.3                # scene 5: the hand stops to click
+CLICK_1 = B.word_t('n5_click', 'microswitch', frac=0.6)   # the switch snaps as the narrator says it
+SLOW_PRESS = B.word_t('n5_click', 'mechanism')             # ...after the button creeps down
+CLICK_2 = B.END['d5_bloop_again'] + 0.12              # "WHAT?! AGAIN?!" ... CLICK
+MOVE_2 = B.word_t('n6_usb', 'processes')              # scene 6: moving again
+CLICK_3 = B.word_t('n6_usb', 'clicks', frac=0.5)      # "...your clicks are registered": the click on screen
+SHAKE_START = B.word_t('n7_gaming', 'gaming')         # gaming: frantic circles
+STOP = EV['STOP']                                     # ...then the hand stops dead
+FINAL_CLICK = EV['END']                               # one last tiny click
+GAME_SCREEN = EV['GAME_SCREEN']
+
+
+def _bursts(t0, t1):
+    """gamer clicks: bursts of three, quick and uneven."""
+    out, t, k = [], t0, 0
+    while t < t1:
+        for j in range(3 if k % 3 != 2 else 2):
+            c = t + j * (0.15 + 0.02 * ((k + j) % 2))
+            if c < t1:
+                out.append(round(c, 3))
+        t += 0.95 + 0.15 * (k % 2)
+        k += 1
+    return out
+
+
+RAPID_CLICKS = _bursts(SHAKE_START + 0.6, STOP - 0.25)
+CLICKS = [QUAKE, RELEASE, CLICK_1, CLICK_2, CLICK_3] + RAPID_CLICKS + [FINAL_CLICK]
 THUMP = {QUAKE: 3.0, RELEASE: 1.4}  # how hard each click hits the city (1 = an ordinary click)
-LUMO_WORDS = (27.38, 28.55, 29.69)  # "Wood grain…", "a crumb…", "next picture!"
-LUMO_WINDOW = (26.9, 30.7)          # the projection close-up: Lumo's words drive the pictures there
 
-# normalized hand speed: 0 = still, ~0.35 slow glide, ~0.55 steady work, 1 = frantic circles
+# normalized hand speed: 0 = still, ~0.3 slow glide, ~0.5 steady work, 1 = frantic circles
+_n3, _n4 = B.START['n3_sensor'], B.START['n4_proc']
 SPEED_KEYS = [
-    (0.0, 0.0), (MOVE_START, 0.0), (23.1, 0.32), (30.7, 0.36), (33.0, 0.5),
-    (36.95, 0.52), (37.15, 0.72), (38.1, 0.5), (42.6, 0.45), (43.5, 0.0),  # stops on target, then clicks
-    (53.6, 0.0), (54.4, 0.3), (56.0, 0.5), (61.3, 0.58), (SHAKE_START, 0.62),
-    (SHAKE_START + 0.45, 1.0), (STOP, 1.0), (STOP + 0.12, 0.0), (DURATION + 1, 0.0),
+    (0.0, 0.0), (MOVE_START, 0.0), (MOVE_START + 0.35, 0.42), (B.END['n2_led'], 0.45), (B.END['d2_zippy_a'], 0.36),
+    (_n3, 0.24), (B.END['n3_sensor'], 0.3), (B.END['d3_lumo_a'], 0.28),
+    (_n4, 0.3), (LEFT_AT - 0.2, 0.3), (LEFT_AT + 0.1, 0.62), (RIGHT_AT - 0.25, 0.6), (RIGHT_AT, 0.2), (RIGHT_AT + 0.2, 0.62),
+    (B.END['n4_proc'], 0.4), (CIRCLE_AT, 0.45), (B.END['d4_cortex_a'], 0.4), (HAND_REST, 0.0),
+    (MOVE_2, 0.0), (MOVE_2 + 0.3, 0.42), (CLICK_3 - 0.35, 0.4), (CLICK_3 - 0.1, 0.0), (CLICK_3 + 0.3, 0.0),
+    (CLICK_3 + 0.6, 0.32), (B.END['d6_volt_sat'], 0.3),
+    (B.START['n7_gaming'], 0.45), (SHAKE_START, 0.5), (SHAKE_START + 0.45, 1.0), (STOP, 1.0), (STOP + 0.12, 0.0),
+    (DURATION + 1, 0.0),
 ]
-# direction of travel on the desk (radians, 0 = +x): drifts right, jinks left/up ("three pixels left,
-# one pixel up!"), then circles fast in the shake
-DIR_KEYS = [(0.0, 0.25), (33.0, 0.35), (36.95, 0.4), (37.15, math.atan2(1, -3)), (38.3, math.atan2(1, -3)),
-            (39.4, 0.1), (56.0, -0.3), (SHAKE_START, -0.3), (DURATION + 1, -0.3)]
+# direction of travel on the desk (radians, 0 = +x): drifts, jinks left then right on the narrator's words,
+# lazy circles while the green worker complains, then fast circles in the gaming frenzy
+DIR_KEYS = [(0.0, 0.25), (_n3, 0.35), (LEFT_AT - 0.15, 0.35), (LEFT_AT, math.pi), (RIGHT_AT - 0.1, math.pi),
+            (RIGHT_AT + 0.05, 0.0), (CIRCLE_AT - 0.3, 0.0), (MOVE_2, 0.6), (CLICK_3, 0.9), (DURATION + 1, 0.9)]
+CIRCLES = [(CIRCLE_AT, HAND_REST, 0.75), (SHAKE_START, STOP, 2.3)]   # (start, end, turns per second)
 SHAKE_HZ = 2.3
 MM_PER_S = 260.0                  # desk travel at speed 1 (mm/s, world units are mm)
 
@@ -66,10 +99,11 @@ def speed(t):
 
 
 def direction(t):
-    if SHAKE_START <= t < STOP:
-        a = -0.3 + math.tau * SHAKE_HZ * (t - SHAKE_START)
-    else:
-        a = _keys(DIR_KEYS, t)
+    for c0, c1, hz in CIRCLES:
+        if c0 <= t < c1:
+            a = _keys(DIR_KEYS, c0) + math.tau * hz * (t - c0)
+            return math.cos(a), math.sin(a)
+    a = _keys(DIR_KEYS, t)
     return math.cos(a), math.sin(a)
 
 
@@ -91,8 +125,14 @@ def press(t):
     p = 0.0
     if QUAKE - 0.04 < t < RELEASE + 0.2:
         p = _smooth((t - (QUAKE - 0.04)) / 0.04) * (1 - _smooth((t - RELEASE) / 0.08))
+    # step 4: the narrator walks us through one press in slow motion: the button creeps down on "mechanism",
+    # and the switch snaps on "microswitch"
+    if SLOW_PRESS < t < CLICK_1 + 0.5:
+        p = max(p, 0.5 * _smooth((t - SLOW_PRESS) / (CLICK_1 - 0.03 - SLOW_PRESS)))
+        if t >= CLICK_1:
+            p = max(p, 1.0 - _smooth((t - CLICK_1 - 0.3) / 0.12))
     for c in CLICKS:
-        if c in (QUAKE, RELEASE):
+        if c in (QUAKE, RELEASE, CLICK_1):
             continue
         if c - 0.04 < t < c + 0.3:
             p = max(p, _smooth((t - (c - 0.04)) / 0.04) * (1 - _smooth((t - c - 0.11) / 0.14)))
@@ -132,13 +172,16 @@ LATENCY = {'sensor': 0.0, 'illum': 0.0, 'proc': 0.1, 'comms': 0.2, 'click': 0.0}
 
 
 def wake(t):
-    """Volt calls positions: everyone scrambles to their stations, then settles until the hand moves."""
-    return _smooth((t - WAKE_AT - 0.25) / 0.5) * (1 - _smooth((t - 18.0) / 0.8))
+    """"Get back to work!": everyone scrambles to their stations, then settles into steady work."""
+    return _smooth((t - WAKE_AT - 0.15) / 0.4) * (1 - _smooth((t - WAKE_AT - 2.6) / 0.8))
 
 
 def busy(t):
-    """before the first click the city is simply at work: busy, organized, alive."""
-    return 0.45 * (1 - _smooth((t - QUAKE) / 0.2))
+    """the city is never idle: busy and organized before the first click, steady work ever after
+    (the workforce keeps going while the narrator talks)."""
+    if t < QUAKE + 0.2:
+        return 0.45 * (1 - _smooth((t - QUAKE) / 0.2))
+    return 0.32 * _smooth((t - WAKE_AT) / 0.6)
 
 
 def activity(dept, t):
@@ -239,12 +282,16 @@ def report_times(until=DURATION):
 
 
 def picture_times(until=DURATION):
-    """moments the sensor takes a new picture that we see on the projection (scripted in 2B2, else by travel)."""
+    """moments the sensor's sample image on the displays refreshes (the chip itself takes thousands a second)."""
     out, k, t = [], 1, MOVE_START
     while t < until:
         t += 1.0 / 120
         while travel(t) * 9.0 >= k:
-            if not LUMO_WINDOW[0] <= t < LUMO_WINDOW[1]:   # Lumo's words drive the pictures there
-                out.append(round(t, 4))
+            out.append(round(t, 4))
             k += 1
-    return sorted(out + list(LUMO_WORDS))
+    return out
+
+
+def frames_captured(t):
+    """the sensor's own frame counter (about 6,000 images a second while it is awake)."""
+    return int(6000 * max(0.0, t - 0.0) + 1_284_000)

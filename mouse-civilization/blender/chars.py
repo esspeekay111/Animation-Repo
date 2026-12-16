@@ -181,7 +181,7 @@ def joint(name, loc, parent):
 # ------------------------------------------------------------------ the species
 LEADERS = {
     # colour (armour), glow (antenna tips / accents), accent (darker armour), eyes, mouth, brows, gear
-    'lumo': dict(color=(0.08, 0.32, 0.95), glow=(0.2, 0.65, 1.0), accent=(0.03, 0.09, 0.32), eyes='camera', mouth='worried', brows=0.0, phones='lens', prop='camera', shell=True),
+    'lumo': dict(color=(0.08, 0.32, 0.95), glow=(0.2, 0.65, 1.0), accent=(0.03, 0.09, 0.32), eyes='camera', mouth='worried', brows=0.0, phones='lens', prop='scope', shell=True),
     'zippy': dict(color=(0.98, 0.72, 0.04), glow=(1.0, 0.85, 0.3), accent=(0.45, 0.28, 0.04), eyes='cartoon', iris=(0.32, 0.17, 0.05), mouth='grin', brows=0.25, phones='gold', prop='lightstick', shell=False),
     'cortex': dict(color=(0.22, 0.62, 0.08), glow=(0.45, 1.0, 0.3), accent=(0.07, 0.22, 0.03), eyes='cartoon', iris=(0.16, 0.5, 0.12), mouth='flat', brows=-0.15, phones='gold', prop='tablet', shell=True, glasses=True),
     'bloop': dict(color=(0.86, 0.06, 0.04), glow=(1.0, 0.2, 0.15), accent=(0.3, 0.02, 0.02), eyes='cartoon', iris=(0.25, 0.12, 0.06), mouth='scream', brows=0.6, phones='red', prop='mallet', shell=False, tail=True, wide=True),
@@ -354,12 +354,17 @@ def prop(kind, spec, parent):
     dark = GUNMETAL()
     parent = joint('propscale', (0, 0, 0), parent)
     parent.scale = (1.4, 1.4, 1.4)
-    parent.rotation_euler = {'camera': (math.radians(90), 0, 0), 'tablet': (math.radians(90), 0, 0)}.get(kind, (math.radians(180), 0, 0))
+    parent.rotation_euler = {'camera': (math.radians(90), 0, 0), 'scope': (math.radians(90), 0, 0), 'tablet': (math.radians(90), 0, 0)}.get(kind, (math.radians(180), 0, 0))
     if kind == 'camera':
         box((0.16, 0.1, 0.1), (0, -0.02, 0.0), M('cam', (0.02, 0.02, 0.025), metal=0.4, rough=0.3), parent, bevel=0.012)
         cyl(0.05, 0.1, (0, -0.11, 0.0), dark, parent, rot=(math.radians(90), 0, 0))
         torus(0.05, 0.008, (0, -0.16, 0.0), M('ring', spec['glow'], emit=spec['glow'], k=12), parent, rot=(math.radians(90), 0, 0))
         sphere(0.042, (0, -0.155, 0.0), M('lens', (0.02, 0.05, 0.12), rough=0.02, coat=1), parent, scale=(1, 0.35, 1))
+    elif kind == 'scope':   # draft 3: a handheld monitor showing the sensor's live image (no camera, no shutter)
+        box((0.2, 0.05, 0.15), (0, -0.02, 0.0), M('scopebody', (0.02, 0.02, 0.025), metal=0.4, rough=0.3), parent, bevel=0.018)
+        box((0.165, 0.004, 0.115), (0, -0.047, 0.0), M('scopescreen', (0.55, 0.32, 0.12), emit=(0.85, 0.55, 0.25), k=3.0), parent)
+        torus(0.012, 0.004, (0.07, -0.047, 0.065), M('ring', spec['glow'], emit=spec['glow'], k=12), parent, rot=(math.radians(90), 0, 0))
+        cyl(0.012, 0.09, (-0.07, -0.02, 0.11), dark, parent)
     elif kind == 'lightstick':
         cyl(0.018, 0.08, (0, 0, -0.02), dark, parent)
         cyl(0.03, 0.24, (0, 0, 0.14), M('stick', (1.0, 0.8, 0.3), emit=(1.0, 0.7, 0.15), k=9), parent)

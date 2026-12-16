@@ -3,15 +3,19 @@
 Each line is split into short phrases at punctuation; phrase times are proportional to their
 length inside the line's audio span. Writes mouse.ass (burned in by the master) and mouse_en.srt.
 """
-import json, os, re
+import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-dlg = json.load(open(os.path.join(HERE, '..', 'voice', 'dialogue.json')))
+sys.path.insert(0, os.path.join(HERE, '..', 'blender'))
+import beats as B   # draft 3: line times come from the master timeline (real recordings once they exist)
+
+dlg = {'lines': [{'id': i, 'speaker': B.SPEAKER[i], 'text': B.TEXT[i].replace('...', '…'), 'start': B.START[i], 'end': B.END[i]}
+                 for i, *_ in B.LINES]}
 # ASS colours are &HBBGGRR
 STYLE = {'VOLT': ('Volt', '&H0028A0FF'), 'LUMO': ('Lumo', '&H00FFA85A'), 'ZIPPY': ('Zippy', '&H0030DCFF'),
          'CORTEX': ('Cortex', '&H0050DC6E'), 'BLOOP': ('Bloop', '&H005050FF'), 'BLUE WORKER': ('Lumo', '&H00FFC890'),
-         'GREEN WORKERS': ('Cortex', '&H0090F0A0'), 'RED WORKER': ('Bloop', '&H008080FF'), 'ORANGE WORKERS': ('Volt', '&H0070C0FF'),
-         'WORKERS': ('Workers', '&H00F0F0F0')}
+         'GREEN WORKER': ('Cortex', '&H0090F0A0'), 'RED WORKER': ('Bloop', '&H008080FF'), 'ORANGE WORKER': ('Volt', '&H0070C0FF'),
+         'YELLOW WORKER': ('Zippy', '&H0080E8FF'), 'EVERYONE': ('Workers', '&H00F0F0F0')}
 
 
 def phrases(text):
