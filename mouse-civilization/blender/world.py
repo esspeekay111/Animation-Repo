@@ -835,20 +835,20 @@ def build(exterior=True):
     # ---------------- earthquake props: dust that the first click kicks up, warning lamps, loose kit that rattles
     import random as _r
     RD = _r.Random(5)
-    dust_m = mat('Dust', (0.62, 0.58, 0.52), rough=0.9, emit=(0.9, 0.85, 0.78), k=0.35)
+    dust_m = mat('Dust', (0.55, 0.52, 0.47), rough=0.95, emit=(0.9, 0.85, 0.78), k=0.12)
     bpy.ops.mesh.primitive_ico_sphere_add(radius=1, subdivisions=1, location=(0, 0, -60))
     mote = bpy.context.object
     mote.name = 'DustMote'
     mote.data.materials.append(dust_m)
     W['dust'] = []
-    spots = [(SW_L[0] - 2.0, SW_L[1], SW_TOP, 3.5, 90), (SW_L[0], SW_L[1] - 5, 0.0, 6.0, 40), (SENSOR[0], SENSOR[1], SENSOR_TOP, 4.0, 25),
-             (MCU[0], MCU[1] - 4, 0.0, 8.0, 35), (LED[0], LED[1], 1.8, 3.0, 15), (TOWER[0], TOWER[1] - 5, 0.0, 6.0, 25)]
+    spots = [(SW_L[0] - 2.0, SW_L[1], SW_TOP, 3.5, 160), (SW_L[0], SW_L[1] - 5, 0.0, 6.0, 70), (SENSOR[0], SENSOR[1], SENSOR_TOP, 4.0, 45),
+             (MCU[0], MCU[1] - 4, 0.0, 8.0, 60), (LED[0], LED[1], 1.8, 3.0, 25), (TOWER[0], TOWER[1] - 5, 0.0, 6.0, 40)]
     for (cx, cy, cz, rad, n) in spots:
         for _ in range(n):
             a, r_ = RD.uniform(0, math.tau), rad * math.sqrt(RD.random())
             o = mote.copy()
             bpy.context.collection.objects.link(o)
-            sc = RD.uniform(0.025, 0.07) * (1.4 if cz == SW_TOP else 1.0)
+            sc = RD.uniform(0.008, 0.022) * (1.3 if cz == SW_TOP else 1.0)   # fine grit, not popcorn
             o.scale = (sc, sc, sc)
             o.location = (0, 0, -60)
             o['base'] = (cx + math.cos(a) * r_, cy + math.sin(a) * r_, cz)

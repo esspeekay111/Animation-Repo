@@ -59,7 +59,7 @@ SHOTS = [
     # 0 · The hook: "What if your computer mouse had a living civilization hidden inside it?"
     dict(id='H1', start=0.0, end=2.9, ext=True, nohand=True, cam=[(0, (-140, -150, 60), (0, 0, 10), 50), (1, (-8, -30, 34), (0, 10, 22), 50)],
          fstop=4.0, focus=(0, 0, 20), note='A real mouse on a desk; the camera drifts in until black plastic fills the frame'),
-    dict(id='H2', start=2.9, end=4.5, cam=[(0, (0, 10.5, 22.8), (0, 10.0, 19.5), 24), (1, (-4, -14, 15), (-4, 0, 1), 18)],
+    dict(id='H2', start=2.9, end=4.5, cam=[(0, (1.5, 4.0, 23.0), (-1.5, -3.0, 4.0), 20), (1, (-4, -14, 15), (-4, 0, 1), 18)],
          fstop=4.0, focus=(-3, -2, 0), note='Through the scroll wheel: a whole city at work is revealed'),
     dict(id='H2b', start=4.5, end=5.4, cam=[(0, (-4.0, 1.8, 10.8), (-11, 10, 7.6), 22), (1, (-4.3, 2.2, 10.6), (-11, 10, 7.6), 23)],
          fstop=2.8, focus='bloop', leaders=['bloop'], note='Bloop supervising the click crew... the sky starts to move'),
