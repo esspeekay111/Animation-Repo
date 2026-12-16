@@ -112,7 +112,7 @@ SHOTS = [
     dict(id='2Z', start=w('n2_led', 'optical', 1), end=S_['d2_yellow_q'] - 0.1,
          cam=[(0, (2.4, -14.5, 4.0), (-3.0, -7.2, 1.4), 24), (1, (1.6, -13.6, 3.6), (-3.0, -7.0, 1.6), 25)], fstop=2.8, focus=(-2.4, -8.4, 1.2),
          note='Zippy\'s district on the real LED: yellow workers inspect the assembly, the meters light up'),
-    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', 1.35, 50, 0.3, 0.45, 40),
+    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', 1.35, 15, 0.3, 0.45, 38),
          fstop=1.4, focus='spk:YELLOW WORKER', note='Yellow worker: "Why does the human keep changing the lighting conditions?!"'),
     dict(id='2Z3', start=S_['d2_zippy_a'] - 0.1, end=SC[3][0],
          cam=[(0, (-3.4, -11.2, 3.0), (-4.8, -7.4, 2.6), 35), (1, (-3.6, -10.6, 2.95), (-4.8, -7.4, 2.6), 37)],
@@ -153,7 +153,7 @@ SHOTS = [
     dict(id='4X', start=I.RIGHT_AT + 0.55, end=S_['d4_green_q'] - 0.1,
          cam=[(0, (-18.6, -9.8, 6.7), (-19.3, -4.4, 6.5), 30), (1, (-18.7, -9.4, 6.7), (-19.3, -4.4, 6.5), 31)], fstop=2.8, focus=(-19.3, -4.5, 6.5),
          note='"...the direction and distance the mouse has moved": X flips from -14 to +12'),
-    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', 1.6, -55, 0.9, 0.45, 38),
+    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', 1.5, 15, 0.8, 0.45, 36),
          fstop=1.4, focus='spk:GREEN WORKER', note='Green worker: "Can we calculate why the human keeps moving this thing in circles?"'),
     dict(id='4C', start=S_['d4_cortex_a'] - 0.1, end=SC[5][0],
          cam=[(0, (-17.1, -10.8, 5.5), (-18, -8, 5.3), 35), (1, (-17.15, -10.4, 5.5), (-18, -8, 5.3), 37)],
@@ -604,7 +604,7 @@ def camera(cam, t, shot, cast):
         name, dist, side, height, look_z, lens = shot['spk']
         w_ = speaker_worker(name)
         p = Vector(w_['root'].location) if w_.get('pos') is None else Vector((w_['pos'][0], w_['pos'][1], w_['z']))
-        lx, ly, _ = crowd.LISTENER[name]
+        lx, ly = crowd.talk_target(w_)
         a = math.atan2(ly - p.y, lx - p.x) + math.radians(side)
         d = Vector((math.cos(a), math.sin(a), 0.0))
         loc = p + d * (dist - 0.12 * u) + Vector((0, 0, height))

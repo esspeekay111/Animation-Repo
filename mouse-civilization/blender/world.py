@@ -571,7 +571,7 @@ def build(exterior=True):
         cyl(0.07, 1.8, (lx + math.cos(a) * 2.45, ly + math.sin(a) * 2.45, 0.9), M['scaffold'], verts=8)
     W['mirrors'] = []
     mirror = mat('Mirror', (0.95, 0.95, 0.95), metal=1, rough=0.04)
-    for k, a in enumerate((0.0, 3.4, 4.2, 5.4)):
+    for k, a in enumerate((0.0, 3.4, 4.2, 4.75)):   # (the 4th clear of the illumination console)
         px, py = lx + math.cos(a) * 4.5, ly + math.sin(a) * 4.5
         cyl(0.07, 1.4, (px, py, 0.7), M['scaffold'], verts=8)
         m = box((1.6, 0.06, 1.2), (px, py, 1.9), mirror, bevel=0.03, name=f'Mirror{k}')

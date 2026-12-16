@@ -206,6 +206,12 @@ LISTENER = {'YELLOW WORKER': (Wd.LED[0] + 0.3, Wd.LED[1] - 2.1, 1.8), 'BLUE WORK
             'RED WORKER': (Wd.SW_L[0] + 1.6, Wd.SW_L[1] - 1.8, Wd.SW_TOP)}
 
 
+def talk_target(w):
+    """the point a featured worker turns to while speaking: their leader, or open floor where the leader
+    is out of a camera's reach (talk_to)."""
+    return w.get('talk_to') or LISTENER[w['featured']][:2]
+
+
 # where each click thumps the board: the left switch's plunger
 SWITCH_POS = (Wd.SW_L[0] - 2.0, Wd.SW_L[1])
 
@@ -512,10 +518,11 @@ def layout(W):
         add('illum', (x - dx / n * 0.9, y - dy / n * 0.9), 0.0, (x, y), 'point')   # checking the reflector panels
     cx, cy = lx + 3.2, ly - 3.0
     a = math.radians(30)
-    for u in (-0.45, 0.45):    # at the illumination console, watching the meter
-        add('illum', (cx + u * math.cos(a) + 0.95 * math.sin(a), cy + u * math.sin(a) - 0.95 * math.cos(a)), 0.0, (cx, cy), 'type',
-            **({'featured': 'YELLOW WORKER'} if u < 0 else {}))
     loop_l = [(x, ly + (y - ly) * 0.65) for x, y in ring(lx, ly, 5.0, 10)]
+    u = -0.45   # at the illumination console, watching the meter (the featured yellow worker)
+    add('illum', (cx + u * math.cos(a) + 0.95 * math.sin(a), cy + u * math.sin(a) - 0.95 * math.cos(a)), 0.0, (cx, cy), 'type',
+        featured='YELLOW WORKER', talk_to=(cx - 1.9, cy - 3.0))
+    add('illum', None, 0.0, None, 'walk', path=loop_l, s0=3.2, speed=0.9)   # (the console's second operator now patrols)
     for k in range(6):
         add('illum', None, 0.0, None, 'walk', path=loop_l, s0=k * 6.5, speed=0.9)
     # --- Processing (44): two at every desk, walkers on the ground floor, watchers, result runners
@@ -564,7 +571,8 @@ def layout(W):
     lx_, ly_, _ = LISTENER['BLUE WORKER']
     nearest([c for c in L if c['dept'] == 'sensor' and c['pos'] and c['z'] == Wd.SENSOR_TOP], lx_, ly_)['featured'] = 'BLUE WORKER'
     lx_, ly_, _ = LISTENER['GREEN WORKER']
-    nearest([c for c in L if c['dept'] == 'proc' and c['pos'] and c['z'] == 3.0], lx_, ly_)['featured'] = 'GREEN WORKER'
+    g = nearest([c for c in L if c['dept'] == 'proc' and c['pos'] and c['z'] == 3.0], lx_, ly_)
+    g['featured'], g['talk_to'] = 'GREEN WORKER', (g['pos'][0], g['pos'][1] - 3.0)   # turns from the desk to ask it out over the floor
     lx_, ly_, _ = LISTENER['ORANGE WORKER']
     nearest([c for c in L if c['dept'] == 'comms' and c['pos'] and c['z'] == 2.52], lx_, ly_)['featured'] = 'ORANGE WORKER'
     return L
@@ -653,7 +661,7 @@ class Crowd:
                 if spk and down < 0.3 and not (w['featured'] == 'RED WORKER' and t >= B.START['d7_red_quit'] - 0.05):
                     line = spk[0]
                     k = smooth((t - B.START[line] + 0.35) / 0.25) * (1 - smooth((t - B.END[line] - 0.15) / 0.25))
-                    lx_, ly_, lz_ = LISTENER[w['featured']]
+                    lx_, ly_ = talk_target(w)
                     if line != 'h_worker_sky':    # the whole body turns to the leader being addressed
                         hz = heading_to(lx_ - r.location.x, ly_ - r.location.y)
                         cz = r.rotation_euler.z
