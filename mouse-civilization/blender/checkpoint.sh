@@ -4,7 +4,7 @@
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$HERE/segments"
-/usr/local/bin/ffmpeg -hide_banner -loglevel error -y -framerate 24 -start_number "$2" -i "$HERE/render/frames/%05d.png" \
+/usr/local/bin/ffmpeg -hide_banner -loglevel error -y -framerate 30 -start_number "$2" -i "$HERE/render/frames/%05d.png" \
   -frames:v $(( $3 - $2 )) -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p "$HERE/segments/$1.mp4"
 cd "$HERE" && git add "segments/$1.mp4" && git commit -q -m "Mouse civilization: rendered shot $1
 

@@ -992,7 +992,7 @@ def render_settings(samples=16, pct=100, w=720, h=1280, exposure=0.0):
     sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = pct
-    sc.render.fps = 24
+    sc.render.fps = 30
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = exposure
