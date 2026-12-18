@@ -1,112 +1,104 @@
 # What If Living Organisms Existed Inside a Computer Mouse?
-## 60-second version · draft 4 for approval
+## 60-second version · narrator only · draft 5 for approval
 
-9:16, 1080×1920, 30 fps · about **60 s** · 30 shots · storyboard: `storyboard_60s/storyboard_60s_1.jpg` and `_2.jpg`
+9:16, 1080×1920, 30 fps · about **56 s** · 30 shots · storyboard: `storyboard_60s/storyboard_60s_1.jpg` and `_2.jpg`
 
-**What stays:** the hook, all five technical steps (LED → sensor → processing → click → USB to the computer), and the gaming finale. The format stays too: the narrator explains each step and the real part is shown, then we drop into the department for one joke.
+**Narrator only.** All character dialogue is removed, along with the scenes that existed only for it: the leaders' and workers' lines, the talking close-ups and the jokes. Every step keeps its main content: the narrator explains while the real part is shown, then a short, silent shot of the workers doing that job. Those shots illustrate the opening line about a hidden civilization. There is no speech in the film except the narrator.
 
-**What is cut to fit 60 s:**
-- The narration is shorter, but keeps every fact.
-- Each step's joke is now one punchline from its leader instead of a question and answer.
-- The yellow, blue, green and orange workers no longer speak, so the speaking cast drops from 11 voices to 7.
-- The little red worker's "Another click incoming!" is cut.
-- Shots that repeated information are cut: the underglow, the wide department views, the second controller shot and the outside finger shot.
+**Narration:** the full 7 lines, exactly as approved. These are the lines you already recorded in Tamil (46 s), so that recording fits this version without re-recording. Subtitles are in English.
 
-Timings are estimates. Once the voices are recorded the film re-times itself to their real lengths, so the total may move by a second or two either way.
+**Timing:** this plan is timed to the Tamil recording's length, about 56 s in total. Where each Tamil line starts and ends is estimated here. When the recording is fitted, every shot moves to its line's real timing. The hand's moves and the click land on the matching Tamil words once we know where those words fall.
+
+**Sound:** the narrator over the cinematic electronic score, with real mouse sounds and the departments' machines underneath. The music dips under every line.
+
 
 ---
 
-## Cast: 7 voices
 
-| Role | Lines | Voice |
-|---|---|---|
-| **Narrator** | 7 | Warm, confident documentary presenter |
-| **Volt** (orange leader, the boss) | 4 | Medium-low, bossy foreman; exhausted at the end |
-| **Bloop** (red, Click) | 2 | Medium-high, nervous, dramatic |
-| **Little red worker** | 2 | Small, panicky |
-| **Zippy** (yellow, LED) | 1 | Energetic, cheerful, sarcastic |
-| **Lumo** (blue, Sensor) | 1 | Calm, dry, technical |
-| **Cortex** (green, Processing) | 1 | Deep-medium, serious, impatient |
-| **Everyone** | "NOOOOO!" | All six character voices layered |
+### 1 · The hook (0:00.0–0:07.2)
 
----
+**Narration:** What if your computer mouse had an entire living civilization hidden inside it?
 
-## The script
-
-### 1 · The hook (0:00–0:09.6)
-| # | Time | Picture | Sound |
+| # | Time | Picture | Narration |
 |---|---|---|---|
-| 1 | 0:00.0 | A real mouse on a desk; the camera pushes in | **NARRATOR:** What if your mouse had a whole living civilization inside it? |
-| 2 | 0:01.9 | Through the plastic: a city of tiny workers, the LED glowing | *(narration continues)* |
-| 3 | 0:03.9 | The finger clicks: the whole city shakes | Huge CLICK, rumble |
-| 4 | 0:04.6 | Bloop braces under the button | **BLOOP:** INCOMING CLICK! HOLD ON! |
-| 5 | 0:06.2 | The little red worker, knocked flat | **LITTLE RED WORKER:** WHY IS THE SKY FALLING?! |
-| 6 | 0:07.5 | Volt, unimpressed | **VOLT:** IT'S JUST THE HUMAN! BACK TO WORK! |
+| 1 | 0:00.0 | A real mouse on a desk; the camera pushes in | What if your computer mouse had |
+| 2 | 0:02.1 | Through the plastic: a hidden city of tiny workers, busy at every part | an entire living civilization hidden inside it? |
+| 3 | 0:05.6 | A finger clicks: the whole city shakes | *(music and sound)* |
 
-### 2 · Step 1: the LED (0:09.6–0:16.4)
-| # | Time | Picture | Sound |
-|---|---|---|---|
-| 7 | 0:09.6 | The hand glides the mouse | **NARRATOR:** When you move your mouse, |
-| 8 | 0:11.4 | Cutaway: the LED fires down the clear light pipe onto the desk | a tiny LED lights up the surface below. |
-| 9 | 0:13.9 | Zippy on the LED | **ZIPPY:** Lights on AGAIN?! We don't get weekends! |
+### 2 · Step 1: the LED lights the surface (0:07.2–0:15.5)
 
-### 3 · Step 2: the sensor (0:16.4–0:24.6)
-| # | Time | Picture | Sound |
-|---|---|---|---|
-| 10 | 0:16.4 | Light rises through the lens into the sensor | **NARRATOR:** Reflected light passes through a lens to an image sensor, |
-| 11 | 0:19.4 | The sensor's pixel grid shows the desk, image after image | which captures image after image. |
-| 12 | 0:22.0 | Lumo at the sensor screens | **LUMO:** The floor keeps changing! Sit STILL, human! |
+**Narration:** When you move a modern optical mouse, the process starts underneath it. A tiny LED illuminates the surface below, allowing the optical sensor to capture details of the surface.
 
-### 4 · Step 3: processing (0:24.6–0:32.6)
-| # | Time | Picture | Sound |
+| # | Time | Picture | Narration |
 |---|---|---|---|
-| 13 | 0:24.6 | Cortex's wall: previous and new image side by side | **NARRATOR:** A processor compares the images |
-| 14 | 0:27.0 | Outside: the hand moves the mouse left on "direction", right on "distance" | to calculate the direction and distance |
-| 15 | 0:28.8 | The readout: X +12 Y −1 | you moved. |
-| 16 | 0:30.1 | Cortex; outside, the hand starts circling, and the readout spins | **CORTEX:** Circles again? Above our pay grade! |
+| 4 | 0:07.2 | The hand glides the mouse across the desk | When you move a modern optical mouse, |
+| 5 | 0:08.7 | Underneath: a red glow on the desk | the process starts underneath it. |
+| 6 | 0:10.1 | Cutaway: the LED fires down the clear light pipe | A tiny LED illuminates the surface below, |
+| 7 | 0:11.9 | Low, raking light picks out the wood grain | allowing the optical sensor to capture details |
+| 8 | 0:13.8 | Inside: the illumination team watches the LED meter climb | of the surface. |
 
-### 5 · Step 4: the click (0:32.6–0:39.1)
-| # | Time | Picture | Sound |
-|---|---|---|---|
-| 17 | 0:32.6 | Cutaway: the finger presses, the button pivots down | **NARRATOR:** When you press a button, |
-| 18 | 0:34.8 | Slow motion: the button pushes the microswitch, which snaps shut on "microswitch" | it pushes a tiny microswitch, registering a click. |
-| 19 | 0:37.6 | Bloop... then CLICK | **BLOOP:** WHAT?! AGAIN?! |
+### 3 · Step 2: the sensor captures images (0:15.5–0:22.4)
 
-### 6 · Step 5: USB to the computer (0:39.1–0:47.3)
-| # | Time | Picture | Sound |
-|---|---|---|---|
-| 20 | 0:39.1 | The USB controller chip; pulses arrive from the sensor and the switch | **NARRATOR:** Finally, a controller sends the movement and clicks |
-| 21 | 0:41.3 | Pulses race along the real cable | through USB |
-| 22 | 0:42.9 | The screen: the cursor glides to "Projects" and clicks | to your computer. |
-| 23 | 0:44.3 | Volt on the comms tower, the beacon flashing | **VOLT:** Transmission complete! Another happy human! |
+**Narration:** Next, reflected light passes through the optical system to a tiny image sensor. The sensor captures successive images of the surface beneath the mouse.
 
-### 7 · The final chaos (0:47.3–1:00)
-| # | Time | Picture | Sound |
+| # | Time | Picture | Narration |
 |---|---|---|---|
-| 24 | 0:47.3 | Fast montage: screens, meters, the X/Y wall | **NARRATOR:** All of this happens in milliseconds. |
-| 25 | 0:49.6 | Outside: the hand whips the mouse round, clicking fast | But when the human starts gaming... |
-| 26 | 0:52.0 | Volt, shouting over the chaos | **VOLT:** EVERYBODY KEEP WORKING! |
-| 27 | 0:53.8 | The little red worker slams both fists and stomps off | **LITTLE RED WORKER:** I QUIT! |
-| 28 | 0:54.5 | Bloop reaches out after the quitter | **EVERYONE:** NOOOOO! |
-| 29 | 0:55.6 | The game: the crosshair whips around | Arcade zaps |
-| 30 | 0:56.6 | Volt turns to the camera, exhausted... one last funny click | **VOLT:** And he still thinks this mouse costs too much! |
+| 9 | 0:15.5 | Reflected light rises through the lens | Next, reflected light passes through the optical system |
+| 10 | 0:17.7 | ...into the sensor chip | to a tiny image sensor. |
+| 11 | 0:18.6 | The sensor's pixel grid: the desk, image after image | The sensor captures successive images |
+| 12 | 0:20.1 | Inside: the sensor team watches each new image arrive | of the surface beneath the mouse. |
+
+### 4 · Step 3: the mouse calculates movement (0:22.4–0:29.9)
+
+**Narration:** The mouse's processing circuitry compares these consecutive images. By tracking how the surface patterns shift, it calculates the direction and distance the mouse has moved.
+
+| # | Time | Picture | Narration |
+|---|---|---|---|
+| 13 | 0:22.4 | The processing wall: previous and new image side by side | The mouse's processing circuitry compares these consecutive images. |
+| 14 | 0:25.0 | The processing floor at full stretch | By tracking how the surface patterns shift, |
+| 15 | 0:26.6 | Outside: the hand moves the mouse left on "direction", right on "distance" | it calculates the direction and distance |
+| 16 | 0:28.2 | The readout flips: X +12  Y -1 | the mouse has moved. |
+
+### 5 · Step 4: the click (0:29.9–0:37.0)
+
+**Narration:** But movement isn't the only thing a mouse detects. When you press a mouse button, its physical mechanism activates a tiny microswitch, registering a click.
+
+| # | Time | Picture | Narration |
+|---|---|---|---|
+| 17 | 0:29.9 | A finger rests on the button | But movement isn't the only thing a mouse detects. |
+| 18 | 0:31.9 | Cutaway: the finger presses, the button pivots down | When you press a mouse button, its physical mechanism |
+| 19 | 0:34.1 | Slow motion: the button pushes the microswitch; it snaps shut | activates a tiny microswitch, |
+| 20 | 0:35.2 | Inside: the click department lights up | registering a click. |
+
+### 6 · Step 5: to the computer (0:37.0–0:45.9)
+
+**Narration:** Finally, the mouse controller processes the movement and button information and sends it to your computer through the USB connection. That's how your cursor moves and your clicks are registered on the screen.
+
+| # | Time | Picture | Narration |
+|---|---|---|---|
+| 21 | 0:37.0 | The USB controller chip; pulses arrive from sensor and switch | Finally, the mouse controller processes the movement and button information |
+| 22 | 0:39.9 | The communications team watches the reports go out | and sends it to your computer |
+| 23 | 0:41.0 | Pulses race along the real cable | through the USB connection. |
+| 24 | 0:42.1 | The screen: the cursor glides to "Projects" and clicks | That's how your cursor moves and your clicks are registered on the screen. |
+
+### 7 · The finale (0:45.9–0:55.8)
+
+**Narration:** And all of this happens incredibly quickly, every time you use your mouse. But things get a little crazy when the human starts gaming!
+
+| # | Time | Picture | Narration |
+|---|---|---|---|
+| 25 | 0:45.9 | Fast montage: the sensor screens... | And all of this happens incredibly quickly, |
+| 26 | 0:47.6 | ...the processing wall... | every time you use your mouse. |
+| 27 | 0:48.8 | Outside: the hand whips the mouse round, clicking fast | But things get a little crazy when the human starts gaming! |
+| 28 | 0:51.0 | Inside: chaos, the whole city scrambles | *(music and sound)* |
+| 29 | 0:52.4 | The game: the crosshair whips around | *(music and sound)* |
+| 30 | 0:53.6 | The hand stops... one last funny click. Cut to black | *(music and sound)* |
 
 ---
 
 ## Accuracy notes
-- The LED lights the surface. The sensor captures successive images; nobody operates a camera, and there is no shutter.
-- The processor compares consecutive images to work out direction and distance.
+- The LED illuminates the surface. The sensor captures successive images; nobody operates a camera, and there is no shutter.
+- The processing circuitry compares consecutive images to work out direction and distance.
 - The finger presses the button, and the button pushes the microswitch. The workers never press it.
-- The controller sends the movement and button data over USB. Data travels only as glowing pulses; nobody carries it.
-- "Milliseconds" is accurate: a mouse reports to the computer hundreds to a thousand times a second.
+- The controller sends the movement and button information over USB. Data travels only as glowing pulses; nobody carries it.
 
-## Narration for recording (all 7 lines)
-1. What if your mouse had a whole living civilization inside it?
-2. When you move your mouse, a tiny LED lights up the surface below.
-3. Reflected light passes through a lens to an image sensor, which captures image after image.
-4. A processor compares the images to calculate the direction and distance you moved.
-5. When you press a button, it pushes a tiny microswitch, registering a click.
-6. Finally, a controller sends the movement and clicks through USB to your computer.
-7. All of this happens in milliseconds. But when the human starts gaming...
-
-The Tamil narration already recorded follows the longer draft-3 text (46 s), so it doesn't match these lines. For this version the narrator needs these 7 new lines recorded. Separate files are easiest, or one file with a 2-second pause between lines.
