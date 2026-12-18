@@ -237,8 +237,8 @@ riser(Q - 1.8, Q - 0.02, 0.1)
 boom(Q, 0.9)
 stab(Q, ['D3', 'A3', 'D4'], 0.35)
 bwomp(I.RELEASE + 0.05, 0.22, 260, 60, 0.55)                 # the worker goes down
-for wd, n in (('just', 'D3'), ('back', 'D3'), ('work', 'A2')):  # Volt: "IT'S JUST THE HUMAN! GET BACK TO WORK!"
-    stab(W('h_volt_human', wd), [n, up(n)], 0.16)
+for t0, n in ((I.WAKE_AT, 'D3'), (I.WAKE_AT + 0.25, 'A2')):     # the city picks itself up
+    stab(t0, [n, up(n)], 0.1)
 riser(SC[2][0] - 0.7, SC[2][0], 0.06)
 
 # step 1: the LED (curious groove, light under the narrator)
@@ -249,19 +249,16 @@ for k in range(6):                                          # the hand starts gl
     pluck(I.MOVE_START + k * 0.08, ['D5', 'F5', 'A5', 'D6', 'F6', 'A6'][k], 0.07, 4000, 0.3)
 c2 = W('n2_led', 'a', 1)
 pad(c2, c2 + 2.4, ['A4', 'D5', 'F5'], 0.04, 4000, att=0.4)    # the LED fires in the cutaway
-button(EN['d2_zippy_a'] + 0.05)
 # step 2: the sensor
 groove(SC[3][0], SC[4][0] - 0.3, level=0.48, prog=['Dm', 'Gm', 'Bb', 'A'])
 for k in range(10):                                          # the pixel grid: a run of glassy notes
     pluck(W('n3_sensor', 'the', 1) + 0.15 + k * 0.2, ['D6', 'A6', 'F6', 'C7', 'A6'][k % 5], 0.045, 7000, 0.25, pan=0.4 if k % 2 else -0.4)
-button(EN['d3_lumo_a'] + 0.05)
 # step 3: processing
 groove(SC[4][0], SC[5][0] - 0.3, level=0.52)
 for t0, n in ((I.LEFT_AT + 0.1, 'C6'), (I.RIGHT_AT + 0.1, 'F6')):   # X flips
     pluck(t0, n, 0.09, 5000, 0.2)
     pluck(t0 + 0.09, up(n, -1), 0.09, 5000, 0.2)
-button(EN['d4_cortex_a'] + 0.05)
-# step 4: the click (tension as the button creeps down, the snap, panic, "AGAIN?!")
+# step 4: the click (tension as the button creeps down, the snap, then the click department's alarm)
 t = SC[5][0]
 while t < I.SLOW_PRESS:
     bass(t, 'D2', B * 0.9, 0.12, 400)
@@ -272,25 +269,22 @@ riser(I.SLOW_PRESS, I.CLICK_1 - 0.02, 0.07)
 stab(I.CLICK_1, ['D3', 'F3', 'A3', 'D4'], 0.4)
 boom(I.CLICK_1, 0.45)
 t = I.CLICK_1 + 0.3
-while t < I.CLICK_2 - 0.1:
+while t < SC[6][0] - 0.3:
     bass(t, ['D2', 'F2', 'E2', 'C#2'][int((t - I.CLICK_1) / (B / 2)) % 4], B / 2 * 0.8, 0.16)
     hat(t, 0.045)
     t += B / 2
-stab(I.CLICK_2, ['D4', 'F4', 'A4'], 0.28)
-boom(I.CLICK_2, 0.3)
 # step 5: to the computer (driving)
 groove(SC[6][0], SC[7][0] - 0.2, level=0.62, snare_on=True, hats=2)
 pluck(I.CLICK_3 + 0.03, 'A6', 0.1, 6000, 0.4)
-clap(ST['d6_orange_ok'] - 0.3, 0.2)
-stab(ST['d6_orange_ok'] - 0.3, ['F4', 'A4', 'C5'], 0.1)
-button(EN['d6_volt_sat'] + 0.05)
+clap(W('n6_usb', 'sends'), 0.15)                              # the report goes out
+stab(W('n6_usb', 'sends'), ['F4', 'A4', 'C5'], 0.08)
 # the chaos: montage builds, then double-time when the gaming starts
 groove(SC[7][0], I.SHAKE_START, level=0.68, snare_on=True, hats=2)
 riser(I.SHAKE_START - 2.5, I.SHAKE_START, 0.07)
 groove(I.SHAKE_START, I.STOP, level=0.85, snare_on=True, double=True, prog=['Dm', 'Bb', 'Gm', 'A'])
 for c in I.RAPID_CLICKS:   # stutter on every rapid click
     stab(c, ['D4', 'A4'], 0.1)
-stab(ST['d7_all_no'], ['D3', 'F3', 'A3', 'D4'], 0.3)          # "NOOOOO!"
+stab(EN['n7_gaming'] + 0.15, ['D3', 'F3', 'A3', 'D4'], 0.3)   # inside: chaos
 t, k = I.GAME_SCREEN, 0
 while t < I.STOP:                                             # the game: an arcade arpeggio
     pluck(t, ['D6', 'F6', 'A6', 'D7'][k % 4], 0.07, 8000, 0.08, pan=0.3 if k % 2 else -0.3, sq=True)
@@ -305,7 +299,7 @@ pos = np.clip(np.cumsum(np.linspace(1.0, 0.0, n)), 0, n - 1)
 mix[i0:i1] = np.stack([np.interp(pos, np.arange(n), seg[:, 0]), np.interp(pos, np.arange(n), seg[:, 1])], 1) * np.linspace(1, 0.3, n)[:, None]
 mix[i1:] = 0.0
 L, R = mix[:, 0].copy(), mix[:, 1].copy()
-# near silence for Volt; a tiny button on the last click
+# near silence; a tiny button on the last click
 pad(I.STOP + 0.7, I.FINAL_CLICK + 0.3, ['D3', 'A3'], 0.035, 700, att=1.2)
 for t0, n in ((I.FINAL_CLICK + 0.12, 'F4'), (I.FINAL_CLICK + 0.19, 'C5'), (I.FINAL_CLICK + 0.27, 'F5')):
     pluck(t0, n, 0.09, 3500, 0.9)

@@ -206,6 +206,9 @@ LISTENER = {'YELLOW WORKER': (Wd.LED[0] + 0.3, Wd.LED[1] - 2.1, 1.8), 'BLUE WORK
             'RED WORKER': (Wd.SW_L[0] + 1.6, Wd.SW_L[1] - 1.8, Wd.SW_TOP)}
 
 
+QUIT_AT = B.START.get('d7_red_quit')   # "I QUIT!" (draft 3 only; the narrator-only cut has no dialogue)
+
+
 def talk_target(w):
     """the point a featured worker turns to while speaking: their leader, or open floor where the leader
     is out of a camera's reach (talk_to)."""
@@ -425,7 +428,7 @@ def b_walk(J, t, seed, w):
 
 def quit_walk(w, J, r, t):
     """"I QUIT!": slams both fists down, turns his back on the switch and stomps off along the roof."""
-    t0 = B.START['d7_red_quit'] - 0.05
+    t0 = QUIT_AT - 0.05
     x0, y0 = w['pos']
     path = [(x0, y0), (x0 + 1.2, y0 - 0.9), (Wd.SW_L[0] + 6.0, Wd.SW_L[1] - 1.2), (Wd.SW_L[0] + 9.0, Wd.SW_L[1] - 1.2)]
     u = t - t0
@@ -652,13 +655,13 @@ class Crowd:
                 b_brace(J, t, w['seed'], w)
                 arms(J, (D(-95), D(-55), 0), (D(-95), D(55), 0), (-0.4, 0, 0), (-0.4, 0, 0))   # arms out, grabbing on
                 blend_to(J, snap, min(1.0, qk * 1.6))
-            if w.get('featured') and t >= B.START['d7_red_quit'] - 0.05:
+            if w.get('featured') and QUIT_AT is not None and t >= QUIT_AT - 0.05:
                 quit_walk(w, J, r, t)
             if w.get('talk') is not None:
                 e = Wd_env(w['featured'], t)
                 w['talk'].scale = (1.15, 0.4, 0.05 + 0.95 * e)
                 spk = [i for i, sp in B.SPEAKER.items() if sp == w['featured'] and B.START[i] - 0.35 <= t < B.END[i] + 0.4]
-                if spk and down < 0.3 and not (w['featured'] == 'RED WORKER' and t >= B.START['d7_red_quit'] - 0.05):
+                if spk and down < 0.3 and not (w['featured'] == 'RED WORKER' and QUIT_AT is not None and t >= QUIT_AT - 0.05):
                     line = spk[0]
                     k = smooth((t - B.START[line] + 0.35) / 0.25) * (1 - smooth((t - B.END[line] - 0.15) / 0.25))
                     lx_, ly_ = talk_target(w)
@@ -677,7 +680,7 @@ class Crowd:
                         J['elbow-1'].rotation_euler = (D(-60) * k, 0, 0)
             # every click thumps through the board: a hop, antennae up, heads snap toward the switch
             hop, alert = shake_at(r.location.x, r.location.y, t, w.get('on_switch', False))
-            base_z = w.get('quit_z', w['z']) if (w.get('featured') and t >= B.START['d7_red_quit'] + 0.4) else w['z']
+            base_z = w.get('quit_z', w['z']) if (w.get('featured') and QUIT_AT is not None and t >= QUIT_AT + 0.4) else w['z']
             r.location.z = (base_z if static else r.location.z) + hop + 0.1 * down
             turn_head_to(J, r, SWITCH_POS[0], SWITCH_POS[1], 0.8 * alert if dept != 'click' or not w.get('on_switch') else 0.0)
             antennae(J, t, w['seed'], 1.0 + 1.5 * pr, alert, min(1.0, w.get('v', 0.0) / 3.0) if not static else 0.0)

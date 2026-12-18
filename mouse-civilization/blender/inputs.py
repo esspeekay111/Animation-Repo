@@ -20,19 +20,18 @@ EV = B.EV
 QUAKE = EV['QUAKE']               # the hook: the first click is an earthquake for the creatures; held down...
 RELEASE = EV['RELEASE']           # ...until it is let go: the switch springs back, a smaller aftershock
 HAND_LANDS = QUAKE - 0.4
-WAKE_AT = B.word_t('h_volt_human', 'back')            # "GET BACK TO WORK!": everyone scrambles to their posts
+WAKE_AT = RELEASE + 0.5                               # the city picks itself up and gets back to work
 MOVE_START = B.word_t('n2_led', 'move')               # the hand starts gliding the mouse on "move"
 LED_ON = MOVE_START + 0.05                            # the LED wakes from its power-saving dim the instant it moves
 LEFT_AT = B.word_t('n4_proc', 'direction')            # "...the direction" -> the hand jinks left
 RIGHT_AT = B.word_t('n4_proc', 'distance')            # "...and distance" -> and right
-CIRCLE_AT = B.word_t('d4_green_q', 'moving')          # "...keeps moving this thing in circles?"
-HAND_REST = B.END['d4_cortex_a'] + 0.3                # scene 5: the hand stops to click
-CLICK_1 = B.word_t('n5_click', 'microswitch', frac=0.6)   # the switch snaps as the narrator says it
+HAND_REST = B.END['n4_proc'] + 0.4                    # step 4: the hand stops to click
+CLICK_1 = B.word_t('n5_click', 'microswitch', frac=0.6)   # the switch snaps as the narrator reaches it
 SLOW_PRESS = B.word_t('n5_click', 'mechanism')             # ...after the button creeps down
-CLICK_2 = B.END['d5_bloop_again'] + 0.12              # "WHAT?! AGAIN?!" ... CLICK
-MOVE_2 = B.word_t('n6_usb', 'processes')              # scene 6: moving again
+CLICK_2 = None                                         # (draft 3's second click, "WHAT?! AGAIN?!", is gone)
+MOVE_2 = B.word_t('n6_usb', 'processes')              # step 5: moving again
 CLICK_3 = B.word_t('n6_usb', 'clicks', frac=0.5)      # "...your clicks are registered": the click on screen
-SHAKE_START = B.word_t('n7_gaming', 'gaming')         # gaming: frantic circles
+SHAKE_START = B.sentence_t('n7_gaming', 1, 0.3)       # "But things get a little crazy...": frantic circles
 STOP = EV['STOP']                                     # ...then the hand stops dead
 FINAL_CLICK = EV['END']                               # one last tiny click
 GAME_SCREEN = EV['GAME_SCREEN']
@@ -52,26 +51,26 @@ def _bursts(t0, t1):
 
 
 RAPID_CLICKS = _bursts(SHAKE_START + 0.6, STOP - 0.25)
-CLICKS = [QUAKE, RELEASE, CLICK_1, CLICK_2, CLICK_3] + RAPID_CLICKS + [FINAL_CLICK]
+CLICKS = [QUAKE, RELEASE, CLICK_1, CLICK_3] + RAPID_CLICKS + [FINAL_CLICK]
 THUMP = {QUAKE: 3.0, RELEASE: 1.4}  # how hard each click hits the city (1 = an ordinary click)
 
 # normalized hand speed: 0 = still, ~0.3 slow glide, ~0.5 steady work, 1 = frantic circles
 _n3, _n4 = B.START['n3_sensor'], B.START['n4_proc']
 SPEED_KEYS = [
-    (0.0, 0.0), (MOVE_START, 0.0), (MOVE_START + 0.35, 0.42), (B.END['n2_led'], 0.45), (B.END['d2_zippy_a'], 0.36),
-    (_n3, 0.24), (B.END['n3_sensor'], 0.3), (B.END['d3_lumo_a'], 0.28),
+    (0.0, 0.0), (MOVE_START, 0.0), (MOVE_START + 0.35, 0.42), (B.END['n2_led'], 0.45), (_n3 - 0.5, 0.36),
+    (_n3, 0.24), (B.END['n3_sensor'], 0.3),
     (_n4, 0.3), (LEFT_AT - 0.2, 0.3), (LEFT_AT + 0.1, 0.62), (RIGHT_AT - 0.25, 0.6), (RIGHT_AT, 0.2), (RIGHT_AT + 0.2, 0.62),
-    (B.END['n4_proc'], 0.4), (CIRCLE_AT, 0.45), (B.END['d4_cortex_a'], 0.4), (HAND_REST, 0.0),
+    (B.END['n4_proc'], 0.4), (HAND_REST, 0.0),
     (MOVE_2, 0.0), (MOVE_2 + 0.3, 0.42), (CLICK_3 - 0.35, 0.4), (CLICK_3 - 0.1, 0.0), (CLICK_3 + 0.3, 0.0),
-    (CLICK_3 + 0.6, 0.32), (B.END['d6_volt_sat'], 0.3),
+    (CLICK_3 + 0.6, 0.32), (B.END['n6_usb'] + 0.6, 0.3),
     (B.START['n7_gaming'], 0.45), (SHAKE_START, 0.5), (SHAKE_START + 0.45, 1.0), (STOP, 1.0), (STOP + 0.12, 0.0),
     (DURATION + 1, 0.0),
 ]
 # direction of travel on the desk (radians, 0 = +x): drifts, jinks left then right on the narrator's words,
-# lazy circles while the green worker complains, then fast circles in the gaming frenzy
+# then fast circles in the gaming frenzy
 DIR_KEYS = [(0.0, 0.25), (_n3, 0.35), (LEFT_AT - 0.15, 0.35), (LEFT_AT, math.pi), (RIGHT_AT - 0.1, math.pi),
-            (RIGHT_AT + 0.05, 0.0), (CIRCLE_AT - 0.3, 0.0), (MOVE_2, 0.6), (CLICK_3, 0.9), (DURATION + 1, 0.9)]
-CIRCLES = [(CIRCLE_AT, HAND_REST, 0.75), (SHAKE_START, STOP, 2.3)]   # (start, end, turns per second)
+            (RIGHT_AT + 0.05, 0.0), (MOVE_2, 0.6), (CLICK_3, 0.9), (DURATION + 1, 0.9)]
+CIRCLES = [(SHAKE_START, STOP, 2.3)]   # (start, end, turns per second)
 SHAKE_HZ = 2.3
 MM_PER_S = 260.0                  # desk travel at speed 1 (mm/s, world units are mm)
 

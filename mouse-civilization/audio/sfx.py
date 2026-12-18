@@ -140,7 +140,7 @@ add(buf, click(0.9, 1.0), I.RELEASE, 0.45, 0)
 add(buf, clack(0.6, 1.0), I.RELEASE + 0.01, 0.35, 0)
 add(buf, thump(1.0, 55), I.RELEASE, 0.45, 0)
 add(buf, lp(thump(1.0, 200), 1500), I.RELEASE + 0.08, 0.12, -0.2)
-# "GET BACK TO WORK!": the whole city scrambles back to its stations
+# the city picks itself up and scrambles back to its stations
 for k in range(40):
     x = I.WAKE_AT + rng.uniform(0.1, 1.4)
     add(buf, step(1.0), x, 0.03 + 0.02 * rng.random(), rng.uniform(-0.9, 0.9))
@@ -226,7 +226,8 @@ for r in I.report_times():
         add(buf, quindar(1.0, 2100)[: int(0.05 * SR)], r, 0.02, 0.2)
     elif k in ('cut', 'ext'):
         add(buf, whoosh(0.18, 1.0), r + 0.04, 0.025, -0.3)
-add(buf, ding(1.0), B.START['d6_orange_ok'] - 0.3, 0.04, 0.1)     # the console confirms: transmission successful
+V6 = next(x for x in SHOTS if x['id'] == '6V')['start']
+add(buf, ding(1.0), V6 + 0.25, 0.04, 0.1)     # the comms console confirms: the reports are on their way
 add(buf, bp(tone(1320, 0.07, 1.0) + 0.5 * tone(1980, 0.07, 1.0), 600, 6000), I.CLICK_3 + 0.03, 0.05, 0)   # the icon selects
 
 # gaming: the screen's zaps on every click while we see the game
@@ -235,14 +236,6 @@ for c in I.RAPID_CLICKS:
     if SC7['start'] - 0.2 <= c < SC7['end']:
         z = t_(0.14)
         add(buf, bp(np.sign(np.sin(2 * np.pi * np.cumsum(2400 * np.exp(-z / 0.04) + 300) / SR)), 300, 6000) * env_exp(0.14, 0.05), c, 0.07, rng.uniform(-0.3, 0.3))
-
-# "I QUIT!": a fist slam, then a stiff little march away
-q0 = B.START['d7_red_quit']
-add(buf, lp(thump(1.0, 180), 2000), q0 + 0.12, 0.12, -0.2)
-x = q0 + 0.45
-while x < q0 + 2.6:
-    add(buf, step(1.0), x, 0.06, -0.3 + 0.2 * (x - q0))
-    x += 0.163
 
 # the hand goes wild: the shell rattles on the desk, the LED crackles, then the hard stop
 shake = curve(lambda x: 1.0 if I.SHAKE_START <= x < I.STOP else 0.0)

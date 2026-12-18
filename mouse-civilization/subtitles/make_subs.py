@@ -44,16 +44,26 @@ def ts_srt(t):
     return f'{ms // 3600000:02d}:{ms % 3600000 // 60000:02d}:{ms % 60000 // 1000:02d},{ms % 1000:03d}'
 
 
+def spans(ln):
+    """(text, start, end) per sentence: on the recording's own sentence timings where they match the text
+    (the narration is recorded in Tamil, so English words can only be pinned to the sentence they belong to)."""
+    sens = B.sentences(ln['text'])
+    seg = B.SEG.get(ln['id'])
+    if seg and len(seg) == len(sens):
+        return [(x, ln['start'] + a, ln['start'] + b) for x, (a, b) in zip(sens, seg)]
+    return [(ln['text'], ln['start'], ln['end'])]
+
+
 events = []
 for ln in dlg['lines']:
-    ph = phrases(ln['text'])
-    span = ln['end'] - ln['start']
-    total = sum(len(p) for p in ph)
-    t = ln['start']
-    for p in ph:
-        d = span * len(p) / total
-        events.append((t, t + d, ln['speaker'], p))
-        t += d
+    for text, t0, t1 in spans(ln):
+        ph = phrases(text)
+        total = sum(len(p) for p in ph)
+        t = t0
+        for p in ph:
+            d = (t1 - t0) * len(p) / total
+            events.append((t, t + d, ln['speaker'], p))
+            t += d
 # never overlap two subtitles: trim each to the next start (scene 6 overlaps)
 events.sort()
 fixed = []

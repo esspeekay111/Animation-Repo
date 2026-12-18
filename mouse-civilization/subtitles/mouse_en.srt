@@ -1,155 +1,75 @@
 1
-00:00:00,400 --> 00:00:05,150
+00:00:00,400 --> 00:00:04,730
 What if your computer mouse had an entire living civilization hidden inside it?
 
 2
-00:00:05,900 --> 00:00:08,400
-Bloop: INCOMING CLICK! EVERYBODY HOLD ON!
-
-3
-00:00:08,550 --> 00:00:09,871
-Red Worker: WHY IS THE SKY FALLING?!
-
-4
-00:00:10,021 --> 00:00:11,099
-Volt: IT'S JUST THE HUMAN!
-
-5
-00:00:11,099 --> 00:00:12,164
-Volt: GET BACK TO WORK!
-
-6
-00:00:13,014 --> 00:00:15,375
+00:00:06,580 --> 00:00:07,633
 When you move a modern optical mouse,
 
-7
-00:00:15,375 --> 00:00:17,481
+3
+00:00:07,633 --> 00:00:08,573
 the process starts underneath it.
 
-8
-00:00:17,481 --> 00:00:20,098
+4
+00:00:08,573 --> 00:00:09,740
 A tiny LED illuminates the surface below,
 
-9
-00:00:20,098 --> 00:00:24,204
+5
+00:00:09,740 --> 00:00:11,655
 allowing the optical sensor to capture details of the surface.
 
-10
-00:00:24,754 --> 00:00:27,504
-Yellow Worker: Why does the human keep changing the lighting conditions?!
-
-11
-00:00:27,654 --> 00:00:28,677
-Zippy: Because apparently,
-
-12
-00:00:28,677 --> 00:00:30,011
-Zippy: we don't get weekends!
-
-13
-00:00:30,861 --> 00:00:35,538
+6
+00:00:12,505 --> 00:00:15,086
 Next, reflected light passes through the optical system to a tiny image sensor.
 
-14
-00:00:35,538 --> 00:00:39,891
+7
+00:00:15,418 --> 00:00:19,026
 The sensor captures successive images of the surface beneath the mouse.
 
-15
-00:00:40,441 --> 00:00:43,013
-Blue Worker: Why does the floor look different every second?
-
-16
-00:00:43,163 --> 00:00:45,377
-Lumo: Because the human refuses to sit still!
-
-17
-00:00:46,227 --> 00:00:50,098
+8
+00:00:19,876 --> 00:00:22,298
 The mouse's processing circuitry compares these consecutive images.
 
-18
-00:00:50,098 --> 00:00:52,583
+9
+00:00:22,298 --> 00:00:23,852
 By tracking how the surface patterns shift,
 
-19
-00:00:52,583 --> 00:00:56,257
+10
+00:00:23,852 --> 00:00:26,207
 it calculates the direction and distance the mouse has moved.
 
-20
-00:00:56,807 --> 00:01:00,093
-Green Worker: Can we calculate why the human keeps moving this thing in circles?
-
-21
-00:01:00,243 --> 00:01:01,564
-Cortex: That's above our pay grade!
-
-22
-00:01:02,414 --> 00:01:05,454
+11
+00:00:27,057 --> 00:00:28,935
 But movement isn't the only thing a mouse detects.
 
-23
-00:01:05,454 --> 00:01:07,277
+12
+00:00:29,192 --> 00:00:30,419
 When you press a mouse button,
 
-24
-00:01:07,277 --> 00:01:10,438
+13
+00:00:30,419 --> 00:00:32,545
 its physical mechanism activates a tiny microswitch,
 
-25
-00:01:10,438 --> 00:01:11,804
+14
+00:00:32,545 --> 00:00:33,513
 registering a click.
 
-26
-00:01:12,554 --> 00:01:14,054
-Red Worker: Another click incoming!
-
-27
-00:01:14,154 --> 00:01:15,226
-Bloop: WHAT?! AGAIN?!
-
-28
-00:01:16,376 --> 00:01:24,009
+15
+00:00:34,363 --> 00:00:40,082
 Finally, the mouse controller processes the movement and button information and sends it to your computer through the USB connection.
 
-29
-00:01:24,009 --> 00:01:28,406
+16
+00:00:40,370 --> 00:00:44,025
 That's how your cursor moves and your clicks are registered on the screen.
 
-30
-00:01:29,156 --> 00:01:30,477
-Orange Worker: Transmission successful!
-
-31
-00:01:30,627 --> 00:01:33,127
-Volt: Excellent! Another satisfied human!
-
-32
-00:01:33,977 --> 00:01:36,479
+17
+00:00:44,875 --> 00:00:46,221
 And all of this happens incredibly quickly,
 
-33
-00:01:36,479 --> 00:01:38,224
+18
+00:00:46,221 --> 00:00:47,310
 every time you use your mouse.
 
-34
-00:01:38,224 --> 00:01:41,807
+19
+00:00:47,548 --> 00:00:50,895
 But things get a little crazy when the human starts gaming!
-
-35
-00:01:42,957 --> 00:01:44,339
-Volt: EVERYBODY KEEP WORKING!
-
-36
-00:01:44,339 --> 00:01:46,171
-Volt: THE HUMAN IS PLAYING A GAME!
-
-37
-00:01:46,321 --> 00:01:46,929
-Red Worker: I QUIT!
-
-38
-00:01:46,979 --> 00:01:47,407
-Everyone: NOOOOO!
-
-39
-00:01:50,607 --> 00:01:52,314
-Volt: And he still thinks this mouse costs too much!

@@ -1,63 +1,41 @@
-"""The film's master timeline (draft 3: narrator-led), computed from the lines themselves.
+"""The film's master timeline (draft 5: narrator only, 60 s), computed from the narration itself.
 
-Every line has a length: the real recording's length once it exists (voice/lines_processed.json),
-otherwise an estimate from its syllables. The lines are laid end to end with the pauses below, and
-every event in the film (the clicks, the hand's moves, the screen inserts, each shot) is placed
-relative to a line or to a word inside a line. Recording the voices therefore re-times the whole
-film automatically.
+Every line has a length: the real recording's length (voice/lines_processed.json, draft 5), otherwise an
+estimate from its syllables. The lines are laid end to end with the pauses below, and every event in the
+film (the clicks, the hand's moves, the screen inserts, each shot) is placed relative to a line, a sentence
+or a word inside a line. The narration is recorded in Tamil: where a line's recording has one pause per
+English sentence, a word is placed inside the matching Tamil sentence; otherwise across the whole line.
 
 Pure Python (no bpy): Blender, the audio scripts and the subtitles all import it.
 """
 import json, math, os, re
 
 FPS = 30
+DRAFT = 5
 HERE = os.path.dirname(os.path.abspath(__file__))
 VOICE = os.path.join(HERE, '..', 'voice')
 
-# id, scene, speaker, text, pause before (s, after the previous line ends; None = placed by an event)
+# id, scene, speaker, text (English, for the subtitles), pause before (s, after the previous line ends)
 LINES = [
     ('n1_hook', 1, 'NARRATOR', "What if your computer mouse had an entire living civilization hidden inside it?", 0.4),
-    ('h_bloop_hold', 1, 'BLOOP', "INCOMING CLICK! EVERYBODY HOLD ON!", None),
-    ('h_worker_sky', 1, 'RED WORKER', "WHY IS THE SKY FALLING?!", 0.3),
-    ('h_volt_human', 1, 'VOLT', "IT'S JUST THE HUMAN! GET BACK TO WORK!", 0.3),
-
     ('n2_led', 2, 'NARRATOR', "When you move a modern optical mouse, the process starts underneath it. A tiny LED illuminates "
-                              "the surface below, allowing the optical sensor to capture details of the surface.", 1.0),
-    ('d2_yellow_q', 2, 'YELLOW WORKER', "Why does the human keep changing the lighting conditions?!", 0.7),
-    ('d2_zippy_a', 2, 'ZIPPY', "Because apparently, we don't get weekends!", 0.3),
-
+                              "the surface below, allowing the optical sensor to capture details of the surface.", None),
     ('n3_sensor', 3, 'NARRATOR', "Next, reflected light passes through the optical system to a tiny image sensor. "
                                  "The sensor captures successive images of the surface beneath the mouse.", 1.0),
-    ('d3_blue_q', 3, 'BLUE WORKER', "Why does the floor look different every second?", 0.7),
-    ('d3_lumo_a', 3, 'LUMO', "Because the human refuses to sit still!", 0.3),
-
     ('n4_proc', 4, 'NARRATOR', "The mouse's processing circuitry compares these consecutive images. By tracking how the "
                                "surface patterns shift, it calculates the direction and distance the mouse has moved.", 1.0),
-    ('d4_green_q', 4, 'GREEN WORKER', "Can we calculate why the human keeps moving this thing in circles?", 0.7),
-    ('d4_cortex_a', 4, 'CORTEX', "That's above our pay grade!", 0.3),
-
     ('n5_click', 5, 'NARRATOR', "But movement isn't the only thing a mouse detects. When you press a mouse button, its "
                                 "physical mechanism activates a tiny microswitch, registering a click.", 1.0),
-    ('d5_red_warn', 5, 'RED WORKER', "Another click incoming!", 0.9),
-    ('d5_bloop_again', 5, 'BLOOP', "WHAT?! AGAIN?!", 0.25),
-
     ('n6_usb', 6, 'NARRATOR', "Finally, the mouse controller processes the movement and button information and sends it to "
                               "your computer through the USB connection. That's how your cursor moves and your clicks are "
-                              "registered on the screen.", 1.3),
-    ('d6_orange_ok', 6, 'ORANGE WORKER', "Transmission successful!", 0.9),
-    ('d6_volt_sat', 6, 'VOLT', "Excellent! Another satisfied human!", 0.3),
-
+                              "registered on the screen.", 1.0),
     ('n7_gaming', 7, 'NARRATOR', "And all of this happens incredibly quickly, every time you use your mouse. But things get "
                                  "a little crazy when the human starts gaming!", 1.0),
-    ('d7_volt_keep', 7, 'VOLT', "EVERYBODY KEEP WORKING! THE HUMAN IS PLAYING A GAME!", 1.3),
-    ('d7_red_quit', 7, 'RED WORKER', "I QUIT!", 0.3),
-    ('d7_all_no', 7, 'EVERYONE', "NOOOOO!", 0.2),
-    ('d7_volt_end', 7, 'VOLT', "And he still thinks this mouse costs too much!", None),
 ]
 SCENE_NAMES = {1: 'The hook: a hidden civilization', 2: 'Step 1: the LED lights the surface',
                3: 'Step 2: the sensor captures images', 4: 'Step 3: the mouse calculates movement',
                5: 'Step 4: the button click is detected', 6: 'Step 5: the information goes to the computer',
-               7: 'The final chaos'}
+               7: 'The finale'}
 
 
 def syllables(word):
@@ -99,56 +77,87 @@ def _recorded():
     if not os.path.exists(p):
         return {}
     try:
-        return {ln['id']: ln['duration'] for ln in json.load(open(p)) if ln.get('draft') == 3 and ln.get('duration')}
+        return {ln['id']: ln for ln in json.load(open(p)) if ln.get('draft') == DRAFT and ln.get('duration')}
     except Exception:
         return {}
 
 
 REC = _recorded()
-DUR = {i: REC.get(i, estimate(sp, tx)) for i, _, sp, tx, _ in LINES}
+DUR = {i: (REC[i]['duration'] if i in REC else estimate(sp, tx)) for i, _, sp, tx, _ in LINES}
+SEG = {i: REC[i].get('segments') for i in REC}      # [(start, end)] of each spoken sentence inside the recording
 TEXT = {i: tx for i, _, _, tx, _ in LINES}
 SPEAKER = {i: sp for i, _, sp, _, _ in LINES}
 SCENE_OF = {i: sc for i, sc, _, _, _ in LINES}
 START, END = {}, {}
 
 
+def sentences(text):
+    return [x for x in re.split(r'(?<=[.!?])\s+', text) if x.strip()]
+
+
+def _place(text, word, which, frac):
+    """(sentence index, fraction through that sentence, fraction through the whole text) of a word."""
+    k = 0
+    tot_all = sum(wt for _, wt in _toks(text))
+    acc_all = 0.0
+    for si, sen in enumerate(sentences(text)):
+        toks = _toks(sen)
+        total = sum(wt for _, wt in toks)
+        acc = 0.0
+        for w, wt in toks:
+            if w.lower() == word.lower():
+                if k == which:
+                    return si, (acc + frac * wt) / total, (acc_all + acc + frac * wt) / tot_all
+                k += 1
+            acc += wt
+        acc_all += total
+    raise KeyError(word)
+
+
+def _toks(text):
+    toks = tokens(text)
+    return toks[:-1] if toks and toks[-1][0] == '' else toks
+
+
+def sentence_t(line, k, frac=0.0):
+    """time `frac` of the way through the k-th sentence of a line (the whole line if it has no sentence map)."""
+    seg = SEG.get(line)
+    if seg and len(seg) == len(sentences(TEXT[line])):
+        a, b = seg[k]
+        return START[line] + a + frac * (b - a)
+    n = len(sentences(TEXT[line]))
+    return START[line] + DUR[line] * (k + frac) / n
+
+
 def word_t(line, word, which=0, frac=0.0):
-    """time a word starts in a line (estimated from syllables), plus `frac` of the way through that word."""
-    toks = tokens(TEXT[line])
-    if toks and toks[-1][0] == '':
-        toks = toks[:-1]
-    total = sum(wt for _, wt in toks)
-    acc, seen = 0.0, 0
-    for w, wt in toks:
-        if w.lower() == word.lower():
-            if seen == which:
-                return START[line] + DUR[line] * (acc + frac * wt) / total
-            seen += 1
-        acc += wt
-    raise KeyError(f'{word!r} not in {line}')
+    """time a word starts in a line, plus `frac` of the way through that word (estimated from syllables)."""
+    try:
+        si, fs, fa = _place(TEXT[line], word, which, frac)
+    except KeyError:
+        raise KeyError(f'{word!r} not in {line}')
+    seg = SEG.get(line)
+    if seg and len(seg) == len(sentences(TEXT[line])):
+        a, b = seg[si]
+        return START[line] + a + fs * (b - a)
+    return START[line] + DUR[line] * fa
 
 
 def _layout():
     t = 0.0
     ev = {}
     for i, sc, sp, tx, gap in LINES:
-        if i == 'h_bloop_hold':
-            ev['QUAKE'] = END['n1_hook'] + 0.45        # the reveal lands, then the huge click
-            s = ev['QUAKE'] + 0.45
-        elif i == 'h_worker_sky':
-            s = t + gap
-            ev['RELEASE'] = s - 0.25                   # the button springs back: he goes flat as he shouts
-        elif i == 'd7_volt_end':
-            s = ev['STOP'] + 1.6                       # the hand stops, the dust settles, Volt turns to camera
+        if i == 'n2_led':
+            ev['QUAKE'] = END['n1_hook'] + 0.4         # the reveal lands, then a huge click shakes the city
+            ev['RELEASE'] = ev['QUAKE'] + 0.6           # ...the button springs back: a smaller aftershock
+            s = ev['RELEASE'] + 1.0                     # the city picks itself up; step 1 begins
         else:
             s = t + gap
         START[i], END[i] = s, s + DUR[i]
         t = END[i]
-        if i == 'd7_all_no':
-            ev['GAME_SCREEN'] = END[i] + 0.25          # cut to the game: the cursor flies around
-            ev['STOP'] = ev['GAME_SCREEN'] + 1.5       # ...and the hand stops dead
-    ev['END'] = END['d7_volt_end'] + 0.35              # one last tiny click
-    ev['DURATION'] = ev['END'] + 1.15
+    ev['GAME_SCREEN'] = END['n7_gaming'] + 1.4          # inside, chaos; then the game on the screen
+    ev['STOP'] = ev['GAME_SCREEN'] + 1.2                # ...and the hand stops dead
+    ev['END'] = ev['STOP'] + 0.9                        # one last funny click
+    ev['DURATION'] = ev['END'] + 1.3                    # the wobble dies away; black
     return ev
 
 
@@ -163,7 +172,7 @@ def scene_windows():
         first.setdefault(sc, START[i])
     out = {}
     for sc in sorted(first):
-        s = 0.0 if sc == 1 else first[sc] - 0.6   # the real-part shot opens just before the narrator speaks
+        s = 0.0 if sc == 1 else first[sc] - 0.4   # the real-part shot opens just before the narrator speaks
         out[sc] = s
     w = {}
     ks = sorted(out)
@@ -195,7 +204,7 @@ def _real_env():
         if os.path.exists(p) and REC:
             try:
                 e = json.load(open(p))
-                if e.get('draft') == 3:
+                if e.get('draft') == DRAFT:
                     _ENV = e
             except Exception:
                 pass

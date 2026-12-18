@@ -1,9 +1,9 @@
-"""Draft 3 voices: from raw recordings to finished lines, timeline, mouths.
+"""Voices (draft 5: the Tamil narration): from raw recordings to finished lines and the film's timeline.
 
 Raw takes go in voice/raw_v3/<line id>.<mp3|wav|m4a|flac> (any source: a TTS voice, a recording, an actor).
 'EVERYONE' lines may have several files, <line id>__1.mp3, <line id>__2.mp3, ... layered into one crowd.
 
-    python3 voice/v3.py process     # trim, EQ, level -> voice/lines_v3/<id>.wav + lines_processed.json (draft 3)
+    python3 voice/v3.py process     # trim, EQ, level -> voice/lines_v3/<id>.wav + lines_processed.json (with sentence timings)
     python3 voice/v3.py assemble    # (after process) the film re-times itself from the real lengths (beats.py):
                                     # dialogue_v3.wav on the new timeline + envelopes.json for the mouths
 No pitch shifting, no character filters: natural voices, cleaned the way a dialogue editor would.
@@ -44,6 +44,23 @@ def dur(path):
     return float(r.stdout.strip())
 
 
+def speech_segments(path, gap=0.3):
+    """[start, end] of each stretch of speech between pauses of `gap` s or more (one per sentence, usually)."""
+    r = subprocess.run([FF, '-hide_banner', '-nostats', '-i', path, '-af', f'silencedetect=noise=-38dB:d={gap}', '-f', 'null', '-'],
+                       capture_output=True, text=True)
+    st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', r.stderr)]
+    en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r.stderr)]
+    d = dur(path)
+    segs, t = [], 0.0
+    for a, b in zip(st, en):
+        if a > t + 0.05:
+            segs.append([round(t, 3), round(a, 3)])
+        t = b
+    if d > t + 0.05:
+        segs.append([round(t, 3), round(d, 3)])
+    return segs
+
+
 def takes(line_id):
     # <id>.ext, or <id>__<role>.ext for a group line; alternative takes (<id>_alt1.ext) wait until one is chosen
     return sorted(f for f in glob.glob(os.path.join(RAW, line_id + '*')) if re.search(r'\.(mp3|wav|m4a|flac|ogg)$', f)
@@ -78,8 +95,9 @@ def process():
         tmp = dst + '.tmp.wav'
         run(['-i', dst, '-af', f'volume={g:.2f}dB,alimiter=limit=0.89:attack=2:release=40', '-ar', str(SR), tmp])
         os.replace(tmp, dst)
-        out.append({'id': i, 'scene': sc, 'speaker': sp, 'text': tx, 'draft': 3, 'duration': round(dur(dst), 3)})
-        print(f'{i:16s} {sp:13s} {out[-1]["duration"]:5.2f}s')
+        out.append({'id': i, 'scene': sc, 'speaker': sp, 'text': tx, 'draft': B.DRAFT, 'duration': round(dur(dst), 3),
+                    'segments': speech_segments(dst)})
+        print(f'{i:16s} {sp:13s} {out[-1]["duration"]:5.2f}s  sentences {out[-1]["segments"]}')
     json.dump(out, open(os.path.join(HERE, 'lines_processed.json'), 'w'), indent=1, ensure_ascii=False)
 
 
@@ -90,7 +108,7 @@ def assemble():
     mix = np.zeros(n, np.float32)
     fps = B.FPS
     nf = int((B.DURATION + 1) * fps)
-    env = {'draft': 3, 'fps': fps}
+    env = {'draft': B.DRAFT, 'fps': fps}
     for i in B.START:
         p = os.path.join(OUT, i + '.wav')
         if not os.path.exists(p):

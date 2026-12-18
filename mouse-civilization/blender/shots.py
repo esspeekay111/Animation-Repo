@@ -49,6 +49,11 @@ def w(line, word, k=0, frac=0.0):
     return B.word_t(line, word, k, frac)
 
 
+def lf(line, f):
+    """`f` of the way through a line (for lines recorded as one sentence, where words can't be placed)."""
+    return B.START[line] + f * B.DUR[line]
+
+
 S_, E_ = B.START, B.END
 SC = B.SCENES
 C = RP.CUT
@@ -73,171 +78,102 @@ _game = RP.screen_point(1920, 980, 0)
 # spk: (SPEAKER, distance, degrees off the speaker-to-leader line, camera height, look height, lens): a close-up on a speaking worker
 SHOTS = [
     # 1 · THE HOOK
-    dict(id='H1', start=0.0, end=w('n1_hook', 'entire'), kind='ext', nohand=True,
-         cam=[(0, (-140, -150, 60), (0, 0, 10), 50), (1, (-8, -30, 34), (0, 10, 22), 50)], fstop=4.0, focus=(0, 0, 20),
+    dict(id='H1', start=0.0, end=w('n1_hook', 'entire'),
+         kind='ext', nohand=True, cam=[(0, (-140, -150, 60), (0, 0, 10), 50), (1, (-8, -30, 34), (0, 10, 22), 50)], fstop=4.0, focus=(0, 0, 20),
          note='A real mouse on a desk; the camera drifts in until black plastic fills the frame'),
-    dict(id='H2', start=w('n1_hook', 'entire'), end=w('n1_hook', 'hidden'),
+    dict(id='H2', start=w('n1_hook', 'entire'), end=I.QUAKE - 0.15,
          cam=[(0, (1.5, 4.0, 23.0), (-1.5, -3.0, 4.0), 20), (1, (-4, -14, 15), (-4, 0, 1), 18)], fstop=4.0, focus=(-3, -2, 0),
-         note='Through the shell by the scroll wheel: a whole city at work'),
-    dict(id='H2c', start=w('n1_hook', 'hidden'), end=I.QUAKE - 0.55,
-         cam=[(0, (-27.0, 0.0, 11.0), (4.0, -1.0, 0.5), 18), (1, (-25.0, 2.0, 10.5), (4.0, 0.0, 0.5), 18)], fstop=4.0, focus=(-8, -1, 1),
-         note='Across the whole board: all five departments and their leaders at work'),
-    dict(id='H2b', start=I.QUAKE - 0.55, end=I.QUAKE, cam=[(0, (-4.0, 1.8, 10.8), (-11, 10, 7.6), 22), (1, (-4.3, 2.2, 10.6), (-11, 10, 7.6), 23)],
-         fstop=2.8, focus='bloop', note='Bloop supervising the click crew... the sky starts to move'),
-    dict(id='H3', start=I.QUAKE, end=S_['h_bloop_hold'] + 0.25, cam=[(0, (-7.0, 2.5, 8.4), (-11, 9.5, 6.0), 24), (1, (-4.0, -2.5, 12.5), (-9, 6, 3), 20)],
-         fstop=4.0, focus=(-10, 8, 5), quake=1.0, note='CLICK: the whole city shakes, creatures fall, dust flies'),
-    dict(id='H4', start=S_['h_bloop_hold'] + 0.25, end=S_['h_worker_sky'] - 0.1,
-         cam=[(0, (-7.4, 6.6, 7.6), (-9.4, 9.2, 7.25), 40), (1, (-7.6, 6.9, 7.55), (-9.4, 9.2, 7.25), 42)],
-         fstop=1.4, focus='bloop', quake=0.6, note='Bloop: "INCOMING CLICK! EVERYBODY HOLD ON!"'),
-    dict(id='H5', start=S_['h_worker_sky'] - 0.1, end=S_['h_volt_human'] - 0.15,
-         cam=[(0, (-6.3, 9.1, 7.4), (-8.2, 10.6, 6.8), 30), (1, (-6.4, 9.2, 7.35), (-8.2, 10.6, 6.8), 31)],
-         fstop=2.0, focus=(-8.2, 10.5, 6.7), quake=0.6, note='Knocked flat: "WHY IS THE SKY FALLING?!"'),
-    dict(id='H6', start=S_['h_volt_human'] - 0.15, end=SC[2][0],
-         cam=[(0, (14.9, -10.2, 3.9), (16.8, -6.7, 3.4), 36), (1, (15.1, -9.7, 3.8), (16.8, -6.7, 3.4), 38)],
-         fstop=1.4, focus='volt', note='Volt: "IT\'S JUST THE HUMAN! GET BACK TO WORK!"'),
-
+         note='Through the shell: a hidden city of tiny workers, busy at every part'),
+    dict(id='H3', start=I.QUAKE - 0.15, end=SC[2][0],
+         cam=[(0, (-7.0, 2.5, 8.4), (-11, 9.5, 6.0), 24), (1, (-4.0, -2.5, 12.5), (-9, 6, 3), 20)], fstop=4.0, focus=(-10, 8, 5), quake=1.0,
+         note='A finger clicks: the whole city shakes'),
     # 2 · STEP 1: THE LED LIGHTS THE SURFACE
-    dict(id='R2a', start=SC[2][0], end=w('n2_led', 'process'), kind='ext', lag=0.07,
-         cam=[(0, (-130, -95, 46), (0, 18, 6), 40), (1, (-122, -90, 40), (0, 18, 4), 40)], fstop=5.6, focus=(0, 10, 8),
+    dict(id='R2a', start=SC[2][0], end=lf('n2_led', 0.18),
+         kind='ext', lag=0.07, cam=[(0, (-130, -95, 46), (0, 18, 6), 40), (1, (-122, -90, 40), (0, 18, 4), 40)], fstop=5.6, focus=(0, 10, 8),
          note='"When you move a modern optical mouse..." the hand glides the mouse'),
-    dict(id='R2b', start=w('n2_led', 'process'), end=w('n2_led', 'a', 1), kind='ext', nohand=True,
-         cam=[(0, (74, -30, -6.9), (10, -2, -7.4), 30), (1, (64, -26, -7.0), (10, -2, -7.4), 30)], fstop=2.8, focus=(40, -10, -7.6),
-         note='"...the process starts underneath it": a red glow on the desk under the mouse'),
-    dict(id='C2a', start=w('n2_led', 'a', 1), end=w('n2_led', 'surface'), kind='cut',
-         cam=[(0, cv((115, 85, 52)), cv((0, -4, 12)), 38), (1, cv((26, -10, 4.5)), cv((0, -8, 2.0)), 45)], fstop=4.0, focus=cv((0, -8, 2.0)),
-         note='Cutaway: "A tiny LED illuminates..." the LED fires down the clear light pipe'),
-    dict(id='C2b', start=w('n2_led', 'surface'), end=w('n2_led', 'optical', 1), kind='cut',
-         cam=[(0, cv((22, -7, 3.2)), cv((0, -2.5, 0.6)), 40), (1, cv((20, -4, 2.6)), cv((0, -0.5, 0.4)), 42)], fstop=2.8, focus=cv((0, -1, 0.4)),
-         note='"...the surface below": a low, raking beam lights the wood grain; every fibre casts a shadow'),
-    dict(id='2Z', start=w('n2_led', 'optical', 1), end=S_['d2_yellow_q'] - 0.1,
+    dict(id='R2b', start=lf('n2_led', 0.18), end=lf('n2_led', 0.39),
+         kind='ext', nohand=True, cam=[(0, (74, -30, -6.9), (10, -2, -7.4), 30), (1, (64, -26, -7.0), (10, -2, -7.4), 30)], fstop=2.8, focus=(40, -10, -7.6),
+         note='"...the process starts underneath it": a red glow on the desk'),
+    dict(id='C2a', start=lf('n2_led', 0.39), end=lf('n2_led', 0.62),
+         kind='cut', cam=[(0, cv((115, 85, 52)), cv((0, -4, 12)), 38), (1, cv((26, -10, 4.5)), cv((0, -8, 2.0)), 45)], fstop=4.0, focus=cv((0, -8, 2.0)),
+         note='Cutaway: "A tiny LED illuminates the surface below"'),
+    dict(id='C2b', start=lf('n2_led', 0.62), end=lf('n2_led', 0.82),
+         kind='cut', cam=[(0, cv((22, -7, 3.2)), cv((0, -2.5, 0.6)), 40), (1, cv((20, -4, 2.6)), cv((0, -0.5, 0.4)), 42)], fstop=2.8, focus=cv((0, -1, 0.4)),
+         note='Low, raking light picks out the wood grain'),
+    dict(id='2Z', start=lf('n2_led', 0.82), end=SC[3][0],
          cam=[(0, (2.4, -14.5, 4.0), (-3.0, -7.2, 1.4), 24), (1, (1.6, -13.6, 3.6), (-3.0, -7.0, 1.6), 25)], fstop=2.8, focus=(-2.4, -8.4, 1.2),
-         note='Zippy\'s district on the real LED: yellow workers inspect the assembly, the meters light up'),
-    dict(id='2Z2', start=S_['d2_yellow_q'] - 0.1, end=S_['d2_zippy_a'] - 0.1, spk=('YELLOW WORKER', 1.35, 15, 0.3, 0.45, 38),
-         fstop=1.4, focus='spk:YELLOW WORKER', note='Yellow worker: "Why does the human keep changing the lighting conditions?!"'),
-    dict(id='2Z3', start=S_['d2_zippy_a'] - 0.1, end=SC[3][0],
-         cam=[(0, (-3.4, -11.2, 3.0), (-4.8, -7.4, 2.6), 35), (1, (-3.6, -10.6, 2.95), (-4.8, -7.4, 2.6), 37)],
-         fstop=1.4, focus='zippy', note='Zippy: "Because apparently, we don\'t get weekends!"'),
-
+         note='Inside: the illumination team watches the LED meter climb'),
     # 3 · STEP 2: THE SENSOR CAPTURES IMAGES
-    dict(id='C3a', start=SC[3][0], end=w('n3_sensor', 'to'), kind='cut',
-         cam=[(0, cv((18, 2, 1.6)), cv((0, 2, 1.2)), 45), (1, cv((18, 2, 8.5)), cv((0, 2, 8.0)), 45)], fstop=2.8, focus=cv((0, 2, 4.5)),
-         note='"Next, reflected light passes through the optical system...": up from the desk through the lens'),
-    dict(id='C3b', start=w('n3_sensor', 'to'), end=w('n3_sensor', 'the', 1), kind='cut',
-         cam=[(0, cv((12, 2, 10.6)), cv((0, 2, 10.0)), 50), (1, cv((5.5, 2, 10.8)), cv((0, 2, 10.6)), 55)], fstop=2.0, focus=cv((0, 2, 10.6)),
-         note='"...to a tiny image sensor": into the sensor chip, its window looking down'),
-    dict(id='D3', start=w('n3_sensor', 'the', 1), end=w('n3_sensor', 'of'), kind='die',
-         cam=[(0, dv((0, -16, 22)), dv((0, 0, 4.6)), 60), (1, dv((0, -10, 13)), dv((0, 0, 4.6)), 60)], fstop=4.0, focus=dv((0, 0, 4.6)),
-         note='"The sensor captures successive images": the pixel grid shows the desk, image after image'),
-    dict(id='3L', start=w('n3_sensor', 'of'), end=S_['d3_blue_q'] - 0.1,
+    dict(id='C3a', start=SC[3][0], end=w('n3_sensor', 'to'),
+         kind='cut', cam=[(0, cv((18, 2, 1.6)), cv((0, 2, 1.2)), 45), (1, cv((18, 2, 8.5)), cv((0, 2, 8.0)), 45)], fstop=2.8, focus=cv((0, 2, 4.5)),
+         note='"Next, reflected light passes through the optical system..."'),
+    dict(id='C3b', start=w('n3_sensor', 'to'), end=w('n3_sensor', 'the', 1),
+         kind='cut', cam=[(0, cv((12, 2, 10.6)), cv((0, 2, 10.0)), 50), (1, cv((5.5, 2, 10.8)), cv((0, 2, 10.6)), 55)], fstop=2.0, focus=cv((0, 2, 10.6)),
+         note='"...to a tiny image sensor"'),
+    dict(id='D3', start=w('n3_sensor', 'the', 1), end=w('n3_sensor', 'of'),
+         kind='die', cam=[(0, dv((0, -16, 22)), dv((0, 0, 4.6)), 60), (1, dv((0, -10, 13)), dv((0, 0, 4.6)), 60)], fstop=4.0, focus=dv((0, 0, 4.6)),
+         note='"The sensor captures successive images": the pixel grid'),
+    dict(id='3L', start=w('n3_sensor', 'of'), end=SC[4][0],
          cam=[(0, (1.6, -8.0, 4.0), (2.4, 1.0, 5.0), 24), (1, (1.7, -7.5, 4.1), (2.4, 1.0, 5.0), 25)], fstop=2.8, focus=(3.3, 2.0, 5.8),
-         note='Lumo\'s district: blue workers watch the images arrive on the displays'),
-    dict(id='3L2', start=S_['d3_blue_q'] - 0.1, end=S_['d3_lumo_a'] - 0.1, spk=('BLUE WORKER', 1.35, 28, 0.3, 0.45, 35),
-         fstop=1.4, focus='spk:BLUE WORKER', note='Blue worker: "Why does the floor look different every second?"'),
-    dict(id='3L3', start=S_['d3_lumo_a'] - 0.1, end=SC[4][0],
-         cam=[(0, (1.5, -6.7, 3.7), (0.5, -3.75, 3.3), 35), (1, (1.4, -6.4, 3.7), (0.5, -3.75, 3.3), 37)],
-         fstop=1.4, focus='lumo', note='Lumo: "Because the human refuses to sit still!"'),
-
+         note='Inside: the sensor team watches each new image arrive'),
     # 4 · STEP 3: THE MOUSE CALCULATES MOVEMENT
-    dict(id='4T', start=SC[4][0], end=w('n4_proc', 'compares'),
-         cam=[(0, (-2.5, -0.2, 4.2), (-9.5, -3.9, 0.1), 28), (1, (-4.0, -0.4, 3.8), (-11.0, -4.6, 0.1), 28)], fstop=2.8, focus=(-7.5, -3.0, 0.1),
-         note='"The mouse\'s processing circuitry...": image signals race along the trace to Processing'),
-    dict(id='4W', start=w('n4_proc', 'compares'), end=w('n4_proc', 'tracking'),
+    dict(id='4W', start=SC[4][0], end=w('n4_proc', 'by'),
          cam=[(0, (-18.0, -12.0, 6.4), (-18, -4.4, 7.4), 18), (1, (-18.0, -11.0, 6.8), (-18, -4.4, 7.4), 19)], fstop=4.0, focus=(-18, -4.6, 7.4),
-         note='"...compares these consecutive images": previous and new image side by side, the patch found in both'),
-    dict(id='4F', start=w('n4_proc', 'tracking'), end=I.LEFT_AT - 0.35,
+         note='"...compares these consecutive images": previous and new image side by side'),
+    dict(id='4F', start=w('n4_proc', 'by'), end=I.LEFT_AT - 0.35,
          cam=[(0, (-8.5, -23, 8.5), (-18, -7, 3.2), 26), (1, (-13.0, -16.5, 6.6), (-18, -7.2, 4.6), 30)], fstop=2.8, focus=(-18, -9, 3),
-         note='"By tracking how the surface patterns shift": the green floor at full stretch'),
-    dict(id='X4', start=I.LEFT_AT - 0.35, end=I.RIGHT_AT + 0.55, kind='ext', lag=0.08,
-         cam=[(0, (-110, -100, 52), (0, 18, 6), 40), (1, (-108, -98, 51), (0, 18, 6), 40)], fstop=5.6, focus=(0, 10, 8),
+         note='"By tracking how the surface patterns shift": the processing floor'),
+    dict(id='X4', start=I.LEFT_AT - 0.35, end=I.RIGHT_AT + 0.55,
+         kind='ext', lag=0.08, cam=[(0, (-110, -100, 52), (0, 18, 6), 40), (1, (-108, -98, 51), (0, 18, 6), 40)], fstop=5.6, focus=(0, 10, 8),
          note='Outside: the hand jinks the mouse left, then right'),
-    dict(id='4X', start=I.RIGHT_AT + 0.55, end=S_['d4_green_q'] - 0.1,
+    dict(id='4X', start=I.RIGHT_AT + 0.55, end=SC[5][0],
          cam=[(0, (-18.6, -9.8, 6.7), (-19.3, -4.4, 6.5), 30), (1, (-18.7, -9.4, 6.7), (-19.3, -4.4, 6.5), 31)], fstop=2.8, focus=(-19.3, -4.5, 6.5),
-         note='"...the direction and distance the mouse has moved": X flips from -14 to +12'),
-    dict(id='4G', start=S_['d4_green_q'] - 0.1, end=S_['d4_cortex_a'] - 0.1, spk=('GREEN WORKER', 1.5, 15, 0.8, 0.45, 36),
-         fstop=1.4, focus='spk:GREEN WORKER', note='Green worker: "Can we calculate why the human keeps moving this thing in circles?"'),
-    dict(id='4C', start=S_['d4_cortex_a'] - 0.1, end=SC[5][0],
-         cam=[(0, (-17.1, -10.8, 5.5), (-18, -8, 5.3), 35), (1, (-17.15, -10.4, 5.5), (-18, -8, 5.3), 37)],
-         fstop=1.4, focus='cortex', note='Cortex: "That\'s above our pay grade!"'),
-
+         note='"...the mouse has moved": the X/Y readout'),
     # 5 · STEP 4: THE CLICK
-    dict(id='X5', start=SC[5][0], end=w('n5_click', 'when'), kind='ext',
-         cam=[(0, (-86, 14, 52), (-12, 34, 27), 35), (1, (-84, 15, 51), (-12, 34, 27), 36)], fstop=4.0, focus=(-14, 33, 29),
-         note='"But movement isn\'t the only thing a mouse detects." The hand rests, a finger on the button'),
-    dict(id='C5a', start=w('n5_click', 'when'), end=w('n5_click', 'activates'), kind='cut',
-         cam=[(0, cv((85, 75, 52)), cv((0, 30, 22)), 40), (1, cv((60, 58, 40)), cv((0, 30, 18)), 42)], fstop=4.0, focus=cv((0, 31, 20)),
-         note='Cutaway: "When you press a mouse button, its physical mechanism..." the button pivots down'),
-    dict(id='C5b', start=w('n5_click', 'activates'), end=w('n5_click', 'registering', frac=0.5), kind='cut',
-         cam=[(0, cv((21, 24, 11.5)), cv((0, 30.5, 10.0)), 45), (1, cv((18, 25, 11.0)), cv((0, 30.5, 10.0)), 48)], fstop=2.8, focus=cv((0, 30.5, 10.5)),
-         note='"...activates a tiny microswitch": the actuator meets the plunger, the spring snaps shut'),
-    dict(id='5B', start=w('n5_click', 'registering', frac=0.5), end=S_['d5_red_warn'] - 0.1,
-         cam=[(0, (-6.0, 3.6, 9.4), (-12, 10.6, 7.2), 24), (1, (-6.3, 3.9, 9.2), (-12, 10.6, 7.2), 24)], fstop=2.4, focus=(-12, 10, 7),
-         mode='brace_click', note='"...registering a click": the whole click department lights up'),
-    dict(id='5R', start=S_['d5_red_warn'] - 0.1, end=S_['d5_bloop_again'] - 0.1,
-         spk=('RED WORKER', 1.6, 30, 0.2, 0.6, 32), fstop=2.0, focus='spk:RED WORKER',
-         note='Little red worker, pointing up: "Another click incoming!"'),
-    dict(id='5BL', start=S_['d5_bloop_again'] - 0.1, end=SC[6][0],
-         cam=[(0, (-7.4, 6.6, 7.6), (-9.4, 9.2, 7.25), 40), (1, (-7.6, 6.9, 7.55), (-9.4, 9.2, 7.25), 42)],
-         fstop=1.4, focus='bloop', note='Bloop: "WHAT?! AGAIN?!" ...CLICK'),
-
+    dict(id='X5', start=SC[5][0], end=w('n5_click', 'when'),
+         kind='ext', cam=[(0, (-86, 14, 52), (-12, 34, 27), 35), (1, (-84, 15, 51), (-12, 34, 27), 36)], fstop=4.0, focus=(-14, 33, 29),
+         note='"But movement isn\'t the only thing a mouse detects." A finger rests on the button'),
+    dict(id='C5a', start=w('n5_click', 'when'), end=w('n5_click', 'activates'),
+         kind='cut', cam=[(0, cv((85, 75, 52)), cv((0, 30, 22)), 40), (1, cv((60, 58, 40)), cv((0, 30, 18)), 42)], fstop=4.0, focus=cv((0, 31, 20)),
+         note='Cutaway: the finger presses, the button pivots down'),
+    dict(id='C5b', start=w('n5_click', 'activates'), end=w('n5_click', 'registering', frac=0.5),
+         kind='cut', cam=[(0, cv((21, 24, 11.5)), cv((0, 30.5, 10.0)), 45), (1, cv((18, 25, 11.0)), cv((0, 30.5, 10.0)), 48)], fstop=2.8, focus=cv((0, 30.5, 10.5)),
+         note='Slow motion: the button pushes the microswitch; it snaps shut'),
+    dict(id='5B', start=w('n5_click', 'registering', frac=0.5), end=SC[6][0],
+         cam=[(0, (-6.0, 3.6, 9.4), (-12, 10.6, 7.2), 24), (1, (-6.3, 3.9, 9.2), (-12, 10.6, 7.2), 24)], fstop=2.4, focus=(-12, 10, 7), mode='brace_click',
+         note='"...registering a click": the click department lights up'),
     # 6 · STEP 5: TO THE COMPUTER
-    dict(id='C6a', start=SC[6][0], end=w('n6_usb', 'movement'), kind='cut',
-         cam=[(0, cv((30, 22, 26)), cv((-1, 46, 8.5)), 50), (1, cv((24, 28, 21)), cv((-1, 45, 8.5)), 54)], fstop=4.0, focus=cv((-1.5, 44, 8.6)),
-         note='"Finally, the mouse controller processes..." the controller chip beside the cable'),
-    dict(id='C6b', start=w('n6_usb', 'movement'), end=w('n6_usb', 'and', 1), kind='cut',
-         cam=[(0, cv((11, 33, 14)), cv((-1.5, 42.5, 8.4)), 40), (1, cv((9.5, 35, 13)), cv((-1.5, 43.0, 8.4)), 44)], fstop=2.8, focus=cv((-1.5, 42.5, 8.5)),
-         note='"...the movement and button information": pulses from the sensor and the switch meet at the controller'),
+    dict(id='C6b', start=SC[6][0], end=w('n6_usb', 'and', 1),
+         kind='cut', cam=[(0, cv((11, 33, 14)), cv((-1.5, 42.5, 8.4)), 40), (1, cv((9.5, 35, 13)), cv((-1.5, 43.0, 8.4)), 44)], fstop=2.8, focus=cv((-1.5, 42.5, 8.5)),
+         note='"Finally, the mouse controller processes..." the USB controller chip'),
     dict(id='6V', start=w('n6_usb', 'and', 1), end=w('n6_usb', 'through'),
          cam=[(0, (10, -5, 7), (4, -12.5, 0.6), 24), (1, (9, -6, 6), (4, -12.5, 0.6), 25)], fstop=2.8, focus=(4, -12.6, 0.7),
-         note='"...and sends it to your computer": Volt\'s team watches the reports go out of the controller'),
-    dict(id='X6', start=w('n6_usb', 'through'), end=w('n6_usb', "that's"), kind='ext', nohand=True,
-         cam=[(0, (25, -70, 6), (-20, -300, 10), 28), (1, (22, -90, 5), (-22, -310, 10), 28)], fstop=5.6, focus=(-5, -160, -6),
-         note='"...through the USB connection": pulses race along the real cable to the computer'),
-    dict(id='SC6', start=w('n6_usb', "that's"), end=S_['d6_orange_ok'] - 0.1, kind='screen',
-         cam=[(0, tuple(_icon + Vector((0, 300, 8))), tuple(_icon), 50), (1, tuple(_icon + Vector((0, 270, 6))), tuple(_icon), 50)],
-         fstop=8.0, focus=tuple(_icon), note='"That\'s how your cursor moves and your clicks are registered on the screen"'),
-    dict(id='6O', start=S_['d6_orange_ok'] - 0.1, end=S_['d6_volt_sat'] - 0.1, spk=('ORANGE WORKER', 1.35, 28, 0.35, 0.45, 35),
-         fstop=1.6, focus='spk:ORANGE WORKER', note='Orange worker: "Transmission successful!"'),
-    dict(id='6VS', start=S_['d6_volt_sat'] - 0.1, end=SC[7][0],
-         cam=[(0, (15.6, -9.9, 3.7), (16.8, -6.7, 3.4), 40), (1, (15.8, -9.4, 3.6), (16.8, -6.7, 3.4), 40)],
-         fstop=1.4, focus='volt', note='Volt: "Excellent! Another satisfied human!"'),
-
-    # 7 · THE FINAL CHAOS
-    dict(id='7Ma', start=SC[7][0], end=w('n7_gaming', 'incredibly'),
+         note='"...and sends it to your computer": the reports go out'),
+    dict(id='X6', start=w('n6_usb', 'through'), end=w('n6_usb', "that's"),
+         kind='ext', nohand=True, cam=[(0, (25, -70, 6), (-20, -300, 10), 28), (1, (22, -90, 5), (-22, -310, 10), 28)], fstop=5.6, focus=(-5, -160, -6),
+         note='"...through the USB connection": pulses along the real cable'),
+    dict(id='SC6', start=w('n6_usb', "that's"), end=SC[7][0],
+         kind='screen', cam=[(0, tuple(_icon + Vector((0, 300, 8))), tuple(_icon), 50), (1, tuple(_icon + Vector((0, 270, 6))), tuple(_icon), 50)], fstop=8.0, focus=tuple(_icon),
+         note='"That\'s how your cursor moves and your clicks are registered on the screen"'),
+    # 7 · THE FINALE
+    dict(id='7Ma', start=SC[7][0], end=w('n7_gaming', 'every'),
          cam=[(0, (1.6, -8.0, 4.0), (2.4, 1.0, 5.0), 24), (1, (1.8, -7.6, 4.0), (2.4, 1.0, 5.0), 24)], fstop=2.8, focus=(3.3, 2.0, 5.8),
-         note='"And all of this happens..." Lumo\'s displays'),
-    dict(id='7Mb', start=w('n7_gaming', 'incredibly'), end=w('n7_gaming', 'every'),
-         cam=[(0, (2.4, -14.5, 4.0), (-3.0, -7.2, 1.4), 24), (1, (2.0, -14.0, 3.8), (-3.0, -7.2, 1.4), 24)], fstop=2.8, focus=(-2.4, -8.4, 1.2),
-         note='"...incredibly quickly" Zippy\'s meters'),
-    dict(id='7Mc', start=w('n7_gaming', 'every'), end=w('n7_gaming', 'use'),
+         note='"And all of this happens incredibly quickly..." the sensor screens'),
+    dict(id='7Mc', start=w('n7_gaming', 'every'), end=w('n7_gaming', 'but'),
          cam=[(0, (-18.0, -12.0, 6.4), (-18, -4.4, 7.4), 18), (1, (-18.0, -11.6, 6.5), (-18, -4.4, 7.4), 18)], fstop=4.0, focus=(-18, -4.6, 7.4),
-         note='"...every time" Cortex\'s wall'),
-    dict(id='7Md', start=w('n7_gaming', 'use'), end=w('n7_gaming', 'but'),
-         cam=[(0, (19.6, -12.8, 4.4), (16.4, -7.6, 3.0), 30), (1, (19.2, -12.0, 4.2), (16.5, -7.4, 3.1), 34)], fstop=2.4, focus='volt',
-         note='"...you use your mouse." Volt\'s tower and beacon'),
-    dict(id='X7', start=w('n7_gaming', 'but'), end=I.SHAKE_START + 0.75, kind='ext', lag=0.07,
-         cam=[(0, (-40, -150, 95), (0, 10, 8), 40), (1, (-38, -146, 93), (0, 10, 8), 42)], fstop=5.6, focus=(0, 10, 10),
-         note='"But things get a little crazy when the human starts gaming!" The hand whips the mouse in circles'),
-    dict(id='7A', start=I.SHAKE_START + 0.75, end=S_['d7_volt_keep'] - 0.1,
-         cam=[(0, (1.5, -6.7, 3.7), (0.5, -3.75, 3.3), 30), (1, (1.4, -6.4, 3.7), (0.5, -3.75, 3.3), 32)],
-         fstop=1.4, focus='lumo', shake=1.0, note='Lumo\'s team: the images flicker past'),
-    dict(id='7V', start=S_['d7_volt_keep'] - 0.1, end=S_['d7_red_quit'] - 0.1,
-         cam=[(0, (15.6, -9.9, 3.7), (16.8, -6.7, 3.4), 36), (1, (15.7, -9.6, 3.65), (16.8, -6.7, 3.4), 38)],
-         fstop=1.4, focus='volt', shake=1.0, note='Volt: "EVERYBODY KEEP WORKING! THE HUMAN IS PLAYING A GAME!"'),
-    dict(id='7Q', start=S_['d7_red_quit'] - 0.1, end=S_['d7_all_no'] - 0.08,
-         spk=('RED WORKER', 1.5, 35, 0.3, 0.45, 32), fstop=2.0, focus='spk:RED WORKER',
-         shake=0.6, note='The little red worker: "I QUIT!" and stomps off'),
-    dict(id='7N', start=S_['d7_all_no'] - 0.08, end=I.GAME_SCREEN,
-         cam=[(0, (-6.2, 5.2, 8.4), (-9.4, 9.6, 7.0), 26), (1, (-6.3, 5.4, 8.35), (-9.4, 9.6, 7.0), 26)], fstop=2.8, focus='bloop',
-         shake=0.6, note='Everyone: "NOOOOO!"'),
-    dict(id='SC7', start=I.GAME_SCREEN, end=I.STOP, kind='screen',
-         cam=[(0, tuple(_game + Vector((0, 230, 4))), tuple(_game), 50), (1, tuple(_game + Vector((0, 215, 4))), tuple(_game), 50)],
-         fstop=8.0, focus=tuple(_game), note='The game: the crosshair whips around too fast to follow'),
-    dict(id='X7s', start=I.STOP, end=I.STOP + 0.75, kind='ext', lag=0.07,
-         cam=[(0, (-30, -120, 70), (0, 10, 8), 46), (1, (-30, -119, 70), (0, 10, 8), 46)], fstop=5.6, focus=(0, 10, 10),
-         note='The hand stops dead'),
-    dict(id='7E', start=I.STOP + 0.75, end=B.DURATION,
-         cam=[(0, (15.6, -9.6, 3.55), (16.8, -6.7, 3.35), 46), (1, (15.8, -9.2, 3.5), (16.8, -6.7, 3.35), 50)],
-         fstop=1.4, focus='volt', note='Volt turns to us, exhausted: "And he still thinks this mouse costs too much!" ...click'),
+         note='"...every time you use your mouse": the processing wall'),
+    dict(id='X7', start=w('n7_gaming', 'but'), end=E_['n7_gaming'] + 0.15,
+         kind='ext', lag=0.07, cam=[(0, (-40, -150, 95), (0, 10, 8), 40), (1, (-38, -146, 93), (0, 10, 8), 42)], fstop=5.6, focus=(0, 10, 10),
+         note='"But things get a little crazy when the human starts gaming!"'),
+    dict(id='7N', start=E_['n7_gaming'] + 0.15, end=I.GAME_SCREEN,
+         cam=[(0, (-6.2, 5.2, 8.4), (-9.4, 9.6, 7.0), 26), (1, (-6.3, 5.4, 8.35), (-9.4, 9.6, 7.0), 26)], fstop=2.8, focus='bloop', shake=0.6, mode='brace_click',
+         note='Inside: chaos, the whole city scrambles'),
+    dict(id='SC7', start=I.GAME_SCREEN, end=I.STOP,
+         kind='screen', cam=[(0, tuple(_game + Vector((0, 230, 4))), tuple(_game), 50), (1, tuple(_game + Vector((0, 215, 4))), tuple(_game), 50)], fstop=8.0, focus=tuple(_game),
+         note='The game: the crosshair whips around'),
+    dict(id='X7s', start=I.STOP, end=B.DURATION,
+         kind='ext', lag=0.07, cam=[(0, (-30, -120, 70), (0, 10, 8), 46), (1, (-30, -119, 70), (0, 10, 8), 46)], fstop=5.6, focus=(0, 10, 10),
+         note='The hand stops... one last funny click; fade to black'),
 ]
 
 
@@ -329,10 +265,6 @@ class Cast:
                     J['elbow-1'].rotation_euler = (D(-70), 0, 0)
             elif n == 'cortex':
                 chars.pose(J, chars.HOLD_FRONT)
-                if S_['d4_cortex_a'] - 0.1 < t < E_['d4_cortex_a'] + 0.4:   # "above our pay grade": points up
-                    k = smooth((t - S_['d4_cortex_a'] + 0.1) / 0.25)
-                    J['shoulder1'].rotation_euler = lerp(J['shoulder1'].rotation_euler, (D(-160), D(-20), 0), k)
-                    J['elbow1'].rotation_euler = (D(-5), 0, 0)
             elif n == 'bloop':
                 # wound up by every click: arms fly up at the thump, then flap; wilder with each rapid click
                 f = max(alert, 0.35 + 0.65 * I.frantic_click(t), 0.3 * e)
@@ -419,7 +351,7 @@ def post_gap(t):
     if I.RELEASE <= t < I.RELEASE + 0.6:          # springs back up with a little overshoot
         x = t - I.RELEASE
         g = max(g, 0.7 * math.sin(x * 18) * math.exp(-x / 0.15))
-    for c, w0, h in ((I.CLICK_2, 1.2, 1.8), (I.CLICK_3, 0.5, 0.9), (I.FINAL_CLICK, 0.4, 0.6)):
+    for c, w0, h in ((I.CLICK_3, 0.5, 0.9), (I.FINAL_CLICK, 0.4, 0.6)):
         if c - w0 < t < c - 0.12:
             g = max(g, h * smooth((t - (c - w0)) / (w0 - 0.2)))
         elif c - 0.12 <= t < c:
@@ -580,7 +512,7 @@ def fingers(W, t):
     rest = 0.5 * smooth((t - I.HAND_LANDS) / 0.25)
     W['hand'].location = contact + Vector((-3, 8, 24)) * (1 - k) - Vector((0, 0, 1)) * rest
     lift = 0.0
-    for c, a in ((I.CLICK_2, 3.5), (I.CLICK_3, 2.5), (I.FINAL_CLICK, 2.0)):
+    for c, a in ((I.CLICK_3, 2.5), (I.FINAL_CLICK, 2.0)):
         if c - 0.7 < t < c:
             lift = max(lift, a * smooth((t - (c - 0.7)) / 0.3) * (1 - smooth((t - (c - 0.3)) / 0.24)))
     W['finger'].location = (0, 0, lift - 2.4 * I.press(t))  # exaggerated so the press reads on screen
